@@ -2,12 +2,36 @@ import { ChevronDown, ChevronRight } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import {
+  userInfoSchema,
+  type UserInfoFormValues,
+} from "@/features/auth/schemas/register.schema"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+
 
 type RegisterUserInfoStepProps = {
-  onNext: () => void
+  onNext: (values: UserInfoFormValues) => void
 }
 
 export function RegisterUserInfoStep({ onNext }: RegisterUserInfoStepProps) {
+
+const form = useForm<UserInfoFormValues>({
+  resolver: zodResolver(userInfoSchema),
+  defaultValues: {
+    firstName: "",
+    lastName: "",
+    username: "",
+    phone: "",
+  },
+});
+
+
+  function onSubmit(values: UserInfoFormValues) {
+    onNext(values)
+  }
+
+
   return (
     <div className="w-full space-y-8">
       <div className="space-y-2">
@@ -19,7 +43,7 @@ export function RegisterUserInfoStep({ onNext }: RegisterUserInfoStepProps) {
         </p>
       </div>
 
-      <form className="space-y-5" noValidate>
+      <form className="space-y-5" noValidate onSubmit={form.handleSubmit(onSubmit)}>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <label
@@ -30,12 +54,15 @@ export function RegisterUserInfoStep({ onNext }: RegisterUserInfoStepProps) {
             </label>
             <Input
               id="register-first-name"
-              name="firstName"
               type="text"
               autoComplete="given-name"
               placeholder="Ahmed"
               className="h-10"
+              {...form.register("firstName")}
             />
+            {form.formState.errors.firstName ? (
+              <p className="text-sm text-destructive">{form.formState.errors.firstName.message}</p>
+            ) : null}
           </div>
 
           <div className="space-y-2">
@@ -47,12 +74,15 @@ export function RegisterUserInfoStep({ onNext }: RegisterUserInfoStepProps) {
             </label>
             <Input
               id="register-last-name"
-              name="lastName"
               type="text"
               autoComplete="family-name"
               placeholder="Abdullah"
               className="h-10"
+              {...form.register("lastName")}
             />
+            {form.formState.errors.lastName ? (
+              <p className="text-sm text-destructive">{form.formState.errors.lastName.message}</p>
+            ) : null}
           </div>
         </div>
 
@@ -65,12 +95,15 @@ export function RegisterUserInfoStep({ onNext }: RegisterUserInfoStepProps) {
           </label>
           <Input
             id="register-username"
-            name="username"
             type="text"
             autoComplete="username"
             placeholder="user123"
             className="h-10"
+            {...form.register("username")}
           />
+          {form.formState.errors.username ? (
+            <p className="text-sm text-destructive">{form.formState.errors.username.message}</p>
+          ) : null}
         </div>
 
         <div className="space-y-2">
@@ -88,19 +121,21 @@ export function RegisterUserInfoStep({ onNext }: RegisterUserInfoStepProps) {
             </div>
             <Input
               id="register-phone"
-              name="phone"
               type="tel"
               autoComplete="tel-national"
               placeholder="1012345678"
               className="h-full rounded-none border-0 focus-visible:ring-0"
+              {...form.register("phone")}
             />
+            {form.formState.errors.phone ? (
+              <p className="text-sm text-destructive">{form.formState.errors.phone.message}</p>
+            ) : null}
           </div>
         </div>
 
         <Button
-          type="button"
           size="lg"
-          onClick={onNext}
+            type="submit"
           className="h-10 w-full bg-primary/15 text-sm font-medium text-primary hover:bg-primary/25"
         >
           Next
