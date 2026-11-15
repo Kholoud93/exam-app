@@ -1,28 +1,34 @@
-import Link from "next/link";
+import Link from "next/link"
 
 export default function DashboardLayout({
-    children,
+  children,
 }: {
-    children: React.ReactNode;
+  children: React.ReactNode
 }) {
-    return (
-        <div>
-            <header>
-                <h2>Exam App Dashboard</h2>
-            </header>
+  return (
+    <div>
+      <header>
+        <h2>Exam App Dashboard</h2>
+      </header>
 
-            <aside>
-                <nav>
-                    <p>Dashboard Navigation</p>
-                    <ul>
-                        <li><Link href="/dashboard">Dashboard</Link></li>
-                        <li><Link href="/diplomas">Diplomas</Link></li>
-                        <li><Link href="/exams">Exams</Link></li>
-                    </ul>
-                </nav>
-            </aside>
+      <aside>
+        <nav aria-label="Dashboard">
+          <p>Dashboard Navigation</p>
+          <ul>
+            <li>
+              <Link href="/dashboard">Dashboard</Link>
+            </li>
+            <li>
+              <Link href="/diplomas">Diplomas</Link>
+            </li>
+            <li>
+              <Link href="/exams">Exams</Link>
+            </li>
+          </ul>
+        </nav>
+      </aside>
 
-            <main>{children}</main>
-        </div>
-    );
+      <main>{children}</main>
+    </div>
+  )
 }
