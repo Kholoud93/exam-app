@@ -1,30 +1,38 @@
-import { axiosInstance } from "@/lib/axios";
-import type { LoginRequest, LoginResponse, SendEmailVerificationRequest, SendEmailVerificationResponse, ConfirmEmailVerificationRequest, ConfirmEmailVerificationResponse } from "../types/auth.types";
-import { isAxiosError } from "axios";
+import { isAxiosError } from "axios"
+
+import { axiosInstance } from "@/lib/axios"
+import type {
+  ConfirmEmailVerificationRequest,
+  ConfirmEmailVerificationResponse,
+  LoginRequest,
+  LoginResponse,
+  SendEmailVerificationRequest,
+  SendEmailVerificationResponse,
+} from "../types/auth.types"
 
 export async function login(data: LoginRequest) {
   try {
-    const response = await axiosInstance.post<LoginResponse>("/api/auth/login", data)
+    const response = await axiosInstance.post<LoginResponse>(
+      "/api/auth/login",
+      data
+    )
     return response.data
   } catch (error) {
-      if (isAxiosError(error)) {
-          const status = error.response?.status;
+    if (isAxiosError(error)) {
+      const status = error.response?.status
 
-          if (status === 401) {
-              throw new Error("Invalid username or password");
-          }
-
-          if (status === 403) {
-              throw new Error("Email not verified");
-          }
+      if (status === 401) {
+        throw new Error("Invalid username or password")
       }
 
-      throw new Error("Something went wrong");
+      if (status === 403) {
+        throw new Error("Email not verified")
+      }
+    }
+
+    throw new Error("Something went wrong")
   }
 }
-
-
-
 
 export async function sendEmailVerification(
   data: SendEmailVerificationRequest
@@ -49,8 +57,9 @@ export async function sendEmailVerification(
   }
 }
 
-
-export async function confirmEmailVerification(data: ConfirmEmailVerificationRequest) {
+export async function confirmEmailVerification(
+  data: ConfirmEmailVerificationRequest
+) {
   try {
     const response = await axiosInstance.post<ConfirmEmailVerificationResponse>(
       "/api/auth/confirm-email-verification",
@@ -65,6 +74,7 @@ export async function confirmEmailVerification(data: ConfirmEmailVerificationReq
         throw new Error("Invalid verification code")
       }
     }
+
     throw new Error("Something went wrong")
   }
 }

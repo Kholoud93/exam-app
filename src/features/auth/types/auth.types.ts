@@ -1,41 +1,42 @@
 export type LoginRequest = {
-    username: string
-    password: string
+  username: string
+  password: string
+}
+
+export type AuthUser = {
+  id: string
+  username: string
+  email: string
+  phone: string
+  firstName: string
+  lastName: string
+  profilePhoto: string
+  emailVerified: boolean
+  phoneVerified: boolean
+  role: string
+  createdAt: string
+  updatedAt: string
 }
 
 export type LoginResponse = {
-    "user": {
-        id: string
-        username: string
-        email: string
-        phone: string
-        firstName: string
-        lastName: string
-        profilePhoto: string
-        emailVerified: boolean
-        phoneVerified: boolean
-        role: string
-        createdAt: string
-        updatedAt: string
-    },
-    token: string
+  user: AuthUser
+  token: string
 }
 
 export type SendEmailVerificationRequest = {
-    email: string
+  email: string
 }
 
 export type SendEmailVerificationResponse = {
-    message: string
-    code: string
+  message: string
+  code: string
 }
 
 export type ConfirmEmailVerificationRequest = {
-    email: string
-    code: string
+  email: string
+  code: string
 }
 
 export type ConfirmEmailVerificationResponse = {
-    message: string
-
+  message: string
 }
