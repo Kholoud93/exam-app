@@ -1,4 +1,4 @@
-import { cn } from "cn"
+import { cn } from "@/lib/utils"
 
 type RegisterProgressProps = {
   currentStep: 1 | 2 | 3 | 4

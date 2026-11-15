@@ -2,14 +2,15 @@
 
 import Link from "next/link"
 import { ChevronRight } from "lucide-react"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { registerSchema } from "@/features/auth/schemas/register.schema"
-import { z } from "zod"
+import {
+  registerSchema,
+  type RegisterEmailFormValues,
+} from "@/features/auth/schemas/register.schema"
 import { sendEmailVerification } from "@/features/auth/services/auth.service"
 
 type RegisterEmailStepProps = {
@@ -17,27 +18,29 @@ type RegisterEmailStepProps = {
 }
 
 export function RegisterEmailStep({ onNext }: RegisterEmailStepProps) {
-  const form = useForm<z.infer<typeof registerSchema>>({
+  const form = useForm<RegisterEmailFormValues>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
       email: "",
     },
   })
 
-  async function onSubmit(values: z.infer<typeof registerSchema>) {
+  async function onSubmit(values: RegisterEmailFormValues) {
     form.clearErrors("root.serverError")
+
     try {
       await sendEmailVerification(values)
       onNext(values.email)
-    } catch (error) {
+    } catch (error: unknown) {
       form.setError("root.serverError", {
         type: "server",
-        message: error instanceof Error
-          ? error.message
-          : "Something went wrong",
+        message:
+          error instanceof Error ? error.message : "Something went wrong",
       })
     }
   }
+
+  const isSubmitting = form.formState.isSubmitting
 
   return (
     <div className="w-full space-y-8">
@@ -58,23 +61,34 @@ export function RegisterEmailStep({ onNext }: RegisterEmailStepProps) {
             type="email"
             autoComplete="email"
             placeholder="user@example.com"
-            className="h-10"
+            className={`h-10 ${form.formState.errors.email ? "border-destructive" : ""}`}
+            aria-invalid={!!form.formState.errors.email}
+            disabled={isSubmitting}
             {...form.register("email")}
           />
-          {form.formState.errors.email && (
+          {form.formState.errors.email ? (
             <p className="text-sm text-destructive">
               {form.formState.errors.email.message}
             </p>
-          )}
+          ) : null}
         </div>
+
+        {form.formState.errors.root?.serverError ? (
+          <p className="rounded-md border border-destructive bg-destructive/10 p-2 text-center text-sm text-destructive">
+            {form.formState.errors.root.serverError.message}
+          </p>
+        ) : null}
 
         <Button
           type="submit"
           size="lg"
           className="h-10 w-full bg-primary/15 text-sm font-medium text-primary hover:bg-primary/25"
+          disabled={isSubmitting}
         >
-          Next
-          <ChevronRight data-icon="inline-end" className="size-4" />
+          {isSubmitting ? "Sending..." : "Next"}
+          {!isSubmitting ? (
+            <ChevronRight data-icon="inline-end" className="size-4" />
+          ) : null}
         </Button>
       </form>
 

@@ -1,4 +1,8 @@
+"use client"
+
 import { ChevronDown, ChevronRight } from "lucide-react"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -6,31 +10,25 @@ import {
   userInfoSchema,
   type UserInfoFormValues,
 } from "@/features/auth/schemas/register.schema"
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-
 
 type RegisterUserInfoStepProps = {
   onNext: (values: UserInfoFormValues) => void
 }
 
 export function RegisterUserInfoStep({ onNext }: RegisterUserInfoStepProps) {
-
-const form = useForm<UserInfoFormValues>({
-  resolver: zodResolver(userInfoSchema),
-  defaultValues: {
-    firstName: "",
-    lastName: "",
-    username: "",
-    phone: "",
-  },
-});
-
+  const form = useForm<UserInfoFormValues>({
+    resolver: zodResolver(userInfoSchema),
+    defaultValues: {
+      firstName: "",
+      lastName: "",
+      username: "",
+      phone: "",
+    },
+  })
 
   function onSubmit(values: UserInfoFormValues) {
     onNext(values)
   }
-
 
   return (
     <div className="w-full space-y-8">
@@ -43,7 +41,11 @@ const form = useForm<UserInfoFormValues>({
         </p>
       </div>
 
-      <form className="space-y-5" noValidate onSubmit={form.handleSubmit(onSubmit)}>
+      <form
+        className="space-y-5"
+        noValidate
+        onSubmit={form.handleSubmit(onSubmit)}
+      >
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <label
@@ -58,10 +60,13 @@ const form = useForm<UserInfoFormValues>({
               autoComplete="given-name"
               placeholder="Ahmed"
               className="h-10"
+              aria-invalid={!!form.formState.errors.firstName}
               {...form.register("firstName")}
             />
             {form.formState.errors.firstName ? (
-              <p className="text-sm text-destructive">{form.formState.errors.firstName.message}</p>
+              <p className="text-sm text-destructive">
+                {form.formState.errors.firstName.message}
+              </p>
             ) : null}
           </div>
 
@@ -78,10 +83,13 @@ const form = useForm<UserInfoFormValues>({
               autoComplete="family-name"
               placeholder="Abdullah"
               className="h-10"
+              aria-invalid={!!form.formState.errors.lastName}
               {...form.register("lastName")}
             />
             {form.formState.errors.lastName ? (
-              <p className="text-sm text-destructive">{form.formState.errors.lastName.message}</p>
+              <p className="text-sm text-destructive">
+                {form.formState.errors.lastName.message}
+              </p>
             ) : null}
           </div>
         </div>
@@ -99,10 +107,13 @@ const form = useForm<UserInfoFormValues>({
             autoComplete="username"
             placeholder="user123"
             className="h-10"
+            aria-invalid={!!form.formState.errors.username}
             {...form.register("username")}
           />
           {form.formState.errors.username ? (
-            <p className="text-sm text-destructive">{form.formState.errors.username.message}</p>
+            <p className="text-sm text-destructive">
+              {form.formState.errors.username.message}
+            </p>
           ) : null}
         </div>
 
@@ -117,7 +128,10 @@ const form = useForm<UserInfoFormValues>({
             <div className="flex shrink-0 items-center gap-1.5 border-e border-input bg-muted/40 px-3 text-sm text-foreground">
               <span aria-hidden="true">🇪🇬</span>
               <span>+20</span>
-              <ChevronDown className="size-3.5 text-muted-foreground" aria-hidden="true" />
+              <ChevronDown
+                className="size-3.5 text-muted-foreground"
+                aria-hidden="true"
+              />
             </div>
             <Input
               id="register-phone"
@@ -125,17 +139,20 @@ const form = useForm<UserInfoFormValues>({
               autoComplete="tel-national"
               placeholder="1012345678"
               className="h-full rounded-none border-0 focus-visible:ring-0"
+              aria-invalid={!!form.formState.errors.phone}
               {...form.register("phone")}
             />
-            {form.formState.errors.phone ? (
-              <p className="text-sm text-destructive">{form.formState.errors.phone.message}</p>
-            ) : null}
           </div>
+          {form.formState.errors.phone ? (
+            <p className="text-sm text-destructive">
+              {form.formState.errors.phone.message}
+            </p>
+          ) : null}
         </div>
 
         <Button
+          type="submit"
           size="lg"
-            type="submit"
           className="h-10 w-full bg-primary/15 text-sm font-medium text-primary hover:bg-primary/25"
         >
           Next

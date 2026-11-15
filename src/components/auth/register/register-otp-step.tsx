@@ -1,13 +1,19 @@
 "use client"
 
-import type { ClipboardEvent, KeyboardEvent } from "react"
+import {
+  useRef,
+  type ClipboardEvent,
+  type KeyboardEvent,
+} from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm } from "react-hook-form"
-import { z } from "zod"
+import { useForm, useWatch } from "react-hook-form"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { otpSchema } from "@/features/auth/schemas/register.schema"
+import {
+  otpSchema,
+  type OtpFormValues,
+} from "@/features/auth/schemas/register.schema"
 import { confirmEmailVerification } from "@/features/auth/services/auth.service"
 
 const OTP_LENGTH = 6
@@ -18,24 +24,25 @@ type RegisterOtpStepProps = {
   onVerify: () => void
 }
 
-export function RegisterOtpStep({ email, onEdit, onVerify }: RegisterOtpStepProps) {
-  const form = useForm<z.infer<typeof otpSchema>>({
+export function RegisterOtpStep({
+  email,
+  onEdit,
+  onVerify,
+}: RegisterOtpStepProps) {
+  const inputRefs = useRef<Array<HTMLInputElement | null>>([])
+
+  const form = useForm<OtpFormValues>({
     resolver: zodResolver(otpSchema),
     defaultValues: {
       code: "",
     },
   })
 
-  const code = form.watch("code") ?? ""
-
-  function getInput(index: number) {
-    return document.getElementById(
-      `register-otp-${index + 1}`
-    ) as HTMLInputElement | null
-  }
+  const code = useWatch({ control: form.control, name: "code" }) ?? ""
+  const isSubmitting = form.formState.isSubmitting
 
   function focusInput(index: number) {
-    getInput(index)?.focus()
+    inputRefs.current[index]?.focus()
   }
 
   function setCodeValue(nextCode: string) {
@@ -95,16 +102,17 @@ export function RegisterOtpStep({ email, onEdit, onVerify }: RegisterOtpStepProp
     focusInput(Math.min(pasted.length, OTP_LENGTH - 1))
   }
 
-  async function onSubmit(values: z.infer<typeof otpSchema>) {
+  async function onSubmit(values: OtpFormValues) {
+    form.clearErrors("root.serverError")
+
     try {
       await confirmEmailVerification({ email, code: values.code })
       onVerify()
-    } catch (error) {
+    } catch (error: unknown) {
       form.setError("root.serverError", {
         type: "server",
-        message: error instanceof Error
-          ? error.message
-          : "Something went wrong",
+        message:
+          error instanceof Error ? error.message : "Something went wrong",
       })
     }
   }
@@ -126,6 +134,7 @@ export function RegisterOtpStep({ email, onEdit, onVerify }: RegisterOtpStepProp
             type="button"
             onClick={onEdit}
             className="font-semibold text-primary hover:underline"
+            disabled={isSubmitting}
           >
             Edit
           </button>
@@ -136,12 +145,18 @@ export function RegisterOtpStep({ email, onEdit, onVerify }: RegisterOtpStepProp
             <Input
               key={index}
               id={`register-otp-${index + 1}`}
+              ref={(element) => {
+                inputRefs.current[index] = element
+              }}
               value={code[index] ?? ""}
               type="text"
               inputMode="numeric"
+              autoComplete="one-time-code"
               maxLength={1}
               aria-label={`Digit ${index + 1}`}
+              aria-invalid={!!form.formState.errors.code}
               className="h-12 w-11 rounded-md px-0 text-center text-base sm:h-14 sm:w-12"
+              disabled={isSubmitting}
               onChange={(event) => handleChange(index, event.target.value)}
               onKeyDown={(event) => handleKeyDown(index, event)}
               onPaste={handlePaste}
@@ -169,8 +184,9 @@ export function RegisterOtpStep({ email, onEdit, onVerify }: RegisterOtpStepProp
           type="submit"
           size="lg"
           className="h-10 w-full bg-primary/15 text-sm font-medium text-primary hover:bg-primary/25"
+          disabled={isSubmitting}
         >
-          Verify Code
+          {isSubmitting ? "Verifying..." : "Verify Code"}
         </Button>
       </form>
     </div>
