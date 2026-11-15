@@ -3,40 +3,42 @@
 import { useState } from "react"
 import Link from "next/link"
 import { Eye, EyeOff } from "lucide-react"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { loginSchema } from "@/features/auth/schemas/login.schema"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm } from "react-hook-form"
-import { z } from "zod"
+import {
+  loginSchema,
+  type LoginFormValues,
+} from "@/features/auth/schemas/login.schema"
 import { login } from "@/features/auth/services/auth.service"
 
 export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false)
 
-  const form = useForm({
+  const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
       username: "",
       password: "",
     },
   })
- 
-  async function onSubmit(values: z.infer<typeof loginSchema>) {
-   form.clearErrors("root.serverError")
-   try {
-    const response = await login(values)
-    console.log(response)
- 
-   } catch (error: unknown) {
-    form.setError("root.serverError", {
-      type: "server",
-      message: error instanceof Error ? error.message : "Something went wrong",
-    })
-   }
+
+  async function onSubmit(values: LoginFormValues) {
+    form.clearErrors("root.serverError")
+
+    try {
+      await login(values)
+    } catch (error: unknown) {
+      form.setError("root.serverError", {
+        type: "server",
+        message: error instanceof Error ? error.message : "Something went wrong",
+      })
+    }
   }
 
+  const isSubmitting = form.formState.isSubmitting
 
   return (
     <div className="w-full space-y-8">
@@ -57,18 +59,17 @@ export function LoginForm() {
             type="text"
             autoComplete="username"
             placeholder="user123"
-            className={ `h-10 ${form.formState.errors.username ? "border-destructive" : ""}`}
+            className={`h-10 ${form.formState.errors.username ? "border-destructive" : ""}`}
             aria-invalid={!!form.formState.errors.username}
+            disabled={isSubmitting}
             {...form.register("username")}
           />
-          {form.formState.errors.username && (
+          {form.formState.errors.username ? (
             <p className="text-sm text-destructive">
               {form.formState.errors.username.message}
             </p>
-          )}
+          ) : null}
         </div>
-
-    
 
         <div className="space-y-2">
           <label
@@ -83,15 +84,11 @@ export function LoginForm() {
               type={showPassword ? "text" : "password"}
               autoComplete="current-password"
               placeholder="••••••••"
-              className={ `h-10 pe-10 ${form.formState.errors.password ? "border-destructive" : ""}`}
+              className={`h-10 pe-10 ${form.formState.errors.password ? "border-destructive" : ""}`}
               aria-invalid={!!form.formState.errors.password}
+              disabled={isSubmitting}
               {...form.register("password")}
             />
-            {form.formState.errors.password && (
-              <p className="text-sm text-destructive">
-                {form.formState.errors.password.message}
-              </p>
-            )}
             <button
               type="button"
               onClick={() => setShowPassword((current) => !current)}
@@ -105,6 +102,11 @@ export function LoginForm() {
               )}
             </button>
           </div>
+          {form.formState.errors.password ? (
+            <p className="text-sm text-destructive">
+              {form.formState.errors.password.message}
+            </p>
+          ) : null}
           <div className="flex justify-end">
             <Link
               href="/forgot-password"
@@ -114,19 +116,29 @@ export function LoginForm() {
             </Link>
           </div>
         </div>
-         {form.formState.errors.root?.serverError && (
-          <p className="text-sm text-center border border-destructive bg-destructive/10 text-destructive p-2 rounded-md">
+
+        {form.formState.errors.root?.serverError ? (
+          <p className="rounded-md border border-destructive bg-destructive/10 p-2 text-center text-sm text-destructive">
             {form.formState.errors.root.serverError.message}
           </p>
-        )}
-        <Button type="submit" size="lg" className="h-10 w-full text-sm font-medium">
-          Login
+        ) : null}
+
+        <Button
+          type="submit"
+          size="lg"
+          className="h-10 w-full text-sm font-medium"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? "Logging in..." : "Login"}
         </Button>
       </form>
 
       <p className="text-center text-sm text-muted-foreground">
         Don&apos;t have an account?{" "}
-        <Link href="/register" className="font-semibold text-primary hover:underline">
+        <Link
+          href="/register"
+          className="font-semibold text-primary hover:underline"
+        >
           Create yours
         </Link>
       </p>
