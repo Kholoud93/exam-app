@@ -137,7 +137,7 @@ export function RegisterUserInfoStep({ onNext }: RegisterUserInfoStepProps) {
               id="register-phone"
               type="tel"
               autoComplete="tel-national"
-              placeholder="1012345678"
+              placeholder="01551234567"
               className="h-full rounded-none border-0 focus-visible:ring-0"
               aria-invalid={!!form.formState.errors.phone}
               {...form.register("phone")}

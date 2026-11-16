@@ -5,6 +5,8 @@ import Image from "next/image"
 import Link from "next/link"
 import { LayoutGrid, LogOut, MoreVertical, User } from "lucide-react"
 
+import { clearAuthToken } from "@/features/auth/utils/token-storage"
+
 export function UserMenu() {
   const [open, setOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -67,7 +69,10 @@ export function UserMenu() {
             href="/login"
             role="menuitem"
             className="flex items-center gap-3 px-4 py-2.5 text-sm text-destructive transition-colors hover:bg-muted"
-            onClick={() => setOpen(false)}
+            onClick={() => {
+              clearAuthToken()
+              setOpen(false)
+            }}
           >
             <LogOut className="size-4" aria-hidden="true" />
             Logout

@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { Eye, EyeOff } from "lucide-react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
@@ -13,8 +14,10 @@ import {
   type LoginFormValues,
 } from "@/features/auth/schemas/login.schema"
 import { login } from "@/features/auth/services/auth.service"
+import { setAuthToken } from "@/features/auth/utils/token-storage"
 
 export function LoginForm() {
+  const router = useRouter()
   const [showPassword, setShowPassword] = useState(false)
 
   const form = useForm<LoginFormValues>({
@@ -29,7 +32,9 @@ export function LoginForm() {
     form.clearErrors("root.serverError")
 
     try {
-      await login(values)
+      const response = await login(values)
+      setAuthToken(response.token)
+      router.push("/dashboard")
     } catch (error: unknown) {
       form.setError("root.serverError", {
         type: "server",

@@ -27,7 +27,7 @@ export const userInfoSchema = z.object({
     .string()
     .trim()
     .min(1, { message: "Phone is required" })
-    .regex(/^\d{10}$/, { message: "Phone must be 10 digits" }),
+    .regex(/^\d{11}$/, { message: "Phone must be 11 digits" }),
 })
 
 export type UserInfoFormValues = z.infer<typeof userInfoSchema>
