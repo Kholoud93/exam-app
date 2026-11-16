@@ -4,8 +4,8 @@ type AdminPageHeaderProps = {
 
 export function AdminPageHeader({ title }: AdminPageHeaderProps) {
   return (
-    <div className="flex h-14 items-center rounded-lg bg-sidebar px-4 text-white">
-      <h1 className="font-heading text-lg font-bold tracking-tight sm:text-xl">
+    <div className="flex h-14 items-center rounded-lg bg-sidebar px-3 text-white sm:px-4">
+      <h1 className="truncate font-heading text-base font-bold tracking-tight sm:text-lg md:text-xl">
         {title}
       </h1>
     </div>

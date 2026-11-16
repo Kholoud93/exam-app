@@ -63,11 +63,11 @@ export function DiplomaForm({ mode, diploma }: DiplomaFormProps) {
         <DiplomaBreadcrumb
           current={mode === "create" ? "Add New Diploma" : "Edit Diploma"}
         />
-        <div className="flex items-center gap-2">
+        <div className="flex w-full items-center gap-2 sm:w-auto">
           <Button
             type="button"
             variant="outline"
-            className="h-9 px-4"
+            className="h-9 flex-1 px-4 sm:flex-none"
             onClick={() => router.push("/diplomas")}
           >
             Cancel
@@ -75,7 +75,7 @@ export function DiplomaForm({ mode, diploma }: DiplomaFormProps) {
           <Button
             type="submit"
             form="diploma-form"
-            className="h-9 bg-emerald-600 px-5 text-white hover:bg-emerald-700"
+            className="h-9 flex-1 bg-emerald-600 px-5 text-white hover:bg-emerald-700 sm:flex-none"
           >
             Save
           </Button>

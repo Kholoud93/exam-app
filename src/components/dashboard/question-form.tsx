@@ -182,12 +182,12 @@ export function QuestionForm({
           </ol>
         </nav>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           {mode === "create" ? (
             <Button
               type="button"
               variant={bulkMode ? "default" : "outline"}
-              className="h-9 gap-1.5 px-3"
+              className="h-9 w-full gap-1.5 px-3 sm:w-auto"
               onClick={enableBulkMode}
             >
               <Layers className="size-4" aria-hidden="true" />
@@ -197,7 +197,7 @@ export function QuestionForm({
           <Button
             type="button"
             variant="outline"
-            className="h-9 gap-1.5 px-4"
+            className="h-9 flex-1 gap-1.5 px-4 sm:flex-none"
             onClick={() => router.push(backHref)}
           >
             <X className="size-4" aria-hidden="true" />
@@ -205,7 +205,7 @@ export function QuestionForm({
           </Button>
           <Button
             type="button"
-            className="h-9 gap-1.5 bg-emerald-600 px-4 text-white hover:bg-emerald-700"
+            className="h-9 flex-1 gap-1.5 bg-emerald-600 px-4 text-white hover:bg-emerald-700 sm:flex-none"
             onClick={handleSave}
           >
             <Check className="size-4" aria-hidden="true" />

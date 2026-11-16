@@ -172,16 +172,16 @@ export function AccountProfileForm({
         ) : null}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+      <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <Button
           type="button"
           variant="destructive"
-          className="bg-destructive/10 text-destructive hover:bg-destructive/15"
+          className="w-full bg-destructive/10 text-destructive hover:bg-destructive/15 sm:w-auto"
           onClick={onDeleteAccount}
         >
           Delete My Account
         </Button>
-        <Button type="submit" className="min-w-36">
+        <Button type="submit" className="w-full min-w-36 sm:w-auto">
           Save Changes
         </Button>
       </div>

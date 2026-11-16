@@ -26,7 +26,7 @@ export function DiplomaDetailView({ diploma }: DiplomaDetailViewProps) {
       <DiplomaBreadcrumb current={diploma.title} />
 
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h1 className="font-heading text-2xl font-bold text-foreground">
+        <h1 className="min-w-0 break-words font-heading text-xl font-bold text-foreground sm:text-2xl">
           {diploma.title}
         </h1>
 

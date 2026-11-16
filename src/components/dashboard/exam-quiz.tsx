@@ -132,7 +132,7 @@ export function ExamQuiz({
           backHref={backHref}
         />
 
-        <div className="flex items-start gap-4">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
           <div className="min-w-0 flex-1">
             <ExamProgress
               quizLabel={`${diplomaTitle} - ${exam.title.replace(" Exam", "")} Quiz`}
@@ -140,7 +140,9 @@ export function ExamQuiz({
               totalQuestions={questions.length}
             />
           </div>
-          <ExamTimer remainingSeconds={remainingSeconds} />
+          <div className="shrink-0 self-end sm:self-start">
+            <ExamTimer remainingSeconds={remainingSeconds} />
+          </div>
         </div>
 
         <div className="space-y-4">
@@ -162,7 +164,7 @@ export function ExamQuiz({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 pt-2">
+        <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
           <Button
             type="button"
             variant="secondary"

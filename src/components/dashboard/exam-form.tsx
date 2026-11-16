@@ -121,11 +121,11 @@ export function ExamForm({ mode, exam, diplomas }: ExamFormProps) {
           <ExamBreadcrumb current="Create New Exam" />
         )}
 
-        <div className="flex items-center gap-2">
+        <div className="flex w-full items-center gap-2 sm:w-auto">
           <Button
             type="button"
             variant="outline"
-            className="h-9 gap-1.5 px-4"
+            className="h-9 flex-1 gap-1.5 px-4 sm:flex-none"
             onClick={() =>
               router.push(mode === "edit" && exam ? `/exams/${exam.id}` : "/exams")
             }
@@ -136,7 +136,7 @@ export function ExamForm({ mode, exam, diplomas }: ExamFormProps) {
           <Button
             type="submit"
             form="exam-form"
-            className="h-9 gap-1.5 bg-emerald-600 px-4 text-white hover:bg-emerald-700"
+            className="h-9 flex-1 gap-1.5 bg-emerald-600 px-4 text-white hover:bg-emerald-700 sm:flex-none"
           >
             <Check className="size-4" aria-hidden="true" />
             Save
@@ -145,7 +145,7 @@ export function ExamForm({ mode, exam, diplomas }: ExamFormProps) {
       </div>
 
       {mode === "edit" && exam ? (
-        <h1 className="font-heading text-2xl font-bold text-foreground">
+        <h1 className="min-w-0 break-words font-heading text-xl font-bold text-foreground sm:text-2xl">
           {exam.title}
         </h1>
       ) : null}

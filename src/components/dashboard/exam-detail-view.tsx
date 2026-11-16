@@ -67,7 +67,7 @@ export function ExamDetailView({ exam }: ExamDetailViewProps) {
 
       <section className="space-y-6 rounded-2xl border border-border/70 bg-background p-5 shadow-sm sm:p-6">
         <div className="space-y-1">
-          <h1 className="font-heading text-2xl font-bold text-foreground">
+          <h1 className="min-w-0 break-words font-heading text-xl font-bold text-foreground sm:text-2xl">
             {exam.title}
           </h1>
           <p className="text-sm text-muted-foreground">

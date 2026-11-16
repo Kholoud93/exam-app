@@ -166,7 +166,7 @@ export function ExamsManagement({ exams }: ExamsManagementProps) {
         <Button
           nativeButton={false}
           render={<Link href="/exams/new" />}
-          className="h-9 gap-1.5 bg-emerald-600 px-4 text-white hover:bg-emerald-700"
+          className="h-9 w-full gap-1.5 bg-emerald-600 px-4 text-white hover:bg-emerald-700 sm:w-auto"
         >
           <Plus className="size-4" aria-hidden="true" />
           Create New Exam
@@ -186,7 +186,7 @@ export function ExamsManagement({ exams }: ExamsManagementProps) {
         </div>
 
         {filtersOpen ? (
-          <div className="space-y-4 border-b border-border/70 p-5">
+          <div className="space-y-4 border-b border-border/70 p-4 sm:p-5">
             <div className="relative">
               <Search
                 className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"

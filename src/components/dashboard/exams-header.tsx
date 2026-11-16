@@ -20,7 +20,7 @@ export function ExamsHeader({
         <ChevronLeft className="size-5" aria-hidden="true" />
       </Link>
       <BookOpen className="size-5 shrink-0" aria-hidden="true" />
-      <h1 className="font-heading text-lg font-bold tracking-tight sm:text-xl">
+      <h1 className="min-w-0 truncate font-heading text-lg font-bold tracking-tight sm:text-xl">
         {title}
       </h1>
     </div>
