@@ -12,13 +12,26 @@ import type {
   SendEmailVerificationResponse,
 } from "../types/auth.types"
 
+type LoginApiResponse = {
+  status: boolean
+  code: number
+  message?: string
+  payload?: LoginResponse
+}
+
 export async function login(data: LoginRequest) {
   try {
-    const response = await axiosInstance.post<LoginResponse>(
+    const response = await axiosInstance.post<LoginApiResponse>(
       "/api/auth/login",
       data
     )
-    return response.data
+    const payload = response.data.payload
+
+    if (!payload?.token || !payload.user) {
+      throw new Error("Something went wrong")
+    }
+
+    return payload
   } catch (error) {
     if (isAxiosError(error)) {
       const status = error.response?.status
@@ -30,6 +43,12 @@ export async function login(data: LoginRequest) {
       if (status === 403) {
         throw new Error("Email not verified")
       }
+
+      throw new Error("Something went wrong")
+    }
+
+    if (error instanceof Error) {
+      throw error
     }
 
     throw new Error("Something went wrong")
