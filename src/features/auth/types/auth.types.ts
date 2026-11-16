@@ -55,3 +55,23 @@ export type RegisterResponse = {
   user: AuthUser
   token: string
 }
+
+export type ForgotPasswordRequest = {
+  email: string
+  redirectUrl?: string
+}
+
+export type ForgotPasswordResponse = {
+  message: string
+  resetToken?: string
+}
+
+export type ResetPasswordRequest = {
+  token: string
+  newPassword: string
+  confirmPassword: string
+}
+
+export type ResetPasswordResponse = {
+  message: string
+}

@@ -4,10 +4,14 @@ import { axiosInstance } from "@/lib/axios"
 import type {
   ConfirmEmailVerificationRequest,
   ConfirmEmailVerificationResponse,
+  ForgotPasswordRequest,
+  ForgotPasswordResponse,
   LoginRequest,
   LoginResponse,
   RegisterRequest,
   RegisterResponse,
+  ResetPasswordRequest,
+  ResetPasswordResponse,
   SendEmailVerificationRequest,
   SendEmailVerificationResponse,
 } from "../types/auth.types"
@@ -120,6 +124,30 @@ export async function register(data: RegisterRequest) {
       }
     }
 
+    throw new Error("Something went wrong")
+  }
+}
+
+export async function forgotPassword(data: ForgotPasswordRequest) {
+  try {
+    const response = await axiosInstance.post<ForgotPasswordResponse>(
+      "/api/auth/forgot-password",
+      data
+    )
+    return response.data
+  } catch {
+    throw new Error("Something went wrong")
+  }
+}
+
+export async function resetPassword(data: ResetPasswordRequest) {
+  try {
+    const response = await axiosInstance.post<ResetPasswordResponse>(
+      "/api/auth/reset-password",
+      data
+    )
+    return response.data
+  } catch {
     throw new Error("Something went wrong")
   }
 }
