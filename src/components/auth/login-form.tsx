@@ -14,7 +14,10 @@ import {
   type LoginFormValues,
 } from "@/features/auth/schemas/login.schema"
 import { login } from "@/features/auth/services/auth.service"
-import { setAuthToken } from "@/features/auth/utils/token-storage"
+import {
+  setAuthToken,
+  setAuthUser,
+} from "@/features/auth/utils/token-storage"
 
 export function LoginForm() {
   const router = useRouter()
@@ -34,7 +37,13 @@ export function LoginForm() {
     try {
       const response = await login(values)
       setAuthToken(response.token)
-      router.push("/dashboard")
+      setAuthUser(response.user)
+
+      const isAdmin =
+        response.user.role === "ADMIN" ||
+        response.user.role === "SUPER_ADMIN"
+
+      router.push(isAdmin ? "/diplomas" : "/dashboard")
     } catch (error: unknown) {
       form.setError("root.serverError", {
         type: "server",

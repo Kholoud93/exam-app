@@ -1,19 +1,35 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
   CodeXml,
   FileText,
   GraduationCap,
+  LayoutGrid,
   ScrollText,
   UserRound,
 } from "lucide-react"
 
 import { UserMenu } from "@/components/dashboard/user-menu"
+import { getAuthUser } from "@/features/auth/utils/token-storage"
 import { cn } from "@/lib/utils"
 
-const NAV_ITEMS = [
+const STUDENT_NAV_ITEMS = [
+  {
+    href: "/dashboard",
+    label: "Dashboard",
+    icon: LayoutGrid,
+  },
+  {
+    href: "/account",
+    label: "Account Settings",
+    icon: UserRound,
+  },
+] as const
+
+const ADMIN_NAV_ITEMS = [
   {
     href: "/diplomas",
     label: "Diplomas",
@@ -38,6 +54,14 @@ const NAV_ITEMS = [
 
 export function DashboardSidebar() {
   const pathname = usePathname()
+  const [isAdmin, setIsAdmin] = useState(false)
+
+  useEffect(() => {
+    const role = getAuthUser()?.role
+    setIsAdmin(role === "ADMIN" || role === "SUPER_ADMIN")
+  }, [])
+
+  const navItems = isAdmin ? ADMIN_NAV_ITEMS : STUDENT_NAV_ITEMS
 
   return (
     <aside className="sticky top-0 flex h-dvh w-[248px] shrink-0 flex-col border-e border-sidebar-border bg-sidebar px-5 py-8 text-sidebar-foreground">
@@ -56,7 +80,7 @@ export function DashboardSidebar() {
       </div>
 
       <nav aria-label="Dashboard" className="mt-14 flex flex-col gap-2">
-        {NAV_ITEMS.map((item) => {
+        {navItems.map((item) => {
           const Icon = item.icon
           const isActive =
             pathname === item.href || pathname.startsWith(`${item.href}/`)
