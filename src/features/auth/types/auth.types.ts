@@ -40,3 +40,18 @@ export type ConfirmEmailVerificationRequest = {
 export type ConfirmEmailVerificationResponse = {
   message: string
 }
+
+export type RegisterRequest = {
+  username: string
+  email: string
+  password: string
+  confirmPassword: string
+  firstName: string
+  lastName: string
+  phone?: string
+}
+
+export type RegisterResponse = {
+  user: AuthUser
+  token: string
+}

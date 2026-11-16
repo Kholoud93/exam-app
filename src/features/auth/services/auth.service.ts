@@ -6,6 +6,8 @@ import type {
   ConfirmEmailVerificationResponse,
   LoginRequest,
   LoginResponse,
+  RegisterRequest,
+  RegisterResponse,
   SendEmailVerificationRequest,
   SendEmailVerificationResponse,
 } from "../types/auth.types"
@@ -72,6 +74,30 @@ export async function confirmEmailVerification(
 
       if (status === 400) {
         throw new Error("Invalid verification code")
+      }
+    }
+
+    throw new Error("Something went wrong")
+  }
+}
+
+export async function register(data: RegisterRequest) {
+  try {
+    const response = await axiosInstance.post<RegisterResponse>(
+      "/api/auth/register",
+      data
+    )
+    return response.data
+  } catch (error) {
+    if (isAxiosError(error)) {
+      const status = error.response?.status
+
+      if (status === 400) {
+        throw new Error("Validation error or email not verified")
+      }
+
+      if (status === 409) {
+        throw new Error("Username or email already registered")
       }
     }
 
