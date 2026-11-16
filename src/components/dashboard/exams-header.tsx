@@ -1,0 +1,28 @@
+import Link from "next/link"
+import { BookOpen, ChevronLeft } from "lucide-react"
+
+type ExamsHeaderProps = {
+  title: string
+  backHref?: string
+}
+
+export function ExamsHeader({
+  title,
+  backHref = "/diplomas",
+}: ExamsHeaderProps) {
+  return (
+    <div className="flex h-14 items-center gap-3 rounded-lg bg-sidebar px-3 text-white sm:px-4">
+      <Link
+        href={backHref}
+        className="flex size-8 shrink-0 items-center justify-center rounded-md bg-background text-foreground transition-opacity hover:opacity-90"
+        aria-label="Back"
+      >
+        <ChevronLeft className="size-5" aria-hidden="true" />
+      </Link>
+      <BookOpen className="size-5 shrink-0" aria-hidden="true" />
+      <h1 className="font-heading text-lg font-bold tracking-tight sm:text-xl">
+        {title}
+      </h1>
+    </div>
+  )
+}

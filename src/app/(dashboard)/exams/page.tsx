@@ -1,8 +1,6 @@
+import { ExamsManagement } from "@/components/dashboard/exams-management"
+import { managedExams } from "@/features/exams/data/managed-exams"
+
 export default function ExamsPage() {
-    return (
-        <div>
-            <h1>Exams</h1>
-            <p>Manage your exams here.</p>
-        </div>
-    );
+  return <ExamsManagement exams={managedExams} />
 }

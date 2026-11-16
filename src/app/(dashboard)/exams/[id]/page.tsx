@@ -1,3 +1,8 @@
+import { notFound } from "next/navigation"
+
+import { ExamDetailView } from "@/components/dashboard/exam-detail-view"
+import { getManagedExamById } from "@/features/exams/data/managed-exams"
+
 type ExamDetailsPageProps = {
   params: Promise<{ id: string }>
 }
@@ -6,11 +11,11 @@ export default async function ExamDetailsPage({
   params,
 }: ExamDetailsPageProps) {
   const { id } = await params
+  const exam = getManagedExamById(id)
 
-  return (
-    <main>
-      <h1>Exam Details</h1>
-      <p>Exam ID: {id}</p>
-    </main>
-  )
+  if (!exam) {
+    notFound()
+  }
+
+  return <ExamDetailView exam={exam} />
 }
