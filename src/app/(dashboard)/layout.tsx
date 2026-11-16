@@ -1,4 +1,4 @@
-import Link from "next/link"
+import { DashboardSidebar } from "@/components/dashboard/dashboard-sidebar"
 
 export default function DashboardLayout({
   children,
@@ -6,29 +6,11 @@ export default function DashboardLayout({
   children: React.ReactNode
 }) {
   return (
-    <div>
-      <header>
-        <h2>Exam App Dashboard</h2>
-      </header>
-
-      <aside>
-        <nav aria-label="Dashboard">
-          <p>Dashboard Navigation</p>
-          <ul>
-            <li>
-              <Link href="/dashboard">Dashboard</Link>
-            </li>
-            <li>
-              <Link href="/diplomas">Diplomas</Link>
-            </li>
-            <li>
-              <Link href="/exams">Exams</Link>
-            </li>
-          </ul>
-        </nav>
-      </aside>
-
-      <main>{children}</main>
+    <div className="flex min-h-full bg-[#f3f5f9]">
+      <DashboardSidebar />
+      <main className="min-w-0 flex-1 overflow-y-auto px-8 pb-[116px] pt-8">
+        <div className="flex w-full max-w-[1100px] flex-col gap-8">{children}</div>
+      </main>
     </div>
   )
 }
