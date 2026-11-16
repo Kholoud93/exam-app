@@ -22,36 +22,25 @@ export function RegisterForm() {
   const [email, setEmail] = useState("")
   const [userInfo, setUserInfo] = useState<UserInfoFormValues | null>(null)
   const [password, setPassword] = useState<PasswordFormValues | null>(null)
-  const [isRegistering, setIsRegistering] = useState(false)
-  const [submitError, setSubmitError] = useState<string | null>(null)
 
   async function handlePasswordSubmit(values: PasswordFormValues) {
-    if (!userInfo || isRegistering) {
-      return
+    if (!userInfo) {
+      throw new Error("User info is required")
     }
 
     setPassword(values)
-    setSubmitError(null)
-    setIsRegistering(true)
 
-    try {
-      await register({
-        email,
-        username: userInfo.username,
-        firstName: userInfo.firstName,
-        lastName: userInfo.lastName,
-        phone: userInfo.phone,
-        password: values.password,
-        confirmPassword: values.confirmPassword,
-      })
-      router.push("/login")
-    } catch (error: unknown) {
-      setSubmitError(
-        error instanceof Error ? error.message : "Something went wrong"
-      )
-    } finally {
-      setIsRegistering(false)
-    }
+    await register({
+      email,
+      username: userInfo.username,
+      firstName: userInfo.firstName,
+      lastName: userInfo.lastName,
+      phone: userInfo.phone,
+      password: values.password,
+      confirmPassword: values.confirmPassword,
+    })
+
+    router.push("/login")
   }
 
   return (
@@ -87,19 +76,7 @@ export function RegisterForm() {
       ) : null}
 
       {step === 4 ? (
-        <div className="space-y-4">
-          <RegisterPasswordStep onNext={handlePasswordSubmit} />
-          {isRegistering ? (
-            <p className="text-center text-sm text-muted-foreground">
-              Creating account...
-            </p>
-          ) : null}
-          {submitError ? (
-            <p className="rounded-md border border-destructive bg-destructive/10 p-2 text-center text-sm text-destructive">
-              {submitError}
-            </p>
-          ) : null}
-        </div>
+        <RegisterPasswordStep onNext={handlePasswordSubmit} />
       ) : null}
     </div>
   )
