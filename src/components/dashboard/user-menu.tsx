@@ -65,18 +65,19 @@ export function UserMenu() {
             />
             Dashboard
           </Link>
-          <Link
-            href="/login"
+          <button
+            type="button"
             role="menuitem"
-            className="flex items-center gap-3 px-4 py-2.5 text-sm text-destructive transition-colors hover:bg-muted"
+            className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-destructive transition-colors hover:bg-muted"
             onClick={() => {
               clearAuthToken()
               setOpen(false)
+              window.location.assign("/login")
             }}
           >
             <LogOut className="size-4" aria-hidden="true" />
             Logout
-          </Link>
+          </button>
         </div>
       ) : null}
 

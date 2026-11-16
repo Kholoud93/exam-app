@@ -1,8 +1,8 @@
 "use client"
 
-import Link from "next/link"
 import { LockKeyhole, LogOut, UserRound } from "lucide-react"
 
+import { clearAuthToken } from "@/features/auth/utils/token-storage"
 import { cn } from "@/lib/utils"
 
 type AccountTab = "profile" | "password"
@@ -49,13 +49,17 @@ export function AccountSideNav({
         </button>
       </nav>
 
-      <Link
-        href="/login"
+      <button
+        type="button"
         className="inline-flex items-center justify-center gap-2 rounded-lg bg-destructive/10 px-3 py-2.5 text-sm font-medium text-destructive transition-colors hover:bg-destructive/15"
+        onClick={() => {
+          clearAuthToken()
+          window.location.assign("/login")
+        }}
       >
         <LogOut className="size-4" aria-hidden="true" />
         Logout
-      </Link>
+      </button>
     </aside>
   )
 }
