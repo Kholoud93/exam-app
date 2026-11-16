@@ -1,0 +1,21 @@
+import { notFound } from "next/navigation"
+
+import { AuditLogDetailView } from "@/components/dashboard/audit-log-detail-view"
+import { getAuditLogById } from "@/features/audit-log/data/audit-logs"
+
+type AuditLogDetailsPageProps = {
+  params: Promise<{ id: string }>
+}
+
+export default async function AuditLogDetailsPage({
+  params,
+}: AuditLogDetailsPageProps) {
+  const { id } = await params
+  const entry = getAuditLogById(id)
+
+  if (!entry) {
+    notFound()
+  }
+
+  return <AuditLogDetailView entry={entry} />
+}
