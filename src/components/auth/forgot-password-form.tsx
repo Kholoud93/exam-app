@@ -30,10 +30,20 @@ export function ForgotPasswordForm() {
   async function onSubmit(values: ForgotPasswordFormValues) {
     form.clearErrors("root.serverError")
 
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "")
+
+    if (!appUrl) {
+      form.setError("root.serverError", {
+        type: "server",
+        message: "App URL is not configured",
+      })
+      return
+    }
+
     try {
       await forgotPassword({
         email: values.email,
-        redirectUrl: `${window.location.origin}/reset-password`,
+        redirectUrl: `${appUrl}/reset-password`,
       })
       setSubmittedEmail(values.email)
       setStep("sent")
