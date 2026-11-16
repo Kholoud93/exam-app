@@ -1,8 +1,6 @@
+import { DiplomasManagement } from "@/components/dashboard/diplomas-management"
+import { diplomas } from "@/features/diplomas/data/diplomas"
+
 export default function DiplomasPage() {
-    return (
-        <div>
-            <h1>Diplomas</h1>
-            <p>Manage your diplomas here.</p>
-        </div>
-    );
+  return <DiplomasManagement diplomas={diplomas} />
 }
