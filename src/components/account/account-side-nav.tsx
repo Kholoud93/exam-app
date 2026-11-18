@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation"
 import { LockKeyhole, LogOut, UserRound } from "lucide-react"
 
+import { clearAuthCookie } from "@/features/auth/actions/auth-session"
 import { clearAuthToken } from "@/features/auth/utils/token-storage"
 import { cn } from "@/lib/utils"
 
@@ -59,7 +60,8 @@ export function AccountSideNav({
       <button
         type="button"
         className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-destructive/10 px-3 py-2.5 text-sm font-medium text-destructive transition-colors hover:bg-destructive/15 sm:w-auto"
-        onClick={() => {
+        onClick={async () => {
+          await clearAuthCookie()
           clearAuthToken()
           router.push("/login")
         }}

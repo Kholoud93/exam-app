@@ -5,6 +5,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { LayoutGrid, LogOut, MoreVertical, User } from "lucide-react"
 
+import { clearAuthCookie } from "@/features/auth/actions/auth-session"
 import { clearAuthToken } from "@/features/auth/utils/token-storage"
 
 export function UserMenu() {
@@ -69,7 +70,8 @@ export function UserMenu() {
             type="button"
             role="menuitem"
             className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-destructive transition-colors hover:bg-muted"
-            onClick={() => {
+            onClick={async () => {
+              await clearAuthCookie()
               clearAuthToken()
               setOpen(false)
               window.location.assign("/login")
