@@ -36,3 +36,12 @@ export type GetDiplomasResponse = {
   payload: GetDiplomasPayload
 }
 
+export type GetDiplomaByIdResponse = {
+  status?: boolean
+  code?: number
+  diploma?: DiplomaApi
+  payload?: {
+    diploma?: DiplomaApi
+  }
+}
+

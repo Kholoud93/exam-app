@@ -1,6 +1,17 @@
 import { DiplomasManagement } from "@/components/dashboard/diplomas-management"
-import { diplomas } from "@/features/diplomas/data/diplomas"
+import { getDiplomas } from "@/features/diplomas/services/diplomas.services"
 
-export default function DiplomasPage() {
+export default async function DiplomasPage() {
+  const result = await getDiplomas({ page: 1, limit: 100 })
+
+  const diplomas = result.data.map((diploma) => ({
+    id: diploma.id,
+    title: diploma.title,
+    description: diploma.description ?? "",
+    imageSrc: diploma.image ?? "",
+    immutable: diploma.immutable,
+    createdAt: diploma.createdAt,
+  }))
+
   return <DiplomasManagement diplomas={diplomas} />
 }
