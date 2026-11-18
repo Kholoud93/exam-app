@@ -1,6 +1,50 @@
+import { Suspense } from "react"
+
 import { DiplomaCard } from "@/components/dashboard/diploma-card"
 import { DiplomasHeader } from "@/components/dashboard/diplomas-header"
-import { diplomas } from "@/features/diplomas/data/diplomas"
+import { getDiplomas } from "@/features/diplomas/services/diplomas.services"
+
+function DiplomasGridFallback() {
+  return (
+    <section
+      aria-label="Loading diplomas"
+      className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+    >
+      {Array.from({ length: 6 }, (_, index) => (
+        <div
+          key={index}
+          className="aspect-[3/4] animate-pulse rounded-lg bg-muted"
+        />
+      ))}
+    </section>
+  )
+}
+
+async function DiplomasGrid() {
+  const result = await getDiplomas()
+
+  if (result.data.length === 0) {
+    return (
+      <p className="py-10 text-center text-muted-foreground">
+        No diplomas available yet.
+      </p>
+    )
+  }
+
+  return (
+    <section
+      aria-label="Diplomas"
+      className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+    >
+      {result.data.map((diploma) => (
+        <DiplomaCard
+          key={diploma.id}
+          diploma={{ ...diploma, imageSrc: diploma.image }}
+        />
+      ))}
+    </section>
+  )
+}
 
 export default function DashboardPage() {
   return (
@@ -8,14 +52,9 @@ export default function DashboardPage() {
       <div className="space-y-5">
         <DiplomasHeader />
 
-        <section
-          aria-label="Diplomas"
-          className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
-        >
-          {diplomas.map((diploma) => (
-            <DiplomaCard key={diploma.id} diploma={diploma} />
-          ))}
-        </section>
+        <Suspense fallback={<DiplomasGridFallback />}>
+          <DiplomasGrid />
+        </Suspense>
       </div>
     </div>
   )
