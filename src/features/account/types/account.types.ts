@@ -24,3 +24,25 @@ export type ChangePasswordRequest = {
 export type ChangePasswordResponse = {
   message: string
 }
+
+export type RequestEmailChangeRequest = {
+  newEmail: string
+}
+
+export type RequestEmailChangeResponse = {
+  message: string
+  code?: string
+}
+
+export type ConfirmEmailChangeRequest = {
+  code: string
+}
+
+export type ConfirmEmailChangeResponse = {
+  message: string
+  user: AuthUser
+}
+
+export type DeleteAccountResponse = {
+  message: string
+}

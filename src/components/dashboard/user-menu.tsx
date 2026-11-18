@@ -5,12 +5,31 @@ import Image from "next/image"
 import Link from "next/link"
 import { LayoutGrid, LogOut, MoreVertical, User } from "lucide-react"
 
+import type { AuthUser } from "@/features/auth/types/auth.types"
 import { clearAuthCookie } from "@/features/auth/actions/auth-session"
-import { clearAuthToken } from "@/features/auth/utils/token-storage"
+import {
+  clearAuthToken,
+  getAuthUser,
+} from "@/features/auth/utils/token-storage"
 
 export function UserMenu() {
   const [open, setOpen] = useState(false)
+  const [user, setUser] = useState<AuthUser | null>(null)
   const menuRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    setUser(getAuthUser())
+  }, [])
+
+  const displayName = user
+    ? [user.firstName, user.lastName].filter(Boolean).join(" ") ||
+      user.username
+    : ""
+  const displayEmail = user?.email ?? ""
+  const avatarSrc =
+    user?.profilePhoto && user.profilePhoto.length > 0
+      ? user.profilePhoto
+      : "/avatars/user.png"
 
   useEffect(() => {
     if (!open) {
@@ -85,18 +104,19 @@ export function UserMenu() {
 
       <div className="flex items-center gap-2.5">
         <Image
-          src="/avatars/user.png"
+          src={avatarSrc}
           alt=""
           width={40}
           height={40}
           className="size-10 shrink-0 rounded-[4px] object-cover"
+          unoptimized={avatarSrc.startsWith("http")}
         />
         <div className="min-w-0 flex-1">
           <p className="truncate font-mono text-sm font-semibold text-white">
-            Firstname
+            {displayName || "User"}
           </p>
           <p className="truncate font-mono text-[11px] text-sidebar-foreground/65">
-            user-email@example.com
+            {displayEmail || "—"}
           </p>
         </div>
         <button

@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form"
 import { AccountModal } from "@/components/account/account-modal"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { requestEmailChange } from "@/features/account/services/account.service"
 import {
   changeEmailSchema,
   type ChangeEmailFormValues,
@@ -25,9 +26,23 @@ export function ChangeEmailModal({ onClose, onNext }: ChangeEmailModalProps) {
     },
   })
 
-  function onSubmit(values: ChangeEmailFormValues) {
-    onNext(values.email)
+  async function onSubmit(values: ChangeEmailFormValues) {
+    form.clearErrors("root.serverError")
+
+    try {
+      await requestEmailChange({
+        newEmail: values.email,
+      })
+      onNext(values.email)
+    } catch (error: unknown) {
+      form.setError("root.serverError", {
+        type: "server",
+        message: error instanceof Error ? error.message : "Something went wrong",
+      })
+    }
   }
+
+  const isSubmitting = form.formState.isSubmitting
 
   return (
     <AccountModal
@@ -49,6 +64,7 @@ export function ChangeEmailModal({ onClose, onNext }: ChangeEmailModalProps) {
             placeholder="user@example.com"
             className="h-10"
             aria-invalid={!!form.formState.errors.email}
+            disabled={isSubmitting}
             {...form.register("email")}
           />
           {form.formState.errors.email ? (
@@ -58,9 +74,17 @@ export function ChangeEmailModal({ onClose, onNext }: ChangeEmailModalProps) {
           ) : null}
         </div>
 
-        <Button type="submit" size="lg" className="h-11 w-full">
-          Next
-          <ChevronRight data-icon="inline-end" className="size-4" />
+        {form.formState.errors.root?.serverError ? (
+          <p className="rounded-md border border-destructive bg-destructive/10 p-2 text-center text-sm text-destructive">
+            {form.formState.errors.root.serverError.message}
+          </p>
+        ) : null}
+
+        <Button type="submit" size="lg" className="h-11 w-full" disabled={isSubmitting}>
+          {isSubmitting ? "Sending..." : "Next"}
+          {!isSubmitting ? (
+            <ChevronRight data-icon="inline-end" className="size-4" />
+          ) : null}
         </Button>
       </form>
     </AccountModal>

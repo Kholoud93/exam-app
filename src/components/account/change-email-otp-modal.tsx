@@ -11,10 +11,12 @@ import { useForm, useWatch } from "react-hook-form"
 import { AccountModal } from "@/components/account/account-modal"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { confirmEmailChange } from "@/features/account/services/account.service"
 import {
   changeEmailOtpSchema,
   type ChangeEmailOtpFormValues,
 } from "@/features/account/schemas/account.schema"
+import { setAuthUser } from "@/features/auth/utils/token-storage"
 
 const OTP_LENGTH = 6
 
@@ -103,13 +105,35 @@ export function ChangeEmailOtpModal({
     focusInput(Math.min(pasted.length, OTP_LENGTH - 1))
   }
 
-  function onSubmit() {
-    onVerified()
+  async function onSubmit(values: ChangeEmailOtpFormValues) {
+    form.clearErrors("root.serverError")
+
+    try {
+      const response = await confirmEmailChange({
+        code: values.code,
+      })
+
+      setAuthUser({
+        ...response.user,
+        email: response.user.email ?? "",
+        phone: response.user.phone ?? "",
+        profilePhoto: response.user.profilePhoto ?? "",
+      })
+
+      onVerified()
+    } catch (error: unknown) {
+      form.setError("root.serverError", {
+        type: "server",
+        message: error instanceof Error ? error.message : "Something went wrong",
+      })
+    }
   }
+
+  const isSubmitting = form.formState.isSubmitting
 
   return (
     <AccountModal title="Change Email" subtitle="Verify OTP" onClose={onClose}>
-      <form className="space-y-5" onSubmit={form.handleSubmit(onSubmit)}>
+      <form className="space-y-5" onSubmit={form.handleSubmit(onSubmit)} noValidate>
         <p className="text-sm leading-relaxed text-muted-foreground">
           Please enter the 6-digits code we have sent to:{" "}
           <span className="text-foreground">{email}</span>{" "}
@@ -117,6 +141,7 @@ export function ChangeEmailOtpModal({
             type="button"
             onClick={onEdit}
             className="font-semibold text-primary hover:underline"
+            disabled={isSubmitting}
           >
             Edit
           </button>
@@ -136,6 +161,7 @@ export function ChangeEmailOtpModal({
               maxLength={1}
               aria-label={`Digit ${index + 1}`}
               className="h-12 w-11 rounded-md px-0 text-center text-base"
+              disabled={isSubmitting}
               onChange={(event) => handleChange(index, event.target.value)}
               onKeyDown={(event) => handleKeyDown(index, event)}
               onPaste={handlePaste}
@@ -149,12 +175,18 @@ export function ChangeEmailOtpModal({
           </p>
         ) : null}
 
+        {form.formState.errors.root?.serverError ? (
+          <p className="rounded-md border border-destructive bg-destructive/10 p-2 text-center text-sm text-destructive">
+            {form.formState.errors.root.serverError.message}
+          </p>
+        ) : null}
+
         <p className="text-center text-sm text-muted-foreground">
           You can request another code in: 60s
         </p>
 
-        <Button type="submit" size="lg" className="h-11 w-full">
-          Verify Code
+        <Button type="submit" size="lg" className="h-11 w-full" disabled={isSubmitting}>
+          {isSubmitting ? "Verifying..." : "Verify Code"}
         </Button>
       </form>
     </AccountModal>

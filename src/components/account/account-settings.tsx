@@ -20,6 +20,7 @@ export function AccountSettings() {
   const [emailModalStep, setEmailModalStep] = useState<EmailModalStep>("closed")
   const [pendingEmail, setPendingEmail] = useState("")
   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
+  const [profileFormKey, setProfileFormKey] = useState(0)
 
   return (
     <>
@@ -46,6 +47,7 @@ export function AccountSettings() {
             <div className="min-w-0 flex-1">
               {activeTab === "profile" ? (
                 <AccountProfileForm
+                  key={profileFormKey}
                   onChangeEmail={() => setEmailModalStep("email")}
                   onDeleteAccount={() => setIsDeleteOpen(true)}
                 />
@@ -72,7 +74,10 @@ export function AccountSettings() {
           email={pendingEmail}
           onClose={() => setEmailModalStep("closed")}
           onEdit={() => setEmailModalStep("email")}
-          onVerified={() => setEmailModalStep("closed")}
+          onVerified={() => {
+            setEmailModalStep("closed")
+            setProfileFormKey((current) => current + 1)
+          }}
         />
       ) : null}
 

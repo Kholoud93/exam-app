@@ -17,6 +17,20 @@ import {
 } from "@/features/account/schemas/account.schema"
 import { setAuthUser } from "@/features/auth/utils/token-storage"
 
+function toLocalEgyptianPhone(phone: string) {
+  const digits = phone.replace(/\D/g, "")
+
+  if (digits.startsWith("20") && digits.length === 12) {
+    return `0${digits.slice(2)}`
+  }
+
+  if (digits.length === 10 && digits.startsWith("1")) {
+    return `0${digits}`
+  }
+
+  return digits
+}
+
 type AccountProfileFormProps = {
   onChangeEmail: () => void
   onDeleteAccount: () => void
@@ -55,7 +69,7 @@ export function AccountProfileForm({
           lastName: user.lastName ?? "",
           username: user.username ?? "",
           email: user.email ?? "",
-          phone: user.phone ?? "",
+          phone: toLocalEgyptianPhone(user.phone ?? ""),
         })
       } catch (error: unknown) {
         if (!isActive) {
@@ -85,10 +99,11 @@ export function AccountProfileForm({
     form.clearErrors("root.serverError")
 
     try {
+      const phone = toLocalEgyptianPhone(values.phone)
       const user = await updateProfile({
         firstName: values.firstName,
         lastName: values.lastName,
-        phone: values.phone,
+        phone,
       })
 
       setAuthUser({
@@ -103,7 +118,7 @@ export function AccountProfileForm({
         lastName: user.lastName ?? "",
         username: user.username ?? "",
         email: user.email ?? "",
-        phone: user.phone ?? "",
+        phone: toLocalEgyptianPhone(user.phone ?? ""),
       })
     } catch (error: unknown) {
       form.setError("root.serverError", {
