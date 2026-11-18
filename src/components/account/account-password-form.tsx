@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { changePassword } from "@/features/account/services/account.service"
 import {
   changePasswordSchema,
   type ChangePasswordFormValues,
@@ -27,9 +28,25 @@ export function AccountPasswordForm() {
     },
   })
 
-  function onSubmit() {
-    setServerError("Something went wrong")
+  async function onSubmit(values: ChangePasswordFormValues) {
+    setServerError(null)
+
+    try {
+      await changePassword({
+        currentPassword: values.currentPassword,
+        newPassword: values.newPassword,
+        confirmPassword: values.confirmNewPassword,
+      })
+
+      form.reset()
+    } catch (error: unknown) {
+      setServerError(
+        error instanceof Error ? error.message : "Something went wrong"
+      )
+    }
   }
+
+  const isSubmitting = form.formState.isSubmitting
 
   return (
     <form className="space-y-5" onSubmit={form.handleSubmit(onSubmit)} noValidate>
@@ -47,6 +64,7 @@ export function AccountPasswordForm() {
             autoComplete="current-password"
             className="h-10 pe-10"
             aria-invalid={!!form.formState.errors.currentPassword}
+            disabled={isSubmitting}
             {...form.register("currentPassword")}
           />
           <button
@@ -83,6 +101,7 @@ export function AccountPasswordForm() {
             autoComplete="new-password"
             className="h-10 pe-10"
             aria-invalid={!!form.formState.errors.newPassword}
+            disabled={isSubmitting}
             {...form.register("newPassword")}
           />
           <button
@@ -119,6 +138,7 @@ export function AccountPasswordForm() {
             autoComplete="new-password"
             className="h-10 pe-10"
             aria-invalid={!!form.formState.errors.confirmNewPassword}
+            disabled={isSubmitting}
             {...form.register("confirmNewPassword")}
           />
           <button
@@ -148,8 +168,8 @@ export function AccountPasswordForm() {
         </div>
       ) : null}
 
-      <Button type="submit" size="lg" className="h-11 w-full">
-        Update Password
+      <Button type="submit" size="lg" className="h-11 w-full" disabled={isSubmitting}>
+        {isSubmitting ? "Updating..." : "Update Password"}
       </Button>
     </form>
   )

@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import { ChevronDown, BadgeCheck } from "lucide-react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
@@ -7,9 +8,14 @@ import { useForm } from "react-hook-form"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
+  getProfile,
+  updateProfile,
+} from "@/features/account/services/account.service"
+import {
   accountProfileSchema,
   type AccountProfileFormValues,
 } from "@/features/account/schemas/account.schema"
+import { setAuthUser } from "@/features/auth/utils/token-storage"
 
 type AccountProfileFormProps = {
   onChangeEmail: () => void
@@ -20,20 +26,95 @@ export function AccountProfileForm({
   onChangeEmail,
   onDeleteAccount,
 }: AccountProfileFormProps) {
+  const [isLoading, setIsLoading] = useState(true)
+
   const form = useForm<AccountProfileFormValues>({
     resolver: zodResolver(accountProfileSchema),
     defaultValues: {
-      firstName: "Ahmed",
-      lastName: "Abdullah",
-      username: "user123",
-      email: "user@example.com",
-      phone: "1012345678",
+      firstName: "",
+      lastName: "",
+      username: "",
+      email: "",
+      phone: "",
     },
   })
 
-  function onSubmit() {
-    return
+  useEffect(() => {
+    let isActive = true
+
+    async function loadProfile() {
+      try {
+        const user = await getProfile()
+
+        if (!isActive) {
+          return
+        }
+
+        form.reset({
+          firstName: user.firstName ?? "",
+          lastName: user.lastName ?? "",
+          username: user.username ?? "",
+          email: user.email ?? "",
+          phone: user.phone ?? "",
+        })
+      } catch (error: unknown) {
+        if (!isActive) {
+          return
+        }
+
+        form.setError("root.serverError", {
+          type: "server",
+          message:
+            error instanceof Error ? error.message : "Something went wrong",
+        })
+      } finally {
+        if (isActive) {
+          setIsLoading(false)
+        }
+      }
+    }
+
+    void loadProfile()
+
+    return () => {
+      isActive = false
+    }
+  }, [form])
+
+  async function onSubmit(values: AccountProfileFormValues) {
+    form.clearErrors("root.serverError")
+
+    try {
+      const user = await updateProfile({
+        firstName: values.firstName,
+        lastName: values.lastName,
+        phone: values.phone,
+      })
+
+      setAuthUser({
+        ...user,
+        email: user.email ?? "",
+        phone: user.phone ?? "",
+        profilePhoto: user.profilePhoto ?? "",
+      })
+
+      form.reset({
+        firstName: user.firstName ?? "",
+        lastName: user.lastName ?? "",
+        username: user.username ?? "",
+        email: user.email ?? "",
+        phone: user.phone ?? "",
+      })
+    } catch (error: unknown) {
+      form.setError("root.serverError", {
+        type: "server",
+        message: error instanceof Error ? error.message : "Something went wrong",
+      })
+    }
   }
+
+  const isSubmitting = form.formState.isSubmitting
+  const isBusy = isLoading || isSubmitting
 
   return (
     <form className="space-y-5" onSubmit={form.handleSubmit(onSubmit)} noValidate>
@@ -49,6 +130,7 @@ export function AccountProfileForm({
             id="account-first-name"
             className="h-10"
             aria-invalid={!!form.formState.errors.firstName}
+            disabled={isBusy}
             {...form.register("firstName")}
           />
           {form.formState.errors.firstName ? (
@@ -69,6 +151,7 @@ export function AccountProfileForm({
             id="account-last-name"
             className="h-10"
             aria-invalid={!!form.formState.errors.lastName}
+            disabled={isBusy}
             {...form.register("lastName")}
           />
           {form.formState.errors.lastName ? (
@@ -91,6 +174,8 @@ export function AccountProfileForm({
             id="account-username"
             className="h-10 pe-10"
             aria-invalid={!!form.formState.errors.username}
+            readOnly
+            disabled={isBusy}
             {...form.register("username")}
           />
           <BadgeCheck
@@ -117,6 +202,7 @@ export function AccountProfileForm({
             type="button"
             onClick={onChangeEmail}
             className="text-sm font-semibold text-primary hover:underline"
+            disabled={isBusy}
           >
             Change
           </button>
@@ -127,6 +213,8 @@ export function AccountProfileForm({
             type="email"
             className="h-10 pe-10"
             aria-invalid={!!form.formState.errors.email}
+            readOnly
+            disabled={isBusy}
             {...form.register("email")}
           />
           <BadgeCheck
@@ -162,6 +250,7 @@ export function AccountProfileForm({
             type="tel"
             className="h-full rounded-none border-0 focus-visible:ring-0"
             aria-invalid={!!form.formState.errors.phone}
+            disabled={isBusy}
             {...form.register("phone")}
           />
         </div>
@@ -172,17 +261,24 @@ export function AccountProfileForm({
         ) : null}
       </div>
 
+      {form.formState.errors.root?.serverError ? (
+        <p className="rounded-md border border-destructive bg-destructive/10 p-2 text-center text-sm text-destructive">
+          {form.formState.errors.root.serverError.message}
+        </p>
+      ) : null}
+
       <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <Button
           type="button"
           variant="destructive"
           className="w-full bg-destructive/10 text-destructive hover:bg-destructive/15 sm:w-auto"
           onClick={onDeleteAccount}
+          disabled={isBusy}
         >
           Delete My Account
         </Button>
-        <Button type="submit" className="w-full min-w-36 sm:w-auto">
-          Save Changes
+        <Button type="submit" className="w-full min-w-36 sm:w-auto" disabled={isBusy}>
+          {isSubmitting ? "Saving..." : isLoading ? "Loading..." : "Save Changes"}
         </Button>
       </div>
     </form>
