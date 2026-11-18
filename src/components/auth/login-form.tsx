@@ -13,7 +13,6 @@ import {
   loginSchema,
   type LoginFormValues,
 } from "@/features/auth/schemas/login.schema"
-import { setAuthCookie } from "@/features/auth/actions/auth-session"
 import { login } from "@/features/auth/services/auth.service"
 import { setAuthUser } from "@/features/auth/utils/token-storage"
 
@@ -34,7 +33,6 @@ export function LoginForm() {
 
     try {
       const response = await login(values)
-      await setAuthCookie(response.token)
       setAuthUser(response.user)
 
       const isAdmin =

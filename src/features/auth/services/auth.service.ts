@@ -1,7 +1,11 @@
+"use server"
+
 import { isAxiosError } from "axios"
 
+import { setAuthCookie } from "@/features/auth/actions/auth-session"
 import { axiosInstance } from "@/lib/axios"
 import type {
+  AuthUser,
   ConfirmEmailVerificationRequest,
   ConfirmEmailVerificationResponse,
   ForgotPasswordRequest,
@@ -23,7 +27,7 @@ type LoginApiResponse = {
   payload?: LoginResponse
 }
 
-export async function login(data: LoginRequest) {
+export async function login(data: LoginRequest): Promise<{ user: AuthUser }> {
   try {
     const response = await axiosInstance.post<LoginApiResponse>(
       "/api/auth/login",
@@ -35,7 +39,9 @@ export async function login(data: LoginRequest) {
       throw new Error("Something went wrong")
     }
 
-    return payload
+    await setAuthCookie(payload.token)
+
+    return { user: payload.user }
   } catch (error) {
     if (isAxiosError(error)) {
       const status = error.response?.status
@@ -47,8 +53,6 @@ export async function login(data: LoginRequest) {
       if (status === 403) {
         throw new Error("Email not verified")
       }
-
-      throw new Error("Something went wrong")
     }
 
     if (error instanceof Error) {
