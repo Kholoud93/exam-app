@@ -15,11 +15,23 @@ import {
   diplomaFormSchema,
   type DiplomaFormValues,
 } from "@/features/diplomas/schemas/diploma.schema"
+import {
+  createDiploma,
+  updateDiploma,
+} from "@/features/diplomas/services/diplomas.services"
 import type { Diploma } from "@/features/diplomas/types/diploma.types"
 
 type DiplomaFormProps = {
   mode: "create" | "edit"
   diploma?: Diploma
+}
+
+function toApiImage(imageSrc: string | undefined) {
+  if (!imageSrc || imageSrc.startsWith("blob:")) {
+    return undefined
+  }
+
+  return imageSrc
 }
 
 export function DiplomaForm({ mode, diploma }: DiplomaFormProps) {
@@ -30,7 +42,9 @@ export function DiplomaForm({ mode, diploma }: DiplomaFormProps) {
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    setError,
+    clearErrors,
+    formState: { errors, isSubmitting },
   } = useForm<DiplomaFormValues>({
     resolver: zodResolver(diplomaFormSchema),
     defaultValues: {
@@ -40,8 +54,35 @@ export function DiplomaForm({ mode, diploma }: DiplomaFormProps) {
     },
   })
 
-  function onSubmit() {
-    router.push("/diplomas")
+  async function onSubmit(values: DiplomaFormValues) {
+    clearErrors("root.serverError")
+
+    const payload = {
+      title: values.title,
+      description: values.description,
+      image: toApiImage(values.imageSrc ?? diploma?.imageSrc),
+    }
+
+    try {
+      if (mode === "edit") {
+        if (!diploma?.id) {
+          throw new Error("Diploma not found")
+        }
+
+        await updateDiploma(diploma.id, payload)
+      } else {
+        await createDiploma(payload)
+      }
+
+      router.push("/diplomas")
+      router.refresh()
+    } catch (error: unknown) {
+      setError("root.serverError", {
+        type: "server",
+        message:
+          error instanceof Error ? error.message : "Something went wrong",
+      })
+    }
   }
 
   function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
@@ -69,6 +110,7 @@ export function DiplomaForm({ mode, diploma }: DiplomaFormProps) {
             variant="outline"
             className="h-9 flex-1 px-4 sm:flex-none"
             onClick={() => router.push("/diplomas")}
+            disabled={isSubmitting}
           >
             Cancel
           </Button>
@@ -76,8 +118,9 @@ export function DiplomaForm({ mode, diploma }: DiplomaFormProps) {
             type="submit"
             form="diploma-form"
             className="h-9 flex-1 bg-emerald-600 px-5 text-white hover:bg-emerald-700 sm:flex-none"
+            disabled={isSubmitting}
           >
-            Save
+            {isSubmitting ? "Saving..." : "Save"}
           </Button>
         </div>
       </div>
@@ -86,6 +129,7 @@ export function DiplomaForm({ mode, diploma }: DiplomaFormProps) {
         id="diploma-form"
         onSubmit={handleSubmit(onSubmit)}
         className="overflow-hidden rounded-2xl border border-border/70 bg-background shadow-sm"
+        noValidate
       >
         <div className="bg-primary px-5 py-3">
           <h1 className="text-sm font-semibold text-primary-foreground">
@@ -94,6 +138,12 @@ export function DiplomaForm({ mode, diploma }: DiplomaFormProps) {
         </div>
 
         <div className="space-y-5 p-5 sm:p-6">
+          {errors.root?.serverError ? (
+            <p className="text-sm text-destructive" role="alert">
+              {errors.root.serverError.message}
+            </p>
+          ) : null}
+
           <div className="space-y-2">
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               Image
@@ -144,6 +194,7 @@ export function DiplomaForm({ mode, diploma }: DiplomaFormProps) {
               id="diploma-title"
               className="h-10"
               aria-invalid={Boolean(errors.title)}
+              disabled={isSubmitting}
               {...register("title")}
             />
             {errors.title ? (
@@ -162,7 +213,8 @@ export function DiplomaForm({ mode, diploma }: DiplomaFormProps) {
               id="diploma-description"
               rows={5}
               aria-invalid={Boolean(errors.description)}
-              className="w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-2 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20"
+              disabled={isSubmitting}
+              className="w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-2 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 disabled:opacity-50"
               {...register("description")}
             />
             {errors.description ? (

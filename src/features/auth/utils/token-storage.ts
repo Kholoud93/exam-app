@@ -3,27 +3,41 @@ import type { AuthUser } from "@/features/auth/types/auth.types"
 const AUTH_TOKEN_KEY = "exam_app_auth_token"
 const AUTH_USER_KEY = "exam_app_auth_user"
 
-function isAuthUser(value: unknown): value is AuthUser {
+function asString(value: unknown) {
+  return typeof value === "string" ? value : ""
+}
+
+function asBoolean(value: unknown) {
+  return value === true
+}
+
+export function normalizeAuthUser(value: unknown): AuthUser | null {
   if (typeof value !== "object" || value === null) {
-    return false
+    return null
   }
 
   const record = value as Record<string, unknown>
 
-  return (
-    typeof record.id === "string" &&
-    typeof record.username === "string" &&
-    typeof record.email === "string" &&
-    typeof record.phone === "string" &&
-    typeof record.firstName === "string" &&
-    typeof record.lastName === "string" &&
-    typeof record.profilePhoto === "string" &&
-    typeof record.emailVerified === "boolean" &&
-    typeof record.phoneVerified === "boolean" &&
-    typeof record.role === "string" &&
-    typeof record.createdAt === "string" &&
-    typeof record.updatedAt === "string"
-  )
+  if (typeof record.id !== "string" || typeof record.username !== "string") {
+    return null
+  }
+
+  const createdAt = asString(record.createdAt) || new Date(0).toISOString()
+
+  return {
+    id: record.id,
+    username: record.username,
+    email: asString(record.email),
+    phone: asString(record.phone),
+    firstName: asString(record.firstName),
+    lastName: asString(record.lastName),
+    profilePhoto: asString(record.profilePhoto),
+    emailVerified: asBoolean(record.emailVerified),
+    phoneVerified: asBoolean(record.phoneVerified),
+    role: asString(record.role) || "USER",
+    createdAt,
+    updatedAt: asString(record.updatedAt) || createdAt,
+  }
 }
 
 export function getAuthUser(): AuthUser | null {
@@ -39,18 +53,24 @@ export function getAuthUser(): AuthUser | null {
 
   try {
     const parsed: unknown = JSON.parse(raw)
-    return isAuthUser(parsed) ? parsed : null
+    return normalizeAuthUser(parsed)
   } catch {
     return null
   }
 }
 
-export function setAuthUser(user: AuthUser): void {
+export function setAuthUser(user: AuthUser | Record<string, unknown>): void {
   if (typeof window === "undefined") {
     return
   }
 
-  window.localStorage.setItem(AUTH_USER_KEY, JSON.stringify(user))
+  const normalized = normalizeAuthUser(user)
+
+  if (!normalized) {
+    return
+  }
+
+  window.localStorage.setItem(AUTH_USER_KEY, JSON.stringify(normalized))
 }
 
 export function clearAuthToken(): void {

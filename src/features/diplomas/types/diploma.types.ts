@@ -45,3 +45,27 @@ export type GetDiplomaByIdResponse = {
   }
 }
 
+export type CreateDiplomaRequest = {
+  title: string
+  description?: string
+  image?: string
+}
+
+export type UpdateDiplomaRequest = {
+  title?: string
+  description?: string
+  image?: string
+}
+
+export type CreateDiplomaResponse = {
+  diploma?: DiplomaApi
+}
+
+export type UpdateDiplomaResponse = {
+  diploma?: DiplomaApi
+}
+
+export type DeleteDiplomaResponse = {
+  message?: string
+}
+

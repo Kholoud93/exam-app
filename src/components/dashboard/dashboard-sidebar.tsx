@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState, useSyncExternalStore } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
@@ -15,8 +15,16 @@ import {
 } from "lucide-react"
 
 import { UserMenu } from "@/components/dashboard/user-menu"
-import { getAuthUser } from "@/features/auth/utils/token-storage"
+import { getProfile } from "@/features/account/services/account.service"
+import {
+  getAuthUser,
+  setAuthUser,
+} from "@/features/auth/utils/token-storage"
 import { cn } from "@/lib/utils"
+
+function isAdminRole(role: string | undefined) {
+  return role === "ADMIN" || role === "SUPER_ADMIN"
+}
 
 const STUDENT_NAV_ITEMS = [
   {
@@ -54,27 +62,45 @@ const ADMIN_NAV_ITEMS = [
   },
 ] as const
 
-function subscribeToAuthStore() {
-  return () => undefined
-}
-
-function getIsAdminSnapshot() {
-  const role = getAuthUser()?.role
-  return role === "ADMIN" || role === "SUPER_ADMIN"
-}
-
-function getIsAdminServerSnapshot() {
-  return false
-}
-
 export function DashboardSidebar() {
   const pathname = usePathname()
-  const isAdmin = useSyncExternalStore(
-    subscribeToAuthStore,
-    getIsAdminSnapshot,
-    getIsAdminServerSnapshot
-  )
+  const [isAdmin, setIsAdmin] = useState(false)
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false)
+
+  useEffect(() => {
+    let isActive = true
+
+    const cachedUser = getAuthUser()
+    if (cachedUser) {
+      setIsAdmin(isAdminRole(cachedUser.role))
+    }
+
+    async function syncRoleFromProfile() {
+      try {
+        const user = await getProfile()
+        if (!isActive) {
+          return
+        }
+
+        setAuthUser(user)
+        setIsAdmin(isAdminRole(user.role))
+      } catch {
+        if (!isActive) {
+          return
+        }
+
+        if (!cachedUser) {
+          setIsAdmin(false)
+        }
+      }
+    }
+
+    void syncRoleFromProfile()
+
+    return () => {
+      isActive = false
+    }
+  }, [pathname])
 
   useEffect(() => {
     if (!isMobileNavOpen) {

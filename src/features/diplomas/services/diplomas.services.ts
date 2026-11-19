@@ -6,10 +6,15 @@ import { isAxiosError } from "axios"
 import { axiosInstance } from "@/lib/axios"
 
 import type {
+  CreateDiplomaRequest,
+  CreateDiplomaResponse,
+  DeleteDiplomaResponse,
   DiplomaApi,
   GetDiplomaByIdResponse,
   GetDiplomasPayload,
   GetDiplomasResponse,
+  UpdateDiplomaRequest,
+  UpdateDiplomaResponse,
 } from "../types/diploma.types"
 
 import { AUTH_COOKIE_NAME } from "@/features/auth/utils/auth-cookie"
@@ -114,6 +119,145 @@ export async function getDiplomaById(id: string): Promise<DiplomaApi> {
     }
 
     throw new Error("Failed to get diploma")
+  }
+}
+
+export async function createDiploma(
+  data: CreateDiplomaRequest
+): Promise<DiplomaApi> {
+  try {
+    const token = await getAccessToken()
+    const response = await axiosInstance.post<CreateDiplomaResponse>(
+      "/api/diplomas",
+      data,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    )
+
+    const diploma = response.data.diploma
+
+    if (!diploma) {
+      throw new Error("Failed to create diploma")
+    }
+
+    return diploma
+  } catch (error) {
+    if (isAxiosError(error)) {
+      const status = error.response?.status
+
+      if (status === 401) {
+        throw new Error("Unauthorized")
+      }
+
+      if (status === 403) {
+        throw new Error("Admin access required")
+      }
+
+      if (status === 400) {
+        throw new Error("Invalid diploma data")
+      }
+
+      throw new Error("Failed to create diploma")
+    }
+
+    if (error instanceof Error) {
+      throw error
+    }
+
+    throw new Error("Failed to create diploma")
+  }
+}
+
+export async function updateDiploma(
+  id: string,
+  data: UpdateDiplomaRequest
+): Promise<DiplomaApi> {
+  try {
+    const token = await getAccessToken()
+    const response = await axiosInstance.put<UpdateDiplomaResponse>(
+      `/api/diplomas/${id}`,
+      data,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    )
+
+    const diploma = response.data.diploma
+
+    if (!diploma) {
+      throw new Error("Failed to update diploma")
+    }
+
+    return diploma
+  } catch (error) {
+    if (isAxiosError(error)) {
+      const status = error.response?.status
+
+      if (status === 401) {
+        throw new Error("Unauthorized")
+      }
+
+      if (status === 403) {
+        throw new Error("Admin access required")
+      }
+
+      if (status === 404) {
+        throw new Error("Diploma not found")
+      }
+
+      throw new Error("Failed to update diploma")
+    }
+
+    if (error instanceof Error) {
+      throw error
+    }
+
+    throw new Error("Failed to update diploma")
+  }
+}
+
+export async function deleteDiploma(id: string): Promise<string> {
+  try {
+    const token = await getAccessToken()
+    const response = await axiosInstance.delete<DeleteDiplomaResponse>(
+      `/api/diplomas/${id}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    )
+
+    return response.data.message ?? "Diploma deleted"
+  } catch (error) {
+    if (isAxiosError(error)) {
+      const status = error.response?.status
+
+      if (status === 401) {
+        throw new Error("Unauthorized")
+      }
+
+      if (status === 403) {
+        throw new Error("Admin access required")
+      }
+
+      if (status === 404) {
+        throw new Error("Diploma not found")
+      }
+
+      throw new Error("Failed to delete diploma")
+    }
+
+    if (error instanceof Error) {
+      throw error
+    }
+
+    throw new Error("Failed to delete diploma")
   }
 }
 
