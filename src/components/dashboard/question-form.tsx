@@ -10,6 +10,7 @@ import { QuestionAnswersEditor } from "@/components/dashboard/question-answers-e
 import { Button } from "@/components/ui/button"
 import {
   createQuestion,
+  createQuestionsBulk,
   updateQuestion,
 } from "@/features/exams/services/questions.services"
 import type {
@@ -192,22 +193,25 @@ export function QuestionForm({
           text: current.title.trim(),
           answers: toApiAnswers(current.answers),
         })
-      } else {
-        const draftsToCreate = bulkMode
-          ? questions.filter(isDraftReady)
-          : [current]
+      } else if (bulkMode) {
+        const draftsToCreate = questions.filter(isDraftReady)
 
         if (draftsToCreate.length === 0) {
           throw new Error("Add at least one valid question")
         }
 
-        for (const draft of draftsToCreate) {
-          await createQuestion({
+        await createQuestionsBulk(selectedExamId, {
+          questions: draftsToCreate.map((draft) => ({
             text: draft.title.trim(),
-            examId: selectedExamId,
             answers: toApiAnswers(draft.answers),
-          })
-        }
+          })),
+        })
+      } else {
+        await createQuestion({
+          text: current.title.trim(),
+          examId: selectedExamId,
+          answers: toApiAnswers(current.answers),
+        })
       }
 
       router.push(`/exams/${selectedExamId}`)

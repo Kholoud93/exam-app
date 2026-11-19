@@ -144,9 +144,10 @@ export async function createQuestion(
 ): Promise<QuestionApi> {
     try {
         const token = await getAccessToken()
+        const { examId, ...body } = data
         const response = await axiosInstance.post<QuestionMutationApiResponse>(
-            "/api/questions",
-            data,
+            `/api/questions/exam/${examId}`,
+            body,
             {
                 headers: {
                     Authorization: `Bearer ${token}`,
@@ -191,6 +192,80 @@ export async function createQuestion(
         }
 
         throw new Error("Failed to create question")
+    }
+}
+
+type BulkCreateQuestionsRequest = {
+    questions: Array<{
+        text: string
+        answers: CreateQuestionRequest["answers"]
+    }>
+}
+
+type BulkCreateQuestionsResponse = {
+    message?: string
+    questions?: QuestionApi[]
+    count?: number
+    payload?: {
+        questions?: QuestionApi[]
+        count?: number
+    }
+}
+
+export async function createQuestionsBulk(
+    examId: string,
+    data: BulkCreateQuestionsRequest
+): Promise<QuestionApi[]> {
+    try {
+        const token = await getAccessToken()
+        const response = await axiosInstance.post<BulkCreateQuestionsResponse>(
+            `/api/questions/exam/${examId}/bulk`,
+            data,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+            }
+        )
+
+        const questions =
+            response.data.questions ?? response.data.payload?.questions
+
+        if (questions) {
+            return questions
+        }
+
+        throw new Error("Failed to create questions")
+    } catch (error) {
+        if (isAxiosError(error)) {
+            const status = error.response?.status
+
+            if (status === 401) {
+                throw new Error("Unauthorized")
+            }
+
+            if (status === 403) {
+                throw new Error("Admin access required or exam is locked")
+            }
+
+            if (status === 400) {
+                throw new Error(
+                    "Invalid question data (each needs 2+ answers and exactly one correct)"
+                )
+            }
+
+            if (status === 404) {
+                throw new Error("Exam not found")
+            }
+
+            throw new Error("Failed to create questions")
+        }
+
+        if (error instanceof Error) {
+            throw error
+        }
+
+        throw new Error("Failed to create questions")
     }
 }
 
