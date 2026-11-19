@@ -2,6 +2,7 @@
 
 import { Check, Plus, Trash2 } from "lucide-react"
 
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import type { ManagedQuestionAnswer } from "@/features/exams/types/managed-exam.types"
@@ -29,14 +30,15 @@ export function QuestionAnswersEditor({
     <section className="overflow-hidden rounded-2xl border border-border/70 bg-background shadow-sm">
       <div className="flex items-center justify-between bg-primary px-5 py-3 text-primary-foreground">
         <h2 className="text-sm font-semibold">Question Answers</h2>
-        <button
+        <Button
           type="button"
-          className="inline-flex items-center gap-1 rounded-md bg-emerald-500 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-600"
+          size="sm"
+          className="h-7 gap-1 bg-emerald-500 px-2.5 text-xs font-semibold text-white hover:bg-emerald-600"
           onClick={onAddAnswer}
         >
           <Plus className="size-3.5" aria-hidden="true" />
           Add Answer
-        </button>
+        </Button>
       </div>
 
       <div className="overflow-x-auto">
@@ -55,24 +57,26 @@ export function QuestionAnswersEditor({
                 className="border-b border-border/60 last:border-b-0"
               >
                 <td className="px-4 py-3">
-                  <button
+                  <Button
                     type="button"
-                    className="rounded-md p-1.5 text-destructive hover:bg-destructive/10"
+                    variant="ghost"
+                    size="icon-sm"
+                    className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                     aria-label="Remove answer"
                     onClick={() => onRemoveAnswer(answer.id)}
                   >
                     <Trash2 className="size-4" aria-hidden="true" />
-                  </button>
+                  </Button>
                 </td>
                 <td className="px-4 py-3 text-sm text-foreground">
                   {answer.body}
                 </td>
                 <td className="px-4 py-3 text-end">
                   {answer.isCorrect ? (
-                    <span className="inline-flex items-center gap-1 rounded-md bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+                    <Badge className="h-auto gap-1 rounded-md bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100">
                       <Check className="size-3.5" aria-hidden="true" />
                       Correct
-                    </span>
+                    </Badge>
                   ) : (
                     <Button
                       type="button"

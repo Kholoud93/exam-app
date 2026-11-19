@@ -8,6 +8,15 @@ import { Check, Layers, X } from "lucide-react"
 import { AdminPageHeader } from "@/components/dashboard/admin-page-header"
 import { QuestionAnswersEditor } from "@/components/dashboard/question-answers-editor"
 import { Button } from "@/components/ui/button"
+import { Label } from "@/components/ui/label"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Textarea } from "@/components/ui/textarea"
 import {
   createQuestion,
   createQuestionsBulk,
@@ -298,37 +307,49 @@ export function QuestionForm({
           ) : null}
 
           <div className="space-y-2">
-            <label
+            <Label
               htmlFor="question-exam"
               className="text-xs font-medium uppercase tracking-wide text-muted-foreground"
             >
               Exam
-            </label>
-            <select
-              id="question-exam"
+            </Label>
+            <Select
               value={selectedExamId}
-              onChange={(event) => setSelectedExamId(event.target.value)}
-              className="h-10 w-full rounded-lg border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+              onValueChange={(value) => {
+                if (value) {
+                  setSelectedExamId(value)
+                }
+              }}
             >
-              {exams.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.title}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger
+                id="question-exam"
+                className="h-10 w-full"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {exams.map((item) => (
+                  <SelectItem key={item.id} value={item.id}>
+                    {item.title}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           {bulkMode ? (
             <div className="flex flex-wrap gap-2 rounded-lg bg-primary p-2">
               {questions.map((item, index) => (
-                <button
+                <Button
                   key={item.id}
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   className={cn(
-                    "relative rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
+                    "relative h-auto rounded-md px-3 py-1.5 text-xs font-semibold",
                     activeIndex === index
-                      ? "bg-background text-primary"
-                      : "bg-primary-foreground/15 text-primary-foreground hover:bg-primary-foreground/25"
+                      ? "bg-background text-primary hover:bg-background hover:text-primary"
+                      : "bg-primary-foreground/15 text-primary-foreground hover:bg-primary-foreground/25 hover:text-primary-foreground"
                   )}
                   onClick={() => {
                     setActiveIndex(index)
@@ -359,19 +380,19 @@ export function QuestionForm({
                       ×
                     </span>
                   ) : null}
-                </button>
+                </Button>
               ))}
             </div>
           ) : null}
 
           <div className="space-y-2">
-            <label
+            <Label
               htmlFor="question-title"
               className="text-xs font-medium uppercase tracking-wide text-muted-foreground"
             >
               Question
-            </label>
-            <textarea
+            </Label>
+            <Textarea
               id="question-title"
               rows={3}
               value={current.title}
@@ -380,7 +401,7 @@ export function QuestionForm({
                 updateCurrent((item) => ({ ...item, title: value }))
                 setTitleError(undefined)
               }}
-              className="w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-2 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+              aria-invalid={titleError ? true : undefined}
               placeholder="Enter question headline"
             />
             {titleError ? (
