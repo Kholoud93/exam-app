@@ -20,6 +20,7 @@ import {
   updateDiploma,
 } from "@/features/diplomas/services/diplomas.services"
 import type { Diploma } from "@/features/diplomas/types/diploma.types"
+import { uploadImage } from "@/features/diplomas/services/upload.services"
 
 type DiplomaFormProps = {
   mode: "create" | "edit"
@@ -38,6 +39,7 @@ export function DiplomaForm({ mode, diploma }: DiplomaFormProps) {
   const router = useRouter()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [previewSrc, setPreviewSrc] = useState(diploma?.imageSrc ?? "")
+  const [selectedFile, setSelectedFile] = useState<File | null>(null)
 
   const {
     register,
@@ -57,40 +59,48 @@ export function DiplomaForm({ mode, diploma }: DiplomaFormProps) {
   async function onSubmit(values: DiplomaFormValues) {
     clearErrors("root.serverError")
 
+    try {
+    let image = toApiImage(values.imageSrc ?? diploma?.imageSrc)
+
+    if (selectedFile) {
+      const uploadFormData = new FormData()
+      uploadFormData.append("image", selectedFile)
+      image = await uploadImage(uploadFormData)
+    }
+
     const payload = {
       title: values.title,
       description: values.description,
-      image: toApiImage(values.imageSrc ?? diploma?.imageSrc),
+      image,
     }
 
-    try {
-      if (mode === "edit") {
-        if (!diploma?.id) {
-          throw new Error("Diploma not found")
-        }
-
-        await updateDiploma(diploma.id, payload)
-      } else {
-        await createDiploma(payload)
+    if (mode === "edit") {
+      if (!diploma?.id) {
+        throw new Error("Diploma not found")
       }
 
-      router.push("/diplomas")
-      router.refresh()
-    } catch (error: unknown) {
-      setError("root.serverError", {
-        type: "server",
-        message:
-          error instanceof Error ? error.message : "Something went wrong",
-      })
+      await updateDiploma(diploma.id, payload)
+    } else {
+      await createDiploma(payload)
     }
+
+    router.push("/diplomas")
+    router.refresh()
+  } catch (error: unknown) {
+    setError("root.serverError", {
+      type: "server",
+      message:
+        error instanceof Error ? error.message : "Something went wrong",
+    })
   }
+}
 
   function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
     if (!file) {
       return
     }
-
+    setSelectedFile(file)
     const objectUrl = URL.createObjectURL(file)
     setPreviewSrc(objectUrl)
   }

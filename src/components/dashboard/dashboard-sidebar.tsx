@@ -15,11 +15,7 @@ import {
 } from "lucide-react"
 
 import { UserMenu } from "@/components/dashboard/user-menu"
-import { getProfile } from "@/features/account/services/account.service"
-import {
-  getAuthUser,
-  setAuthUser,
-} from "@/features/auth/utils/token-storage"
+import { getAuthUser } from "@/features/auth/utils/token-storage"
 import { cn } from "@/lib/utils"
 
 function isAdminRole(role: string | undefined) {
@@ -68,39 +64,9 @@ export function DashboardSidebar() {
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false)
 
   useEffect(() => {
-    let isActive = true
-
-    const cachedUser = getAuthUser()
-    if (cachedUser) {
-      setIsAdmin(isAdminRole(cachedUser.role))
-    }
-
-    async function syncRoleFromProfile() {
-      try {
-        const user = await getProfile()
-        if (!isActive) {
-          return
-        }
-
-        setAuthUser(user)
-        setIsAdmin(isAdminRole(user.role))
-      } catch {
-        if (!isActive) {
-          return
-        }
-
-        if (!cachedUser) {
-          setIsAdmin(false)
-        }
-      }
-    }
-
-    void syncRoleFromProfile()
-
-    return () => {
-      isActive = false
-    }
-  }, [pathname])
+    const role = getAuthUser()?.role
+    setIsAdmin(isAdminRole(role))
+  }, [])
 
   useEffect(() => {
     if (!isMobileNavOpen) {
