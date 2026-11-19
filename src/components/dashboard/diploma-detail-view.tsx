@@ -114,6 +114,7 @@ export function DiplomaDetailView({ diploma }: DiplomaDetailViewProps) {
 
       {deleteOpen ? (
         <DeleteDiplomaModal
+          id={diploma.id}
           title={diploma.title}
           onClose={() => setDeleteOpen(false)}
           onConfirm={() => {

@@ -377,7 +377,9 @@ export function DiplomasManagement({ diplomas }: DiplomasManagementProps) {
       </section>
 
       {deleteTarget ? (
+
         <DeleteDiplomaModal
+          id={deleteTarget.id}
           title={deleteTarget.title}
           onClose={() => setDeleteTarget(null)}
           onConfirm={() => {
