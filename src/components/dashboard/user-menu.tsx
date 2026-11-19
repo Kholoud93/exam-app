@@ -30,6 +30,9 @@ export function UserMenu() {
     user?.profilePhoto && user.profilePhoto.length > 0
       ? user.profilePhoto
       : "/avatars/user.png"
+  const isAdmin =
+    user?.role === "ADMIN" || user?.role === "SUPER_ADMIN"
+  const dashboardHref = isAdmin ? "/diplomas" : "/dashboard"
 
   useEffect(() => {
     if (!open) {
@@ -74,7 +77,7 @@ export function UserMenu() {
             Account
           </Link>
           <Link
-            href="/dashboard"
+            href={dashboardHref}
             role="menuitem"
             className="flex items-center gap-3 px-4 py-2.5 text-sm text-foreground transition-colors hover:bg-muted"
             onClick={() => setOpen(false)}

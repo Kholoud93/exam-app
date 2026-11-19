@@ -2,6 +2,7 @@ import { notFound } from "next/navigation"
 
 import { ExamDetailView } from "@/components/dashboard/exam-detail-view"
 import { getExamById } from "@/features/exams/services/exams.services"
+import { getQuestionsByExam } from "@/features/exams/services/questions.services"
 
 type ExamDetailsPageProps = {
   params: Promise<{ id: string }>
@@ -13,7 +14,10 @@ export default async function ExamDetailsPage({
   const { id } = await params
 
   try {
-    const examApi = await getExamById(id)
+    const [examApi, questionsApi] = await Promise.all([
+      getExamById(id),
+      getQuestionsByExam(id),
+    ])
 
     const exam = {
       id: examApi.id,
@@ -27,7 +31,16 @@ export default async function ExamDetailsPage({
       status: "published" as const,
       availability: "available" as const,
       createdAt: examApi.createdAt,
-      questions: [],
+      questions: questionsApi.map((question) => ({
+        id: question.id,
+        title: question.text,
+        active: true,
+        answers: (question.answers ?? []).map((answer) => ({
+          id: answer.id,
+          body: answer.text,
+          isCorrect: answer.isCorrect ?? false,
+        })),
+      })),
     }
 
     return <ExamDetailView exam={exam} />

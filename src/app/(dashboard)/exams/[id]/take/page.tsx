@@ -1,9 +1,10 @@
+import Link from "next/link"
 import { notFound } from "next/navigation"
 
 import { ExamQuiz } from "@/components/dashboard/exam-quiz"
-import { getDiplomaById } from "@/features/diplomas/data/diplomas"
-import { getExamQuestions } from "@/features/exams/data/exam-questions"
-import { frontendExams } from "@/features/exams/data/frontend-exams"
+import { getDiplomaById } from "@/features/diplomas/services/diplomas.services"
+import { getExamById } from "@/features/exams/services/exams.services"
+import { getQuestionsByExam } from "@/features/exams/services/questions.services"
 
 type ExamTakePageProps = {
   params: Promise<{ id: string }>
@@ -17,22 +18,92 @@ export default async function ExamTakePage({
   const { id } = await params
   const { diplomaId } = await searchParams
 
-  const exam = frontendExams.find((item) => item.id === id)
-  const diploma = diplomaId ? getDiplomaById(diplomaId) : undefined
+  try {
+    const examApi = await getExamById(id)
+    const resolvedDiplomaId = diplomaId ?? examApi.diplomaId
 
-  if (!exam || !diploma) {
-    notFound()
+    let diplomaIdResolved = resolvedDiplomaId
+    let diplomaTitle = examApi.diploma?.title ?? "Diploma"
+
+    try {
+      const diplomaApi = await getDiplomaById(resolvedDiplomaId)
+      diplomaIdResolved = diplomaApi.id
+      diplomaTitle = diplomaApi.title
+    } catch {
+      if (!resolvedDiplomaId) {
+        notFound()
+      }
+    }
+
+    const questionsApi = await getQuestionsByExam(id)
+
+    const exam = {
+      id: examApi.id,
+      title: examApi.title,
+      description: examApi.description ?? "",
+      questionCount: examApi.questionsCount,
+      durationMinutes: examApi.duration,
+      icon: "html" as const,
+      truncateDescription: true,
+    }
+
+    const questions = questionsApi.map((question) => {
+      const options = (question.answers ?? []).map((answer) => ({
+        id: answer.id,
+        text: answer.text,
+      }))
+
+      const correctOptionId =
+        question.answers?.find((answer) => answer.isCorrect)?.id ??
+        options[0]?.id ??
+        ""
+
+      return {
+        id: question.id,
+        prompt: question.text,
+        options,
+        correctOptionId,
+      }
+    })
+
+    const playableQuestions = questions.filter(
+      (question) => question.options.length >= 2
+    )
+
+    if (playableQuestions.length === 0) {
+      return (
+        <div className="rounded-2xl bg-background p-6 shadow-sm">
+          <h1 className="font-heading text-xl font-bold text-foreground">
+            {exam.title}
+          </h1>
+          <p className="mt-3 text-sm text-muted-foreground">
+            This exam has no playable questions yet (need questions with at
+            least 2 answers).
+          </p>
+          <Link
+            href={`/diplomas/${diplomaIdResolved}/exams`}
+            className="mt-4 inline-block text-sm font-medium text-primary hover:underline"
+          >
+            Back to exams
+          </Link>
+        </div>
+      )
+    }
+
+    return (
+      <ExamQuiz
+        exam={exam}
+        diplomaId={diplomaIdResolved}
+        diplomaTitle={diplomaTitle}
+        questions={playableQuestions}
+        durationMinutes={examApi.duration}
+      />
+    )
+  } catch (error) {
+    if (error instanceof Error && error.message === "Exam not found") {
+      notFound()
+    }
+
+    throw error
   }
-
-  const questions = getExamQuestions(exam.id)
-
-  return (
-    <ExamQuiz
-      exam={exam}
-      diplomaId={diploma.id}
-      diplomaTitle={diploma.title}
-      questions={questions}
-      durationMinutes={exam.durationMinutes}
-    />
-  )
 }
