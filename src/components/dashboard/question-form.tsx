@@ -8,6 +8,10 @@ import { Check, Layers, X } from "lucide-react"
 import { AdminPageHeader } from "@/components/dashboard/admin-page-header"
 import { QuestionAnswersEditor } from "@/components/dashboard/question-answers-editor"
 import { Button } from "@/components/ui/button"
+import {
+  createQuestion,
+  updateQuestion,
+} from "@/features/exams/services/questions.services"
 import type {
   ManagedExam,
   ManagedExamQuestion,
@@ -49,6 +53,8 @@ export function QuestionForm({
   const [draftAnswer, setDraftAnswer] = useState("")
   const [answersError, setAnswersError] = useState<string | undefined>()
   const [titleError, setTitleError] = useState<string | undefined>()
+  const [serverError, setServerError] = useState<string | null>(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const [questions, setQuestions] = useState<DraftQuestion[]>([
     {
       id: question?.id ?? "draft-1",
@@ -153,11 +159,66 @@ export function QuestionForm({
     return true
   }
 
-  function handleSave() {
+  function toApiAnswers(answers: ManagedQuestionAnswer[]) {
+    return answers.map((answer) => ({
+      text: answer.body,
+      isCorrect: answer.isCorrect,
+    }))
+  }
+
+  function isDraftReady(item: DraftQuestion) {
+    return (
+      item.title.trim().length > 0 &&
+      item.answers.length >= 2 &&
+      item.answers.some((answer) => answer.isCorrect)
+    )
+  }
+
+  async function handleSave() {
     if (!validateCurrent()) {
       return
     }
-    router.push(`/exams/${selectedExamId}`)
+
+    setServerError(null)
+    setIsSubmitting(true)
+
+    try {
+      if (mode === "edit") {
+        if (!question?.id) {
+          throw new Error("Question not found")
+        }
+
+        await updateQuestion(question.id, {
+          text: current.title.trim(),
+          answers: toApiAnswers(current.answers),
+        })
+      } else {
+        const draftsToCreate = bulkMode
+          ? questions.filter(isDraftReady)
+          : [current]
+
+        if (draftsToCreate.length === 0) {
+          throw new Error("Add at least one valid question")
+        }
+
+        for (const draft of draftsToCreate) {
+          await createQuestion({
+            text: draft.title.trim(),
+            examId: selectedExamId,
+            answers: toApiAnswers(draft.answers),
+          })
+        }
+      }
+
+      router.push(`/exams/${selectedExamId}`)
+      router.refresh()
+    } catch (error: unknown) {
+      setServerError(
+        error instanceof Error ? error.message : "Something went wrong"
+      )
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const backHref = `/exams/${selectedExamId}`
@@ -199,6 +260,7 @@ export function QuestionForm({
             variant="outline"
             className="h-9 flex-1 gap-1.5 px-4 sm:flex-none"
             onClick={() => router.push(backHref)}
+            disabled={isSubmitting}
           >
             <X className="size-4" aria-hidden="true" />
             Cancel
@@ -206,10 +268,13 @@ export function QuestionForm({
           <Button
             type="button"
             className="h-9 flex-1 gap-1.5 bg-emerald-600 px-4 text-white hover:bg-emerald-700 sm:flex-none"
-            onClick={handleSave}
+            onClick={() => {
+              void handleSave()
+            }}
+            disabled={isSubmitting}
           >
             <Check className="size-4" aria-hidden="true" />
-            Save
+            {isSubmitting ? "Saving..." : "Save"}
           </Button>
         </div>
       </div>
@@ -222,6 +287,12 @@ export function QuestionForm({
         </div>
 
         <div className="space-y-5 p-5 sm:p-6">
+          {serverError ? (
+            <p className="text-sm text-destructive" role="alert">
+              {serverError}
+            </p>
+          ) : null}
+
           <div className="space-y-2">
             <label
               htmlFor="question-exam"

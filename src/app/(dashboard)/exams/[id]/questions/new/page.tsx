@@ -1,26 +1,59 @@
 import { notFound } from "next/navigation"
 
 import { QuestionForm } from "@/components/dashboard/question-form"
-import {
-  getManagedExamById,
-  managedExams,
-} from "@/features/exams/data/managed-exams"
+import { getExamById, getExams } from "@/features/exams/services/exams.services"
 
 type NewQuestionPageProps = {
   params: Promise<{ id: string }>
+}
+
+function mapExam(examApi: {
+  id: string
+  title: string
+  description: string | null
+  diplomaId: string
+  diploma?: { title: string } | null
+  questionsCount: number
+  duration: number
+  image: string | null
+  createdAt: string
+}) {
+  return {
+    id: examApi.id,
+    title: examApi.title,
+    description: examApi.description ?? "",
+    diplomaId: examApi.diplomaId,
+    diplomaTitle: examApi.diploma?.title ?? "",
+    questionCount: examApi.questionsCount,
+    durationMinutes: examApi.duration,
+    imageSrc: examApi.image ?? "",
+    status: "published" as const,
+    availability: "available" as const,
+    createdAt: examApi.createdAt,
+    questions: [],
+  }
 }
 
 export default async function NewQuestionPage({
   params,
 }: NewQuestionPageProps) {
   const { id } = await params
-  const exam = getManagedExamById(id)
 
-  if (!exam) {
-    notFound()
+  try {
+    const [examApi, examsResult] = await Promise.all([
+      getExamById(id),
+      getExams({ page: 1, limit: 100 }),
+    ])
+
+    const exam = mapExam(examApi)
+    const exams = examsResult.data.map(mapExam)
+
+    return <QuestionForm mode="create" exam={exam} exams={exams} />
+  } catch (error) {
+    if (error instanceof Error && error.message === "Exam not found") {
+      notFound()
+    }
+
+    throw error
   }
-
-  return (
-    <QuestionForm mode="create" exam={exam} exams={managedExams} />
-  )
 }

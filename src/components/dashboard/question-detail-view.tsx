@@ -97,11 +97,13 @@ export function QuestionDetailView({
 
       {deleteOpen ? (
         <DeleteQuestionModal
+          id={question.id}
           title={question.title}
           onClose={() => setDeleteOpen(false)}
           onConfirm={() => {
             setDeleteOpen(false)
             router.push(`/exams/${exam.id}`)
+            router.refresh()
           }}
         />
       ) : null}

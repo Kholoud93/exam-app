@@ -7,9 +7,14 @@ import { AUTH_COOKIE_NAME } from "@/features/auth/utils/auth-cookie"
 import { axiosInstance } from "@/lib/axios"
 
 import type {
-    GetQuestionsByExamPayload,
+    CreateQuestionRequest,
+    CreateQuestionResponse,
+    DeleteQuestionResponse,
+    GetQuestionByIdResponse,
     GetQuestionsByExamResponse,
     QuestionApi,
+    UpdateQuestionRequest,
+    UpdateQuestionResponse,
 } from "../types/question.types"
 
 async function getAccessToken() {
@@ -75,5 +80,210 @@ export async function getQuestionsByExam(
         }
 
         throw new Error("Failed to get questions")
+    }
+}
+
+export async function getQuestionById(id: string): Promise<QuestionApi> {
+    try {
+        const token = await getAccessToken()
+        const response = await axiosInstance.get<GetQuestionByIdResponse>(
+            `/api/questions/${id}`,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+            }
+        )
+
+        const question =
+            response.data.question ?? response.data.payload?.question
+
+        if (!question) {
+            throw new Error("Question not found")
+        }
+
+        return question
+    } catch (error) {
+        if (isAxiosError(error)) {
+            const status = error.response?.status
+
+            if (status === 401) {
+                throw new Error("Unauthorized")
+            }
+
+            if (status === 404) {
+                throw new Error("Question not found")
+            }
+
+            throw new Error("Failed to get question")
+        }
+
+        if (error instanceof Error) {
+            throw error
+        }
+
+        throw new Error("Failed to get question")
+    }
+}
+
+type QuestionMutationApiResponse = CreateQuestionResponse &
+    UpdateQuestionResponse & {
+        status?: boolean
+        code?: number
+        payload?: {
+            question?: QuestionApi
+        }
+    }
+
+function getQuestionFromMutationResponse(data: QuestionMutationApiResponse) {
+    return data.question ?? data.payload?.question
+}
+
+export async function createQuestion(
+    data: CreateQuestionRequest
+): Promise<QuestionApi> {
+    try {
+        const token = await getAccessToken()
+        const response = await axiosInstance.post<QuestionMutationApiResponse>(
+            "/api/questions",
+            data,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+            }
+        )
+
+        const question = getQuestionFromMutationResponse(response.data)
+
+        if (question) {
+            return question
+        }
+
+        throw new Error("Failed to create question")
+    } catch (error) {
+        if (isAxiosError(error)) {
+            const status = error.response?.status
+
+            if (status === 401) {
+                throw new Error("Unauthorized")
+            }
+
+            if (status === 403) {
+                throw new Error("Admin access required")
+            }
+
+            if (status === 400) {
+                throw new Error(
+                    "Invalid question data (need at least 2 answers and exactly one correct)"
+                )
+            }
+
+            if (status === 404) {
+                throw new Error("Exam not found")
+            }
+
+            throw new Error("Failed to create question")
+        }
+
+        if (error instanceof Error) {
+            throw error
+        }
+
+        throw new Error("Failed to create question")
+    }
+}
+
+export async function updateQuestion(
+    id: string,
+    data: UpdateQuestionRequest
+): Promise<QuestionApi> {
+    try {
+        const token = await getAccessToken()
+        const response = await axiosInstance.put<QuestionMutationApiResponse>(
+            `/api/questions/${id}`,
+            data,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+            }
+        )
+
+        const question = getQuestionFromMutationResponse(response.data)
+
+        if (question) {
+            return question
+        }
+
+        return getQuestionById(id)
+    } catch (error) {
+        if (isAxiosError(error)) {
+            const status = error.response?.status
+
+            if (status === 401) {
+                throw new Error("Unauthorized")
+            }
+
+            if (status === 403) {
+                throw new Error("Admin access required")
+            }
+
+            if (status === 400) {
+                throw new Error("Invalid question data")
+            }
+
+            if (status === 404) {
+                throw new Error("Question not found")
+            }
+
+            throw new Error("Failed to update question")
+        }
+
+        if (error instanceof Error) {
+            throw error
+        }
+
+        throw new Error("Failed to update question")
+    }
+}
+
+export async function deleteQuestion(id: string): Promise<string> {
+    try {
+        const token = await getAccessToken()
+        const response = await axiosInstance.delete<DeleteQuestionResponse>(
+            `/api/questions/${id}`,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+            }
+        )
+
+        return response.data.message ?? "Question deleted"
+    } catch (error) {
+        if (isAxiosError(error)) {
+            const status = error.response?.status
+
+            if (status === 401) {
+                throw new Error("Unauthorized")
+            }
+
+            if (status === 403) {
+                throw new Error("Admin access required")
+            }
+
+            if (status === 404) {
+                throw new Error("Question not found")
+            }
+
+            throw new Error("Failed to delete question")
+        }
+
+        if (error instanceof Error) {
+            throw error
+        }
+
+        throw new Error("Failed to delete question")
     }
 }
