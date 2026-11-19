@@ -195,11 +195,13 @@ export function ExamDetailView({ exam }: ExamDetailViewProps) {
 
       {deleteOpen ? (
         <DeleteExamModal
+          id={exam.id}
           title={exam.title}
           onClose={() => setDeleteOpen(false)}
           onConfirm={() => {
             setDeleteOpen(false)
             router.push("/exams")
+            router.refresh()
           }}
         />
       ) : null}

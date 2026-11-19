@@ -405,6 +405,7 @@ export function ExamsManagement({ exams }: ExamsManagementProps) {
 
       {deleteTarget ? (
         <DeleteExamModal
+          id={deleteTarget.id}
           title={deleteTarget.title}
           onClose={() => setDeleteTarget(null)}
           onConfirm={() => {

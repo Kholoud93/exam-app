@@ -3,8 +3,8 @@ import { notFound } from "next/navigation"
 import { ExamCard } from "@/components/dashboard/exam-card"
 import { ExamsBreadcrumb } from "@/components/dashboard/exams-breadcrumb"
 import { ExamsHeader } from "@/components/dashboard/exams-header"
-import { getDiplomaById } from "@/features/diplomas/data/diplomas"
-import { frontendExams } from "@/features/exams/data/frontend-exams"
+import { getDiplomaById } from "@/features/diplomas/services/diplomas.services"
+import { getExams } from "@/features/exams/services/exams.services"
 
 type DiplomaExamsPageProps = {
   params: Promise<{ id: string }>
@@ -14,29 +14,65 @@ export default async function DiplomaExamsPage({
   params,
 }: DiplomaExamsPageProps) {
   const { id } = await params
-  const diploma = getDiplomaById(id)
 
-  if (!diploma) {
-    notFound()
-  }
+  try {
+    const [diplomaApi, examsResult] = await Promise.all([
+      getDiplomaById(id),
+      getExams({ diplomaId: id, page: 1, limit: 100 }),
+    ])
 
-  return (
-    <div className="rounded-2xl bg-background p-5 shadow-sm sm:p-6">
-      <div className="space-y-5">
-        <ExamsBreadcrumb diplomaTitle={diploma.title} diplomaId={diploma.id} />
-        <ExamsHeader
-          title={`${diploma.title} Exams`}
-          backHref={`/diplomas/${diploma.id}`}
-        />
+    const diploma = {
+      id: diplomaApi.id,
+      title: diplomaApi.title,
+    }
 
-        <section aria-label={`${diploma.title} exams`} className="space-y-3">
-          {frontendExams.map((exam) => (
-            <ExamCard key={exam.id} exam={exam} diplomaId={diploma.id} />
-          ))}
-        </section>
+    const exams = examsResult.data.map((exam) => ({
+      id: exam.id,
+      title: exam.title,
+      description: exam.description ?? "",
+      questionCount: exam.questionsCount,
+      durationMinutes: exam.duration,
+      icon: "html" as const,
+      truncateDescription: true,
+    }))
 
-        <p className="text-center text-sm text-muted-foreground">End of list</p>
+    return (
+      <div className="rounded-2xl bg-background p-5 shadow-sm sm:p-6">
+        <div className="space-y-5">
+          <ExamsBreadcrumb
+            diplomaTitle={diploma.title}
+            diplomaId={diploma.id}
+          />
+          <ExamsHeader
+            title={`${diploma.title} Exams`}
+            backHref={`/diplomas/${diploma.id}`}
+          />
+
+          <section aria-label={`${diploma.title} exams`} className="space-y-3">
+            {exams.length > 0 ? (
+              exams.map((exam) => (
+                <ExamCard key={exam.id} exam={exam} diplomaId={diploma.id} />
+              ))
+            ) : (
+              <p className="py-8 text-center text-sm text-muted-foreground">
+                No exams found for this diploma.
+              </p>
+            )}
+          </section>
+
+          {exams.length > 0 ? (
+            <p className="text-center text-sm text-muted-foreground">
+              End of list
+            </p>
+          ) : null}
+        </div>
       </div>
-    </div>
-  )
+    )
+  } catch (error) {
+    if (error instanceof Error && error.message === "Diploma not found") {
+      notFound()
+    }
+
+    throw error
+  }
 }

@@ -1,6 +1,17 @@
 import { ExamForm } from "@/components/dashboard/exam-form"
-import { diplomas } from "@/features/diplomas/data/diplomas"
+import { getDiplomas } from "@/features/diplomas/services/diplomas.services"
 
-export default function NewExamPage() {
+export default async function NewExamPage() {
+  const result = await getDiplomas({ page: 1, limit: 100 })
+
+  const diplomas = result.data.map((diploma) => ({
+    id: diploma.id,
+    title: diploma.title,
+    description: diploma.description ?? "",
+    imageSrc: diploma.image ?? "",
+    immutable: diploma.immutable,
+    createdAt: diploma.createdAt,
+  }))
+
   return <ExamForm mode="create" diplomas={diplomas} />
 }

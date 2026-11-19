@@ -1,20 +1,45 @@
 "use client"
 
+import { useState } from "react"
 import { TriangleAlert, X } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { deleteExam } from "@/features/exams/services/exams.services"
 
 type DeleteExamModalProps = {
+  id: string
   title: string
   onClose: () => void
   onConfirm: () => void
 }
 
 export function DeleteExamModal({
+  id,
   title,
   onClose,
   onConfirm,
 }: DeleteExamModalProps) {
+  const [isDeleting, setIsDeleting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function handleDelete() {
+    setError(null)
+    setIsDeleting(true)
+
+    try {
+      await deleteExam(id)
+      onConfirm()
+    } catch (deleteError: unknown) {
+      setError(
+        deleteError instanceof Error
+          ? deleteError.message
+          : "Something went wrong"
+      )
+    } finally {
+      setIsDeleting(false)
+    }
+  }
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <button
@@ -22,6 +47,7 @@ export function DeleteExamModal({
         className="absolute inset-0 bg-foreground/40"
         aria-label="Close dialog backdrop"
         onClick={onClose}
+        disabled={isDeleting}
       />
       <div
         role="dialog"
@@ -34,6 +60,7 @@ export function DeleteExamModal({
           onClick={onClose}
           className="absolute end-4 top-4 rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           aria-label="Close"
+          disabled={isDeleting}
         >
           <X className="size-4" aria-hidden="true" />
         </button>
@@ -55,12 +82,30 @@ export function DeleteExamModal({
             </p>
           </div>
 
+          {error ? (
+            <p className="w-full rounded-md border border-destructive bg-destructive/10 p-2 text-sm text-destructive">
+              {error}
+            </p>
+          ) : null}
+
           <div className="grid w-full grid-cols-2 gap-3 pt-2">
-            <Button type="button" variant="secondary" onClick={onClose}>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={onClose}
+              disabled={isDeleting}
+            >
               Cancel
             </Button>
-            <Button type="button" variant="destructive" onClick={onConfirm}>
-              Yes, delete
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={() => {
+                void handleDelete()
+              }}
+              disabled={isDeleting}
+            >
+              {isDeleting ? "Deleting..." : "Yes, delete"}
             </Button>
           </div>
         </div>

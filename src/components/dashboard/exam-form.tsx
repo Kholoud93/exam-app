@@ -12,17 +12,30 @@ import { AdminPageHeader } from "@/components/dashboard/admin-page-header"
 import { ExamBreadcrumb } from "@/components/dashboard/exam-breadcrumb"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { uploadImage } from "@/features/diplomas/services/upload.services"
 import type { Diploma } from "@/features/diplomas/types/diploma.types"
 import {
   examFormSchema,
   type ExamFormValues,
 } from "@/features/exams/schemas/exam.schema"
+import {
+  createExam,
+  updateExam,
+} from "@/features/exams/services/exams.services"
 import type { ManagedExam } from "@/features/exams/types/managed-exam.types"
 
 type ExamFormProps = {
   mode: "create" | "edit"
   exam?: ManagedExam
   diplomas: Diploma[]
+}
+
+function toApiImage(imageSrc: string | undefined) {
+  if (!imageSrc || imageSrc.startsWith("blob:")) {
+    return undefined
+  }
+
+  return imageSrc
 }
 
 export function ExamForm({ mode, exam, diplomas }: ExamFormProps) {
@@ -32,6 +45,7 @@ export function ExamForm({ mode, exam, diplomas }: ExamFormProps) {
   const [imageName, setImageName] = useState(
     exam?.imageSrc ? exam.imageSrc.split("/").pop() ?? "" : ""
   )
+  const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [questions, setQuestions] = useState(exam?.questions ?? [])
   const [openQuestionId, setOpenQuestionId] = useState<string | null>(null)
 
@@ -39,7 +53,9 @@ export function ExamForm({ mode, exam, diplomas }: ExamFormProps) {
     register,
     handleSubmit,
     reset,
-    formState: { errors },
+    setError,
+    clearErrors,
+    formState: { errors, isSubmitting },
   } = useForm<ExamFormValues>({
     resolver: zodResolver(examFormSchema),
     defaultValues: {
@@ -61,12 +77,46 @@ export function ExamForm({ mode, exam, diplomas }: ExamFormProps) {
     })
   }, [diplomas, exam, reset])
 
-  function onSubmit() {
-    if (mode === "edit" && exam) {
-      router.push(`/exams/${exam.id}`)
-      return
+  async function onSubmit(values: ExamFormValues) {
+    clearErrors("root.serverError")
+
+    try {
+      let image = toApiImage(values.imageSrc ?? exam?.imageSrc)
+
+      if (selectedFile) {
+        const uploadFormData = new FormData()
+        uploadFormData.append("image", selectedFile)
+        image = await uploadImage(uploadFormData)
+      }
+
+      const payload = {
+        title: values.title,
+        description: values.description,
+        duration: values.durationMinutes,
+        diplomaId: values.diplomaId,
+        image,
+      }
+
+      if (mode === "edit") {
+        if (!exam?.id) {
+          throw new Error("Exam not found")
+        }
+
+        await updateExam(exam.id, payload)
+        router.push(`/exams/${exam.id}`)
+      } else {
+        const created = await createExam(payload)
+        router.push(`/exams/${created.id}`)
+      }
+
+      router.refresh()
+    } catch (error: unknown) {
+      setError("root.serverError", {
+        type: "server",
+        message:
+          error instanceof Error ? error.message : "Something went wrong",
+      })
     }
-    router.push("/exams")
   }
 
   function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
@@ -75,11 +125,13 @@ export function ExamForm({ mode, exam, diplomas }: ExamFormProps) {
       return
     }
 
+    setSelectedFile(file)
     setPreviewSrc(URL.createObjectURL(file))
     setImageName(file.name)
   }
 
   function clearImage() {
+    setSelectedFile(null)
     setPreviewSrc("")
     setImageName("")
     if (fileInputRef.current) {
@@ -129,6 +181,7 @@ export function ExamForm({ mode, exam, diplomas }: ExamFormProps) {
             onClick={() =>
               router.push(mode === "edit" && exam ? `/exams/${exam.id}` : "/exams")
             }
+            disabled={isSubmitting}
           >
             <X className="size-4" aria-hidden="true" />
             Cancel
@@ -137,9 +190,10 @@ export function ExamForm({ mode, exam, diplomas }: ExamFormProps) {
             type="submit"
             form="exam-form"
             className="h-9 flex-1 gap-1.5 bg-emerald-600 px-4 text-white hover:bg-emerald-700 sm:flex-none"
+            disabled={isSubmitting}
           >
             <Check className="size-4" aria-hidden="true" />
-            Save
+            {isSubmitting ? "Saving..." : "Save"}
           </Button>
         </div>
       </div>
@@ -154,6 +208,7 @@ export function ExamForm({ mode, exam, diplomas }: ExamFormProps) {
         id="exam-form"
         onSubmit={handleSubmit(onSubmit)}
         className="space-y-6"
+        noValidate
       >
         <section className="overflow-hidden rounded-2xl border border-border/70 bg-background shadow-sm">
           <div className="bg-primary px-5 py-3">
@@ -163,6 +218,12 @@ export function ExamForm({ mode, exam, diplomas }: ExamFormProps) {
           </div>
 
           <div className="space-y-5 p-5 sm:p-6">
+            {errors.root?.serverError ? (
+              <p className="text-sm text-destructive" role="alert">
+                {errors.root.serverError.message}
+              </p>
+            ) : null}
+
             <div className="space-y-2">
               <label
                 htmlFor="exam-title"

@@ -1,6 +1,21 @@
 import { ExamsManagement } from "@/components/dashboard/exams-management"
-import { managedExams } from "@/features/exams/data/managed-exams"
+import { getExams } from "@/features/exams/services/exams.services"
 
-export default function ExamsPage() {
-  return <ExamsManagement exams={managedExams} />
+export default async function ExamsPage() {
+  const result = await getExams({ page: 1, limit: 100 })
+  const exams = result.data.map((exam) => ({
+    id: exam.id,
+    title: exam.title,
+    description: exam.description ?? "",
+    diplomaId: exam.diplomaId,
+    diplomaTitle: exam.diploma?.title ?? "",
+    questionCount: exam.questionsCount,
+    durationMinutes: exam.duration,
+    imageSrc: exam.image ?? "",
+    status: "published" as const,
+    availability: "available" as const,
+    createdAt: exam.createdAt,
+    questions: []
+  }))
+  return <ExamsManagement exams={exams} />
 }

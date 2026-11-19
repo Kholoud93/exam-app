@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation"
 
 import { ExamForm } from "@/components/dashboard/exam-form"
-import { diplomas } from "@/features/diplomas/data/diplomas"
-import { getManagedExamById } from "@/features/exams/data/managed-exams"
+import { getDiplomas } from "@/features/diplomas/services/diplomas.services"
+import { getExamById } from "@/features/exams/services/exams.services"
 
 type EditExamPageProps = {
   params: Promise<{ id: string }>
@@ -10,13 +10,45 @@ type EditExamPageProps = {
 
 export default async function EditExamPage({ params }: EditExamPageProps) {
   const { id } = await params
-  const exam = getManagedExamById(id)
 
-  if (!exam) {
-    notFound()
+  try {
+    const [examApi, diplomasResult] = await Promise.all([
+      getExamById(id),
+      getDiplomas({ page: 1, limit: 100 }),
+    ])
+
+    const exam = {
+      id: examApi.id,
+      title: examApi.title,
+      description: examApi.description ?? "",
+      diplomaId: examApi.diplomaId,
+      diplomaTitle: examApi.diploma?.title ?? "",
+      questionCount: examApi.questionsCount,
+      durationMinutes: examApi.duration,
+      imageSrc: examApi.image ?? "",
+      status: "published" as const,
+      availability: "available" as const,
+      createdAt: examApi.createdAt,
+      questions: [],
+    }
+
+    const diplomas = diplomasResult.data.map((diploma) => ({
+      id: diploma.id,
+      title: diploma.title,
+      description: diploma.description ?? "",
+      imageSrc: diploma.image ?? "",
+      immutable: diploma.immutable,
+      createdAt: diploma.createdAt,
+    }))
+
+    return (
+      <ExamForm key={exam.id} mode="edit" exam={exam} diplomas={diplomas} />
+    )
+  } catch (error) {
+    if (error instanceof Error && error.message === "Exam not found") {
+      notFound()
+    }
+
+    throw error
   }
-
-  return (
-    <ExamForm key={exam.id} mode="edit" exam={exam} diplomas={diplomas} />
-  )
 }
