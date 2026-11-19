@@ -122,12 +122,25 @@ export async function getDiplomaById(id: string): Promise<DiplomaApi> {
   }
 }
 
+type DiplomaMutationApiResponse = CreateDiplomaResponse &
+  UpdateDiplomaResponse & {
+    status?: boolean
+    code?: number
+    payload?: {
+      diploma?: DiplomaApi
+    }
+  }
+
+function getDiplomaFromMutationResponse(data: DiplomaMutationApiResponse) {
+  return data.diploma ?? data.payload?.diploma
+}
+
 export async function createDiploma(
   data: CreateDiplomaRequest
 ): Promise<DiplomaApi> {
   try {
     const token = await getAccessToken()
-    const response = await axiosInstance.post<CreateDiplomaResponse>(
+    const response = await axiosInstance.post<DiplomaMutationApiResponse>(
       "/api/diplomas",
       data,
       {
@@ -137,7 +150,7 @@ export async function createDiploma(
       }
     )
 
-    const diploma = response.data.diploma
+    const diploma = getDiplomaFromMutationResponse(response.data)
 
     if (!diploma) {
       throw new Error("Failed to create diploma")
@@ -177,7 +190,7 @@ export async function updateDiploma(
 ): Promise<DiplomaApi> {
   try {
     const token = await getAccessToken()
-    const response = await axiosInstance.put<UpdateDiplomaResponse>(
+    const response = await axiosInstance.put<DiplomaMutationApiResponse>(
       `/api/diplomas/${id}`,
       data,
       {
@@ -187,13 +200,13 @@ export async function updateDiploma(
       }
     )
 
-    const diploma = response.data.diploma
+    const diploma = getDiplomaFromMutationResponse(response.data)
 
-    if (!diploma) {
-      throw new Error("Failed to update diploma")
+    if (diploma) {
+      return diploma
     }
 
-    return diploma
+    return getDiplomaById(id)
   } catch (error) {
     if (isAxiosError(error)) {
       const status = error.response?.status
