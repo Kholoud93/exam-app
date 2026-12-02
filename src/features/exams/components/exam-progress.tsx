@@ -1,9 +1,11 @@
+// Props
 type ExamProgressProps = {
   quizLabel: string
   currentQuestion: number
   totalQuestions: number
 }
 
+// Component
 export function ExamProgress({
   quizLabel,
   currentQuestion,
@@ -11,6 +13,7 @@ export function ExamProgress({
 }: ExamProgressProps) {
   const progressPercent = (currentQuestion / totalQuestions) * 100
 
+  // Render
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">

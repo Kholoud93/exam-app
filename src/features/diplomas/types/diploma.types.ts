@@ -1,3 +1,4 @@
+// Types
 export type Diploma = {
   id: string
   title: string
@@ -68,4 +69,3 @@ export type UpdateDiplomaResponse = {
 export type DeleteDiplomaResponse = {
   message?: string
 }
-

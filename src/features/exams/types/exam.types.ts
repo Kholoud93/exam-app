@@ -1,3 +1,4 @@
+// Types
 export type ExamDiplomaSummary = {
   id: string
   title: string

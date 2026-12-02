@@ -21,6 +21,7 @@ import {
 } from "@/features/exams/utils/exam-session-storage"
 import { scoreExam } from "@/features/exams/utils/score-exam"
 
+// Props
 type ExamResultsProps = {
   exam: ExamData
   diplomaId: string
@@ -28,6 +29,7 @@ type ExamResultsProps = {
   questions: ExamQuestion[]
 }
 
+// Helpers
 function readAnswersForExam(examId: string): ExamAnswers | null {
   if (typeof window === "undefined") {
     return null
@@ -42,17 +44,20 @@ function readAnswersForExam(examId: string): ExamAnswers | null {
   return session.answers
 }
 
+// Component
 export function ExamResults({
   exam,
   diplomaId,
   diplomaTitle,
   questions,
 }: ExamResultsProps) {
+  // State
   const router = useRouter()
   const [answers] = useState<ExamAnswers | null>(() =>
     readAnswersForExam(exam.id)
   )
 
+  // Effects
   useEffect(() => {
     if (!answers) {
       router.replace(`/exams/${exam.id}/take?diplomaId=${diplomaId}`)
@@ -67,6 +72,7 @@ export function ExamResults({
     return scoreExam(questions, answers)
   }, [answers, questions])
 
+  // Handlers
   function handleRestart() {
     clearExamSessionResult()
     router.push(`/exams/${exam.id}/take?diplomaId=${diplomaId}`)
@@ -76,6 +82,7 @@ export function ExamResults({
     router.push(`/diplomas/${diplomaId}/exams`)
   }
 
+  // Render
   if (!answers) {
     return (
       <div className="rounded-2xl bg-background p-6 text-sm text-muted-foreground">

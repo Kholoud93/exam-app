@@ -1,5 +1,6 @@
 import { z } from "zod"
 
+// Email schema
 export const registerSchema = z.object({
   email: z
     .string()
@@ -9,6 +10,7 @@ export const registerSchema = z.object({
 
 export type RegisterEmailFormValues = z.infer<typeof registerSchema>
 
+// OTP schema
 export const otpSchema = z.object({
   code: z
     .string()
@@ -19,6 +21,7 @@ export const otpSchema = z.object({
 
 export type OtpFormValues = z.infer<typeof otpSchema>
 
+// User info schema
 export const userInfoSchema = z.object({
   firstName: z.string().trim().min(1, { message: "First name is required" }),
   lastName: z.string().trim().min(1, { message: "Last name is required" }),
@@ -32,6 +35,7 @@ export const userInfoSchema = z.object({
 
 export type UserInfoFormValues = z.infer<typeof userInfoSchema>
 
+// Password schema
 const PASSWORD_PATTERN =
   /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/
 

@@ -9,14 +9,18 @@ import { Button } from "@/shared/components/ui/button"
 import type { ExamData } from "@/features/exams/data/frontend-exams"
 import { cn } from "@/lib/utils"
 
+// Props
 type ExamCardProps = {
   exam: ExamData
   diplomaId: string
 }
 
+// Component
 export function ExamCard({ exam, diplomaId }: ExamCardProps) {
+  // State
   const [isActive, setIsActive] = useState(false)
 
+  // Render
   return (
     <article
       className={cn(

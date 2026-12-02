@@ -3,6 +3,7 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
 
+// Component
 function Label({ className, ...props }: React.ComponentProps<"label">) {
   return (
     <label

@@ -14,12 +14,16 @@ import {
 } from "@/features/auth/schemas/forgot-password.schema"
 import { forgotPassword } from "@/features/auth/api/auth.service"
 
+// Types
 type ForgotPasswordStep = "email" | "sent"
 
+// Component
 export function ForgotPasswordForm() {
+  // State
   const [step, setStep] = useState<ForgotPasswordStep>("email")
   const [submittedEmail, setSubmittedEmail] = useState("")
 
+  // Form setup
   const form = useForm<ForgotPasswordFormValues>({
     resolver: zodResolver(forgotPasswordSchema),
     defaultValues: {
@@ -27,6 +31,7 @@ export function ForgotPasswordForm() {
     },
   })
 
+  // Handlers
   async function onSubmit(values: ForgotPasswordFormValues) {
     form.clearErrors("root.serverError")
 
@@ -58,6 +63,7 @@ export function ForgotPasswordForm() {
 
   const isSubmitting = form.formState.isSubmitting
 
+  // Render
   if (step === "sent") {
     return (
       <div className="w-full space-y-8">

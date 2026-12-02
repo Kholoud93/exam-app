@@ -26,6 +26,7 @@ import type {
 } from "@/features/audit-log/types/audit-log.types"
 import { cn } from "@/lib/utils"
 
+// Types
 type SortOption =
   | "action-asc"
   | "action-desc"
@@ -39,10 +40,12 @@ type SortOption =
 type CategoryFilter = "all" | AuditCategory
 type ActionFilter = "all" | AuditAction
 
+// Props
 type AuditLogsManagementProps = {
   logs: AuditLogEntry[]
 }
 
+// Constants
 const PAGE_SIZE = 10
 
 const SORT_LABELS: Record<SortOption, string> = {
@@ -65,8 +68,11 @@ const CATEGORIES: AuditCategory[] = [
 
 const ACTIONS: AuditAction[] = ["CREATE", "UPDATE", "DELETE"]
 
+// Component
 export function AuditLogsManagement({ logs }: AuditLogsManagementProps) {
   const router = useRouter()
+
+  // State
   const [entries, setEntries] = useState(logs)
   const [categoryInput, setCategoryInput] = useState<CategoryFilter>("all")
   const [appliedCategory, setAppliedCategory] =
@@ -138,6 +144,7 @@ export function AuditLogsManagement({ logs }: AuditLogsManagementProps) {
   const endIndex = Math.min(startIndex + PAGE_SIZE, filteredLogs.length)
   const pageItems = filteredLogs.slice(startIndex, endIndex)
 
+  // Handlers
   function applyFilters() {
     setAppliedCategory(categoryInput)
     setAppliedAction(actionInput)
@@ -165,6 +172,7 @@ export function AuditLogsManagement({ logs }: AuditLogsManagementProps) {
     }
   }
 
+  // Render
   return (
     <div className="space-y-5">
       <AdminPageHeader title="AUDIT LOG - LIST" />

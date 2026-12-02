@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 
+// Fonts
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -17,11 +18,13 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
+// Metadata
 export const metadata: Metadata = {
   title: "Exam App",
   description: "Smart exam platform for tailored diplomas and focused assessments",
 };
 
+// Layout
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html

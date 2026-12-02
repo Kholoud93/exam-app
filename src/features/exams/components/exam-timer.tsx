@@ -1,9 +1,11 @@
 "use client"
 
+// Props
 type ExamTimerProps = {
   remainingSeconds: number
 }
 
+// Helpers
 function formatTime(totalSeconds: number) {
   const safeSeconds = Math.max(0, totalSeconds)
   const minutes = Math.floor(safeSeconds / 60)
@@ -12,12 +14,14 @@ function formatTime(totalSeconds: number) {
   return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`
 }
 
+// Component
 export function ExamTimer({ remainingSeconds }: ExamTimerProps) {
   const radius = 18
   const circumference = 2 * Math.PI * radius
   const progress = Math.min(1, Math.max(0, remainingSeconds / (20 * 60)))
   const offset = circumference * (1 - progress)
 
+  // Render
   return (
     <div
       className="relative flex size-12 items-center justify-center"

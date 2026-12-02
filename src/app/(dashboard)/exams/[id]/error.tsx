@@ -1,10 +1,12 @@
 "use client"
 
+// Types
 type ExamErrorProps = {
   error: Error & { digest?: string }
   reset: () => void
 }
 
+// Error
 export default function Error({ error, reset }: ExamErrorProps) {
   return (
     <div>

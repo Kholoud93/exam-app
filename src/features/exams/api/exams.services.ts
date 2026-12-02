@@ -18,6 +18,7 @@ import type {
   UpdateExamResponse,
 } from "../types/exam.types"
 
+// Helpers
 async function getAccessToken() {
   const cookieStore = await cookies()
   const token = cookieStore.get(AUTH_COOKIE_NAME)?.value
@@ -29,6 +30,7 @@ async function getAccessToken() {
   return token
 }
 
+// Types
 type GetExamsParams = {
   page?: number
   limit?: number
@@ -36,6 +38,7 @@ type GetExamsParams = {
   diplomaId?: string
 }
 
+// API
 export async function getExams(
   params: GetExamsParams = {}
 ): Promise<GetExamsPayload> {
@@ -72,6 +75,7 @@ export async function getExams(
   }
 }
 
+// API
 export async function getExamById(id: string): Promise<ExamApi> {
   try {
     const token = await getAccessToken()
@@ -114,6 +118,7 @@ export async function getExamById(id: string): Promise<ExamApi> {
   }
 }
 
+// Types
 type ExamMutationApiResponse = CreateExamResponse &
   UpdateExamResponse & {
     status?: boolean
@@ -123,10 +128,12 @@ type ExamMutationApiResponse = CreateExamResponse &
     }
   }
 
+// Helpers
 function getExamFromMutationResponse(data: ExamMutationApiResponse) {
   return data.exam ?? data.payload?.exam
 }
 
+// API
 export async function createExam(data: CreateExamRequest): Promise<ExamApi> {
   try {
     const token = await getAccessToken()
@@ -174,6 +181,7 @@ export async function createExam(data: CreateExamRequest): Promise<ExamApi> {
   }
 }
 
+// API
 export async function updateExam(
   id: string,
   data: UpdateExamRequest
@@ -224,6 +232,7 @@ export async function updateExam(
   }
 }
 
+// API
 export async function deleteExam(id: string): Promise<string> {
   try {
     const token = await getAccessToken()

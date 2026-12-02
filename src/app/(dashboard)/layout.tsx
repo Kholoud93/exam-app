@@ -1,5 +1,6 @@
 import { DashboardSidebar } from "@/shared/components/layout/dashboard-sidebar"
 
+// Layout
 export default function DashboardLayout({
   children,
 }: {

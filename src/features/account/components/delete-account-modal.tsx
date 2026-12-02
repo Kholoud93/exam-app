@@ -7,18 +7,22 @@ import { Button } from "@/shared/components/ui/button"
 import { deleteAccount } from "@/features/account/api/account.service"
 import { clearAuthToken } from "@/features/auth/utils/token-storage"
 
+// Props
 type DeleteAccountModalProps = {
   onClose: () => void
   onConfirm: () => void
 }
 
+// Component
 export function DeleteAccountModal({
   onClose,
   onConfirm,
 }: DeleteAccountModalProps) {
+  // State
   const [isDeleting, setIsDeleting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  // Handlers
   async function handleDelete() {
     setError(null)
     setIsDeleting(true)
@@ -38,6 +42,7 @@ export function DeleteAccountModal({
     }
   }
 
+  // Render
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <button

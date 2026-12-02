@@ -12,14 +12,18 @@ import { DiplomaBreadcrumb } from "@/features/diplomas/components/diploma-breadc
 import { Button } from "@/shared/components/ui/button"
 import type { Diploma } from "@/features/diplomas/types/diploma.types"
 
+// Props
 type DiplomaDetailViewProps = {
   diploma: Diploma
 }
 
+// Component
 export function DiplomaDetailView({ diploma }: DiplomaDetailViewProps) {
+  // State
   const router = useRouter()
   const [deleteOpen, setDeleteOpen] = useState(false)
 
+  // Render
   return (
     <div className="space-y-6">
       <AdminPageHeader title="DIPLOMA - VIEW" />

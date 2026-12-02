@@ -12,7 +12,9 @@ import {
   getAuthUser,
 } from "@/features/auth/utils/token-storage"
 
+// Component
 export function UserMenu() {
+  // State
   const [open, setOpen] = useState(false)
   const [user, setUser] = useState<AuthUser | null>(null)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -60,6 +62,7 @@ export function UserMenu() {
     }
   }, [open])
 
+  // Render
   return (
     <div ref={menuRef} className="relative">
       {open ? (

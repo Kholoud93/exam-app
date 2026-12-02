@@ -1,5 +1,6 @@
 import { BookOpen, CodeXml, MessageSquare, ScrollText } from "lucide-react"
 
+// Constants
 const features = [
   {
     title: "Tailored Diplomas",
@@ -21,7 +22,9 @@ const features = [
   },
 ]
 
+// Component
 export function AuthBrandingPanel() {
+  // Render
   return (
     <aside className="relative hidden h-full flex-col justify-center bg-linear-to-br from-auth-panel-from to-auth-panel-to px-8 py-18 md:flex md:px-12 lg:px-16 xl:px-20">
       <div className="mx-auto w-full max-w-lg space-y-8 lg:space-y-10">

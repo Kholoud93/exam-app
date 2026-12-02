@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils"
 
+// Props
 type ExamOptionProps = {
   id: string
   name: string
@@ -10,6 +11,7 @@ type ExamOptionProps = {
   disabled?: boolean
 }
 
+// Component
 export function ExamOption({
   id,
   name,
@@ -19,6 +21,7 @@ export function ExamOption({
   reviewState = "neutral",
   disabled = false,
 }: ExamOptionProps) {
+  // Render
   return (
     <label
       className={cn(

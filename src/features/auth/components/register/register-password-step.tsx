@@ -12,14 +12,18 @@ import {
   type PasswordFormValues,
 } from "@/features/auth/schemas/register.schema"
 
+// Props
 type RegisterPasswordStepProps = {
   onNext: (values: PasswordFormValues) => void | Promise<void>
 }
 
+// Component
 export function RegisterPasswordStep({ onNext }: RegisterPasswordStepProps) {
+  // State
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 
+  // Form setup
   const form = useForm<PasswordFormValues>({
     resolver: zodResolver(passwordSchema),
     defaultValues: {
@@ -28,6 +32,7 @@ export function RegisterPasswordStep({ onNext }: RegisterPasswordStepProps) {
     },
   })
 
+  // Handlers
   async function onSubmit(values: PasswordFormValues) {
     form.clearErrors("root.serverError")
 
@@ -44,6 +49,7 @@ export function RegisterPasswordStep({ onNext }: RegisterPasswordStepProps) {
 
   const isSubmitting = form.formState.isSubmitting
 
+  // Render
   return (
     <div className="w-full space-y-8">
       <div className="space-y-2">

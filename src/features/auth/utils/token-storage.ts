@@ -1,8 +1,10 @@
 import type { AuthUser } from "@/features/auth/types/auth.types"
 
+// Storage keys
 const AUTH_TOKEN_KEY = "exam_app_auth_token"
 const AUTH_USER_KEY = "exam_app_auth_user"
 
+// Helpers
 function asString(value: unknown) {
   return typeof value === "string" ? value : ""
 }
@@ -11,6 +13,7 @@ function asBoolean(value: unknown) {
   return value === true
 }
 
+// Normalize user
 export function normalizeAuthUser(value: unknown): AuthUser | null {
   if (typeof value !== "object" || value === null) {
     return null
@@ -40,6 +43,7 @@ export function normalizeAuthUser(value: unknown): AuthUser | null {
   }
 }
 
+// Get user
 export function getAuthUser(): AuthUser | null {
   if (typeof window === "undefined") {
     return null
@@ -59,6 +63,7 @@ export function getAuthUser(): AuthUser | null {
   }
 }
 
+// Set user
 export function setAuthUser(user: AuthUser | Record<string, unknown>): void {
   if (typeof window === "undefined") {
     return
@@ -73,6 +78,7 @@ export function setAuthUser(user: AuthUser | Record<string, unknown>): void {
   window.localStorage.setItem(AUTH_USER_KEY, JSON.stringify(normalized))
 }
 
+// Clear auth
 export function clearAuthToken(): void {
   if (typeof window === "undefined") {
     return

@@ -1,7 +1,9 @@
 import type { ExamSessionResult } from "@/features/exams/types/exam-session.types"
 
+// Constants
 const STORAGE_KEY = "exam-app:last-session-result"
 
+// Helpers
 export function saveExamSessionResult(result: ExamSessionResult) {
   sessionStorage.setItem(STORAGE_KEY, JSON.stringify(result))
 }

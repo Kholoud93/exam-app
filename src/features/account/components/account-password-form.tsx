@@ -13,7 +13,9 @@ import {
   type ChangePasswordFormValues,
 } from "@/features/account/schemas/account.schema"
 
+// Component
 export function AccountPasswordForm() {
+  // State
   const [showCurrent, setShowCurrent] = useState(false)
   const [showNew, setShowNew] = useState(false)
   const [showConfirm, setShowConfirm] = useState(false)
@@ -28,6 +30,7 @@ export function AccountPasswordForm() {
     },
   })
 
+  // Handlers
   async function onSubmit(values: ChangePasswordFormValues) {
     setServerError(null)
 
@@ -48,6 +51,7 @@ export function AccountPasswordForm() {
 
   const isSubmitting = form.formState.isSubmitting
 
+  // Render
   return (
     <form className="space-y-5" onSubmit={form.handleSubmit(onSubmit)} noValidate>
       <div className="space-y-2">

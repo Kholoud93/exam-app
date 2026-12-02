@@ -16,15 +16,20 @@ import {
 } from "@/features/auth/schemas/reset-password.schema"
 import { resetPassword } from "@/features/auth/api/auth.service"
 
+// Props
 type ResetPasswordFormProps = {
   token: string
 }
 
+// Component
 export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
   const router = useRouter()
+
+  // State
   const [showNewPassword, setShowNewPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 
+  // Form setup
   const form = useForm<ResetPasswordFormValues>({
     resolver: zodResolver(resetPasswordSchema),
     defaultValues: {
@@ -33,6 +38,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
     },
   })
 
+  // Handlers
   async function onSubmit(values: ResetPasswordFormValues) {
     form.clearErrors("root.serverError")
 
@@ -54,6 +60,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
 
   const isSubmitting = form.formState.isSubmitting
 
+  // Render
   if (!token) {
     return (
       <div className="w-full space-y-8">

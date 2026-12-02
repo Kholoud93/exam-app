@@ -4,15 +4,18 @@ import { TriangleAlert, X } from "lucide-react"
 
 import { Button } from "@/shared/components/ui/button"
 
+// Props
 type ClearAuditLogsModalProps = {
   onClose: () => void
   onConfirm: () => void
 }
 
+// Component
 export function ClearAuditLogsModal({
   onClose,
   onConfirm,
 }: ClearAuditLogsModalProps) {
+  // Render
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <button

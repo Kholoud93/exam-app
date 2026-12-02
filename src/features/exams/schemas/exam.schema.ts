@@ -1,5 +1,6 @@
 import { z } from "zod"
 
+// Schema
 export const examFormSchema = z.object({
   title: z.string().trim().min(1, { message: "Title is required" }),
   diplomaId: z.string().min(1, { message: "Diploma is required" }),
@@ -14,4 +15,5 @@ export const examFormSchema = z.object({
   imageSrc: z.string().optional(),
 })
 
+// Types
 export type ExamFormValues = z.infer<typeof examFormSchema>

@@ -16,6 +16,7 @@ import type {
 } from "@/features/exams/types/exam-session.types"
 import { saveExamSessionResult } from "@/features/exams/utils/exam-session-storage"
 
+// Props
 type ExamQuizProps = {
   exam: ExamData
   diplomaId: string
@@ -24,6 +25,7 @@ type ExamQuizProps = {
   durationMinutes: number
 }
 
+// Component
 export function ExamQuiz({
   exam,
   diplomaId,
@@ -31,6 +33,7 @@ export function ExamQuiz({
   questions,
   durationMinutes,
 }: ExamQuizProps) {
+  // State
   const router = useRouter()
   const answersRef = useRef<ExamAnswers>({})
   const hasFinishedRef = useRef(false)
@@ -45,6 +48,7 @@ export function ExamQuiz({
   const isLast = currentIndex === questions.length - 1
   const backHref = `/diplomas/${diplomaId}/exams`
 
+  // Handlers
   function finishExam(nextAnswers: ExamAnswers) {
     if (hasFinishedRef.current) {
       return
@@ -60,6 +64,7 @@ export function ExamQuiz({
     router.push(`/exams/${exam.id}/results?diplomaId=${diplomaId}`)
   }
 
+  // Effects
   useEffect(() => {
     const timerId = window.setInterval(() => {
       setRemainingSeconds((current) => {
@@ -93,6 +98,7 @@ export function ExamQuiz({
     router.push(`/exams/${exam.id}/results?diplomaId=${diplomaId}`)
   }, [diplomaId, exam.id, remainingSeconds, router])
 
+  // Handlers
   function handleSelect(optionId: string) {
     setAnswers((current) => {
       const nextAnswers = {
@@ -119,6 +125,7 @@ export function ExamQuiz({
     setCurrentIndex((current) => current + 1)
   }
 
+  // Render
   return (
     <div className="rounded-2xl bg-background p-5 shadow-sm sm:p-6">
       <div className="space-y-5">

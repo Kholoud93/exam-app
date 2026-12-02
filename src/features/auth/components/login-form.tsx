@@ -18,9 +18,12 @@ import {
   setAuthUser,
 } from "@/features/auth/utils/token-storage"
 
+// Component
 export function LoginForm() {
+  // State
   const [showPassword, setShowPassword] = useState(false)
 
+  // Form setup
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -29,6 +32,7 @@ export function LoginForm() {
     },
   })
 
+  // Handlers
   async function onSubmit(values: LoginFormValues) {
     form.clearErrors("root.serverError")
 
@@ -51,6 +55,7 @@ export function LoginForm() {
 
   const isSubmitting = form.formState.isSubmitting
 
+  // Render
   return (
     <div className="w-full space-y-8">
       <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground">

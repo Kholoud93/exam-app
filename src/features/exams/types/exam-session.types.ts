@@ -1,3 +1,4 @@
+// Types
 export type ExamQuestionOption = {
   id: string
   text: string

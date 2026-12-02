@@ -1,5 +1,6 @@
 import { z } from "zod"
 
+// Schema
 export const questionAnswerSchema = z.object({
   id: z.string(),
   body: z.string().trim().min(1, { message: "Answer is required" }),
@@ -19,4 +20,5 @@ export const questionFormSchema = z
     path: ["answers"],
   })
 
+// Types
 export type QuestionFormValues = z.infer<typeof questionFormSchema>

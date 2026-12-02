@@ -8,6 +8,7 @@ import {
   getClearedAuthCookieOptions,
 } from "@/features/auth/utils/auth-cookie"
 
+// Set auth cookie
 export async function setAuthCookie(token: string) {
   if (!token) {
     throw new Error("Something went wrong")
@@ -17,6 +18,7 @@ export async function setAuthCookie(token: string) {
   cookieStore.set(AUTH_COOKIE_NAME, token, getAuthCookieOptions())
 }
 
+// Clear auth cookie
 export async function clearAuthCookie() {
   const cookieStore = await cookies()
   cookieStore.set(AUTH_COOKIE_NAME, "", getClearedAuthCookieOptions())

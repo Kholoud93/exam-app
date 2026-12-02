@@ -29,12 +29,14 @@ import type {
 } from "@/features/exams/types/managed-exam.types"
 import { cn } from "@/lib/utils"
 
+// Types
 type DraftQuestion = {
   id: string
   title: string
   answers: ManagedQuestionAnswer[]
 }
 
+// Props
 type QuestionFormProps = {
   mode: "create" | "edit"
   exam: ManagedExam
@@ -42,6 +44,7 @@ type QuestionFormProps = {
   question?: ManagedExamQuestion
 }
 
+// Helpers
 function createEmptyQuestion(id: string): DraftQuestion {
   return {
     id,
@@ -50,12 +53,14 @@ function createEmptyQuestion(id: string): DraftQuestion {
   }
 }
 
+// Component
 export function QuestionForm({
   mode,
   exam,
   exams,
   question,
 }: QuestionFormProps) {
+  // State
   const router = useRouter()
   const [selectedExamId, setSelectedExamId] = useState(exam.id)
   const [bulkMode, setBulkMode] = useState(false)
@@ -75,6 +80,7 @@ export function QuestionForm({
 
   const current = questions[activeIndex] ?? questions[0]
 
+  // Handlers
   function updateCurrent(updater: (item: DraftQuestion) => DraftQuestion) {
     setQuestions((items) =>
       items.map((item, index) => (index === activeIndex ? updater(item) : item))
@@ -236,6 +242,7 @@ export function QuestionForm({
 
   const backHref = `/exams/${selectedExamId}`
 
+  // Render
   return (
     <div className="space-y-5">
       <AdminPageHeader

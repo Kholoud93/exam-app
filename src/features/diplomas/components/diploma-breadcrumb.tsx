@@ -1,10 +1,13 @@
 import Link from "next/link"
 
+// Props
 type DiplomaBreadcrumbProps = {
   current: string
 }
 
+// Component
 export function DiplomaBreadcrumb({ current }: DiplomaBreadcrumbProps) {
+  // Render
   return (
     <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
       <ol className="flex flex-wrap items-center gap-1.5">

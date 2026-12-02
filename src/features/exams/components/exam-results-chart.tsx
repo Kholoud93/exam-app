@@ -1,8 +1,10 @@
+// Props
 type ExamResultsChartProps = {
   correct: number
   incorrect: number
 }
 
+// Component
 export function ExamResultsChart({
   correct,
   incorrect,
@@ -15,6 +17,7 @@ export function ExamResultsChart({
   const correctLength = circumference * correctRatio
   const incorrectLength = circumference * incorrectRatio
 
+  // Render
   return (
     <div className="flex flex-col items-center gap-6">
       <svg className="size-44 -rotate-90" viewBox="0 0 140 140" aria-hidden="true">

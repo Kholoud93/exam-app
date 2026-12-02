@@ -1,15 +1,18 @@
 import Link from "next/link"
 import { BookOpen, ChevronLeft } from "lucide-react"
 
+// Props
 type ExamsHeaderProps = {
   title: string
   backHref?: string
 }
 
+// Component
 export function ExamsHeader({
   title,
   backHref = "/diplomas",
 }: ExamsHeaderProps) {
+  // Render
   return (
     <div className="flex h-14 items-center gap-3 rounded-lg bg-sidebar px-3 text-white sm:px-4">
       <Link

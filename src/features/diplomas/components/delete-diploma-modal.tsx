@@ -6,6 +6,7 @@ import { TriangleAlert, X } from "lucide-react"
 import { Button } from "@/shared/components/ui/button"
 import { deleteDiploma } from "@/features/diplomas/api/diplomas.services"
 
+// Props
 type DeleteDiplomaModalProps = {
   id: string
   title: string
@@ -13,15 +14,18 @@ type DeleteDiplomaModalProps = {
   onConfirm: () => void
 }
 
+// Component
 export function DeleteDiplomaModal({
   id,
   title,
   onClose,
   onConfirm,
 }: DeleteDiplomaModalProps) {
+  // State
   const [isDeleting, setIsDeleting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  // Handlers
   async function handleDelete() {
     setError(null)
     setIsDeleting(true)
@@ -40,6 +44,7 @@ export function DeleteDiplomaModal({
     }
   }
 
+  // Render
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <button

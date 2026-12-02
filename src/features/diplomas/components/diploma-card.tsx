@@ -3,11 +3,14 @@ import Link from "next/link"
 
 import type { Diploma } from "@/features/diplomas/types/diploma.types"
 
+// Props
 type DiplomaCardProps = {
   diploma: Diploma
 }
 
+// Component
 export function DiplomaCard({ diploma }: DiplomaCardProps) {
+  // Render
   return (
     <Link
       href={`/diplomas/${diploma.id}/exams`}

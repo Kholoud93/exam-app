@@ -22,11 +22,13 @@ import {
 import type { Diploma } from "@/features/diplomas/types/diploma.types"
 import { uploadImage } from "@/features/diplomas/api/upload.services"
 
+// Props
 type DiplomaFormProps = {
   mode: "create" | "edit"
   diploma?: Diploma
 }
 
+// Helpers
 function toApiImage(imageSrc: string | undefined) {
   if (!imageSrc || imageSrc.startsWith("blob:")) {
     return undefined
@@ -35,7 +37,9 @@ function toApiImage(imageSrc: string | undefined) {
   return imageSrc
 }
 
+// Component
 export function DiplomaForm({ mode, diploma }: DiplomaFormProps) {
+  // State
   const router = useRouter()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [previewSrc, setPreviewSrc] = useState(diploma?.imageSrc ?? "")
@@ -56,6 +60,7 @@ export function DiplomaForm({ mode, diploma }: DiplomaFormProps) {
     },
   })
 
+  // Handlers
   async function onSubmit(values: DiplomaFormValues) {
     clearErrors("root.serverError")
 
@@ -105,6 +110,7 @@ export function DiplomaForm({ mode, diploma }: DiplomaFormProps) {
     setPreviewSrc(objectUrl)
   }
 
+  // Render
   return (
     <div className="space-y-6">
       <AdminPageHeader

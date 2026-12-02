@@ -1,6 +1,7 @@
 import { DiplomasManagement } from "@/features/diplomas/components/diplomas-management"
 import { getDiplomas } from "@/features/diplomas/api/diplomas.services"
 
+// Page
 export default async function DiplomasPage() {
   const result = await getDiplomas({ page: 1, limit: 100 })
 

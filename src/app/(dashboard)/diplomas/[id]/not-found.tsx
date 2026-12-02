@@ -1,3 +1,4 @@
+// Not Found
 export default function NotFound() {
   return (
     <main>

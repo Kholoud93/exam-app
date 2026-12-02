@@ -27,6 +27,7 @@ import type {
 } from "@/features/exams/types/managed-exam.types"
 import { cn } from "@/lib/utils"
 
+// Types
 type SortOption =
   | "title-asc"
   | "title-desc"
@@ -38,10 +39,12 @@ type SortOption =
 type StatusFilter = "all" | ExamStatus
 type AvailabilityFilter = "all" | ExamAvailability
 
+// Props
 type ExamsManagementProps = {
   exams: ManagedExam[]
 }
 
+// Constants
 const PAGE_SIZE = 20
 
 const SORT_LABELS: Record<SortOption, string> = {
@@ -53,7 +56,9 @@ const SORT_LABELS: Record<SortOption, string> = {
   "newest-desc": "Newest (descending)",
 }
 
+// Component
 export function ExamsManagement({ exams }: ExamsManagementProps) {
+  // State
   const router = useRouter()
   const [searchInput, setSearchInput] = useState("")
   const [appliedSearch, setAppliedSearch] = useState("")
@@ -115,6 +120,7 @@ export function ExamsManagement({ exams }: ExamsManagementProps) {
   const endIndex = Math.min(startIndex + PAGE_SIZE, filteredExams.length)
   const pageItems = filteredExams.slice(startIndex, endIndex)
 
+  // Handlers
   function applyFilters() {
     setAppliedSearch(searchInput)
     setAppliedStatus(statusInput)
@@ -132,6 +138,7 @@ export function ExamsManagement({ exams }: ExamsManagementProps) {
     setPage(1)
   }
 
+  // Render
   return (
     <div className="space-y-5">
       <AdminPageHeader title="EXAM - LIST" />

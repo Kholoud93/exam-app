@@ -1,5 +1,6 @@
 import { z } from "zod"
 
+// Schema
 export const forgotPasswordSchema = z.object({
   email: z
     .string()
@@ -7,4 +8,5 @@ export const forgotPasswordSchema = z.object({
     .pipe(z.email({ message: "Invalid email address" })),
 })
 
+// Types
 export type ForgotPasswordFormValues = z.infer<typeof forgotPasswordSchema>

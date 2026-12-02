@@ -7,6 +7,7 @@ import { Button } from "@/shared/components/ui/button"
 import { Input } from "@/shared/components/ui/input"
 import type { ManagedQuestionAnswer } from "@/features/exams/types/managed-exam.types"
 
+// Props
 type QuestionAnswersEditorProps = {
   answers: ManagedQuestionAnswer[]
   draftAnswer: string
@@ -17,6 +18,7 @@ type QuestionAnswersEditorProps = {
   errorMessage?: string
 }
 
+// Component
 export function QuestionAnswersEditor({
   answers,
   draftAnswer,
@@ -26,6 +28,7 @@ export function QuestionAnswersEditor({
   onMarkCorrect,
   errorMessage,
 }: QuestionAnswersEditorProps) {
+  // Render
   return (
     <section className="overflow-hidden rounded-2xl border border-border/70 bg-background shadow-sm">
       <div className="flex items-center justify-between bg-primary px-5 py-3 text-primary-foreground">

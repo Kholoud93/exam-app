@@ -18,10 +18,12 @@ import { UserMenu } from "@/shared/components/layout/user-menu"
 import { getAuthUser } from "@/features/auth/utils/token-storage"
 import { cn } from "@/lib/utils"
 
+// Helpers
 function isAdminRole(role: string | undefined) {
   return role === "ADMIN" || role === "SUPER_ADMIN"
 }
 
+// Constants
 const STUDENT_NAV_ITEMS = [
   {
     href: "/dashboard",
@@ -58,7 +60,9 @@ const ADMIN_NAV_ITEMS = [
   },
 ] as const
 
+// Component
 export function DashboardSidebar() {
+  // State
   const pathname = usePathname()
   const [isAdmin, setIsAdmin] = useState(false)
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false)
@@ -83,6 +87,7 @@ export function DashboardSidebar() {
 
   const navItems = isAdmin ? ADMIN_NAV_ITEMS : STUDENT_NAV_ITEMS
 
+  // Render
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-40 flex h-14 items-center justify-between border-b border-sidebar-border bg-sidebar px-4 text-sidebar-foreground lg:hidden">

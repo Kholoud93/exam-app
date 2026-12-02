@@ -1,3 +1,4 @@
+// Types
 export type AuditAction = "CREATE" | "UPDATE" | "DELETE"
 export type AuditMethod = "POST" | "PUT" | "PATCH" | "DELETE"
 export type AuditCategory = "Diplomas" | "Exams" | "Questions" | "Users"

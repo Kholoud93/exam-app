@@ -3,10 +3,12 @@ import { notFound } from "next/navigation"
 import { DiplomaForm } from "@/features/diplomas/components/diploma-form"
 import { getDiplomaById } from "@/features/diplomas/api/diplomas.services"
 
+// Types
 type EditDiplomaPageProps = {
   params: Promise<{ id: string }>
 }
 
+// Page
 export default async function EditDiplomaPage({
   params,
 }: EditDiplomaPageProps) {

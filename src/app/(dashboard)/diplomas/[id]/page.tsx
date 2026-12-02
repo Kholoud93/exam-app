@@ -3,10 +3,12 @@ import { notFound } from "next/navigation"
 import { DiplomaDetailView } from "@/features/diplomas/components/diploma-detail-view"
 import { getDiplomaById } from "@/features/diplomas/api/diplomas.services"
 
+// Types
 type DiplomaDetailsPageProps = {
   params: Promise<{ id: string }>
 }
 
+// Page
 export default async function DiplomaDetailsPage({
   params,
 }: DiplomaDetailsPageProps) {

@@ -23,6 +23,7 @@ import { Input } from "@/shared/components/ui/input"
 import type { Diploma } from "@/features/diplomas/types/diploma.types"
 import { cn } from "@/lib/utils"
 
+// Types
 type SortOption =
   | "title-desc"
   | "title-asc"
@@ -31,10 +32,12 @@ type SortOption =
 
 type ImmutabilityFilter = "all" | "immutable" | "mutable"
 
+// Props
 type DiplomasManagementProps = {
   diplomas: Diploma[]
 }
 
+// Constants
 const PAGE_SIZE = 20
 
 const SORT_LABELS: Record<SortOption, string> = {
@@ -44,7 +47,9 @@ const SORT_LABELS: Record<SortOption, string> = {
   "newest-asc": "Newest (ascending)",
 }
 
+// Component
 export function DiplomasManagement({ diplomas }: DiplomasManagementProps) {
+  // State
   const router = useRouter()
   const [searchInput, setSearchInput] = useState("")
   const [appliedSearch, setAppliedSearch] = useState("")
@@ -59,6 +64,7 @@ export function DiplomasManagement({ diplomas }: DiplomasManagementProps) {
   const [page, setPage] = useState(1)
   const [deleteTarget, setDeleteTarget] = useState<Diploma | null>(null)
 
+  // Helpers
   const filteredDiplomas = useMemo(() => {
     const query = appliedSearch.trim().toLowerCase()
 
@@ -101,6 +107,7 @@ export function DiplomasManagement({ diplomas }: DiplomasManagementProps) {
   )
   const pageItems = filteredDiplomas.slice(startIndex, endIndex)
 
+  // Handlers
   function applyFilters() {
     setAppliedSearch(searchInput)
     setAppliedImmutability(immutabilityInput)
@@ -115,6 +122,7 @@ export function DiplomasManagement({ diplomas }: DiplomasManagementProps) {
     setPage(1)
   }
 
+  // Render
   return (
     <div className="space-y-5">
       <AdminPageHeader title="DIPLOMA - LIST" />

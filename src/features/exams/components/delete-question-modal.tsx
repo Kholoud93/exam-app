@@ -6,6 +6,7 @@ import { TriangleAlert, X } from "lucide-react"
 import { Button } from "@/shared/components/ui/button"
 import { deleteQuestion } from "@/features/exams/api/questions.services"
 
+// Props
 type DeleteQuestionModalProps = {
   id: string
   title: string
@@ -13,15 +14,18 @@ type DeleteQuestionModalProps = {
   onConfirm: () => void
 }
 
+// Component
 export function DeleteQuestionModal({
   id,
   title,
   onClose,
   onConfirm,
 }: DeleteQuestionModalProps) {
+  // State
   const [isDeleting, setIsDeleting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  // Handlers
   async function handleDelete() {
     setError(null)
     setIsDeleting(true)
@@ -40,6 +44,7 @@ export function DeleteQuestionModal({
     }
   }
 
+  // Render
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <button

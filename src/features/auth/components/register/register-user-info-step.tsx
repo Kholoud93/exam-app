@@ -11,11 +11,14 @@ import {
   type UserInfoFormValues,
 } from "@/features/auth/schemas/register.schema"
 
+// Props
 type RegisterUserInfoStepProps = {
   onNext: (values: UserInfoFormValues) => void
 }
 
+// Component
 export function RegisterUserInfoStep({ onNext }: RegisterUserInfoStepProps) {
+  // Form setup
   const form = useForm<UserInfoFormValues>({
     resolver: zodResolver(userInfoSchema),
     defaultValues: {
@@ -26,10 +29,12 @@ export function RegisterUserInfoStep({ onNext }: RegisterUserInfoStepProps) {
     },
   })
 
+  // Handlers
   function onSubmit(values: UserInfoFormValues) {
     onNext(values)
   }
 
+  // Render
   return (
     <div className="w-full space-y-8">
       <div className="space-y-2">

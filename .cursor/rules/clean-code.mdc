@@ -10,7 +10,19 @@ alwaysApply: true
 - Use early returns when they make branching easier to follow.
 - Avoid deeply nested conditionals when a simpler structure is possible.
 - Keep JSX readable; extract a focused component when markup becomes difficult to scan.
-- Do not add comments that merely repeat the code. Add comments when they explain a non-obvious reason or constraint.
+## Section comments
+- Use short section-label comments to separate logical blocks in a file.
+- Preferred labels: `// Types`, `// Constants`, `// Helpers`, `// Component`, `// Props`, `// State`, `// Handlers`, `// Effects`, `// Render`, `// API`.
+- Section labels name what the next block is; they do not explain how every line works.
+- Do not add educational or line-by-line comments that merely repeat what the code already says.
+- Add a non-section comment only when it explains a non-obvious reason or constraint.
+
+## Magic numbers
+- Do not leave unexplained hard-coded numbers or string literals inline when they carry meaning.
+- Extract them into named constants (`UPPER_SNAKE_CASE`) near the top of the file or in a feature `constants/` module.
+- Good: `const AUTH_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 7` then use the constant.
+- Acceptable without extraction: trivial values with an obvious local meaning such as `0`, `1`, or array index access when clarity is already high.
+- Prefer aligning lifetime/limit constants with documented backend values when those values are known.
 
 ## Naming conventions
 Follow the repository's existing naming style. Unless an existing nearby file establishes otherwise:
@@ -23,7 +35,7 @@ Follow the repository's existing naming style. Unless an existing nearby file es
 
 ## Avoid
 - `any`.
-- Magic numbers and unexplained hard-coded values. Extract meaningful reusable constants.
+- Magic numbers and unexplained hard-coded values (see Magic numbers above).
 - Duplicated logic. Reuse a helper only when it makes the code clearer and avoids genuine duplication.
 - Repeated API calls or business rules scattered across components.
 - Components or functions with multiple unrelated responsibilities.

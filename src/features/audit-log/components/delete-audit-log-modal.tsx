@@ -4,17 +4,20 @@ import { TriangleAlert, X } from "lucide-react"
 
 import { Button } from "@/shared/components/ui/button"
 
+// Props
 type DeleteAuditLogModalProps = {
   title: string
   onClose: () => void
   onConfirm: () => void
 }
 
+// Component
 export function DeleteAuditLogModal({
   title,
   onClose,
   onConfirm,
 }: DeleteAuditLogModalProps) {
+  // Render
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <button

@@ -17,6 +17,7 @@ import type {
     UpdateQuestionResponse,
 } from "../types/question.types"
 
+// Helpers
 async function getAccessToken() {
     const cookieStore = await cookies()
     const token = cookieStore.get(AUTH_COOKIE_NAME)?.value
@@ -28,12 +29,14 @@ async function getAccessToken() {
     return token
 }
 
+// Types
 type GetQuestionsByExamParams = {
     search?: string
     sortBy?: "title" | "createdAt"
     sortOrder?: "asc" | "desc"
 }
 
+// API
 export async function getQuestionsByExam(
     examId: string,
     params: GetQuestionsByExamParams = {}
@@ -83,6 +86,7 @@ export async function getQuestionsByExam(
     }
 }
 
+// API
 export async function getQuestionById(id: string): Promise<QuestionApi> {
     try {
         const token = await getAccessToken()
@@ -126,6 +130,7 @@ export async function getQuestionById(id: string): Promise<QuestionApi> {
     }
 }
 
+// Types
 type QuestionMutationApiResponse = CreateQuestionResponse &
     UpdateQuestionResponse & {
         status?: boolean
@@ -135,10 +140,12 @@ type QuestionMutationApiResponse = CreateQuestionResponse &
         }
     }
 
+// Helpers
 function getQuestionFromMutationResponse(data: QuestionMutationApiResponse) {
     return data.question ?? data.payload?.question
 }
 
+// API
 export async function createQuestion(
     data: CreateQuestionRequest
 ): Promise<QuestionApi> {
@@ -195,6 +202,7 @@ export async function createQuestion(
     }
 }
 
+// Types
 type BulkCreateQuestionsRequest = {
     questions: Array<{
         text: string
@@ -212,6 +220,7 @@ type BulkCreateQuestionsResponse = {
     }
 }
 
+// API
 export async function createQuestionsBulk(
     examId: string,
     data: BulkCreateQuestionsRequest
@@ -269,6 +278,7 @@ export async function createQuestionsBulk(
     }
 }
 
+// API
 export async function updateQuestion(
     id: string,
     data: UpdateQuestionRequest
@@ -323,6 +333,7 @@ export async function updateQuestion(
     }
 }
 
+// API
 export async function deleteQuestion(id: string): Promise<string> {
     try {
         const token = await getAccessToken()

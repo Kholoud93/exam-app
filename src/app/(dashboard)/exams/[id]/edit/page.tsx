@@ -4,10 +4,12 @@ import { ExamForm } from "@/features/exams/components/exam-form"
 import { getDiplomas } from "@/features/diplomas/api/diplomas.services"
 import { getExamById } from "@/features/exams/api/exams.services"
 
+// Types
 type EditExamPageProps = {
   params: Promise<{ id: string }>
 }
 
+// Page
 export default async function EditExamPage({ params }: EditExamPageProps) {
   const { id } = await params
 

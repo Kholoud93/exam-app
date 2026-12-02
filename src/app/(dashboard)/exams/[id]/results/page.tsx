@@ -6,11 +6,13 @@ import { getDiplomaById } from "@/features/diplomas/api/diplomas.services"
 import { getExamById } from "@/features/exams/api/exams.services"
 import { getQuestionsByExam } from "@/features/exams/api/questions.services"
 
+// Types
 type ExamResultsPageProps = {
   params: Promise<{ id: string }>
   searchParams: Promise<{ diplomaId?: string }>
 }
 
+// Page
 export default async function ExamResultsPage({
   params,
   searchParams,

@@ -20,16 +20,20 @@ import { ExamBreadcrumb } from "@/features/exams/components/exam-breadcrumb"
 import { Button } from "@/shared/components/ui/button"
 import type { ManagedExam } from "@/features/exams/types/managed-exam.types"
 
+// Props
 type ExamDetailViewProps = {
   exam: ManagedExam
 }
 
+// Component
 export function ExamDetailView({ exam }: ExamDetailViewProps) {
+  // State
   const router = useRouter()
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [openQuestionId, setOpenQuestionId] = useState<string | null>(null)
   const [isPublished, setIsPublished] = useState(exam.status === "published")
 
+  // Render
   return (
     <div className="space-y-6">
       <AdminPageHeader title="EXAM - VIEW" />
@@ -209,6 +213,7 @@ export function ExamDetailView({ exam }: ExamDetailViewProps) {
   )
 }
 
+// Helpers
 function DetailRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="space-y-2">

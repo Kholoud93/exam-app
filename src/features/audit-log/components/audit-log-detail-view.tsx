@@ -15,15 +15,20 @@ import {
 } from "@/features/audit-log/data/audit-logs"
 import type { AuditLogEntry } from "@/features/audit-log/types/audit-log.types"
 
+// Props
 type AuditLogDetailViewProps = {
   entry: AuditLogEntry
 }
 
+// Component
 export function AuditLogDetailView({ entry }: AuditLogDetailViewProps) {
   const router = useRouter()
+
+  // State
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [copied, setCopied] = useState(false)
 
+  // Handlers
   async function copyEntityId() {
     try {
       await navigator.clipboard.writeText(entry.entityId)
@@ -36,6 +41,7 @@ export function AuditLogDetailView({ entry }: AuditLogDetailViewProps) {
 
   const payloadJson = JSON.stringify(entry.payload, null, 2)
 
+  // Render
   return (
     <div className="space-y-5">
       <AdminPageHeader title="AUDIT LOG - VIEW" />
@@ -148,6 +154,7 @@ export function AuditLogDetailView({ entry }: AuditLogDetailViewProps) {
   )
 }
 
+// Helpers
 function DetailRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="space-y-2">

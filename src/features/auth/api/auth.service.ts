@@ -20,6 +20,7 @@ import type {
   SendEmailVerificationResponse,
 } from "../types/auth.types"
 
+// Types
 type LoginApiResponse = {
   status: boolean
   code: number
@@ -27,6 +28,7 @@ type LoginApiResponse = {
   payload?: LoginResponse
 }
 
+// Login
 export async function login(data: LoginRequest): Promise<{ user: AuthUser }> {
   try {
     const response = await axiosInstance.post<LoginApiResponse>(
@@ -63,6 +65,7 @@ export async function login(data: LoginRequest): Promise<{ user: AuthUser }> {
   }
 }
 
+// Send email verification
 export async function sendEmailVerification(
   data: SendEmailVerificationRequest
 ) {
@@ -86,6 +89,7 @@ export async function sendEmailVerification(
   }
 }
 
+// Confirm email verification
 export async function confirmEmailVerification(
   data: ConfirmEmailVerificationRequest
 ) {
@@ -108,6 +112,7 @@ export async function confirmEmailVerification(
   }
 }
 
+// Register
 export async function register(data: RegisterRequest) {
   try {
     const response = await axiosInstance.post<RegisterResponse>(
@@ -132,6 +137,7 @@ export async function register(data: RegisterRequest) {
   }
 }
 
+// Forgot password
 export async function forgotPassword(data: ForgotPasswordRequest) {
   try {
     const response = await axiosInstance.post<ForgotPasswordResponse>(
@@ -144,6 +150,7 @@ export async function forgotPassword(data: ForgotPasswordRequest) {
   }
 }
 
+// Reset password
 export async function resetPassword(data: ResetPasswordRequest) {
   try {
     const response = await axiosInstance.post<ResetPasswordResponse>(

@@ -14,19 +14,23 @@ import type {
   ManagedExamQuestion,
 } from "@/features/exams/types/managed-exam.types"
 
+// Props
 type QuestionDetailViewProps = {
   exam: ManagedExam
   question: ManagedExamQuestion
 }
 
+// Component
 export function QuestionDetailView({
   exam,
   question,
 }: QuestionDetailViewProps) {
+  // State
   const router = useRouter()
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [isActive, setIsActive] = useState(question.active)
 
+  // Render
   return (
     <div className="space-y-5">
       <AdminPageHeader title="QUESTION - VIEW" />
@@ -111,6 +115,7 @@ export function QuestionDetailView({
   )
 }
 
+// Helpers
 function DetailRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="space-y-2">

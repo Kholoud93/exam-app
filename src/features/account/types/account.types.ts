@@ -1,5 +1,6 @@
 import type { AuthUser } from "@/features/auth/types/auth.types"
 
+// Types
 export type GetProfileResponse = {
   user: AuthUser
 }

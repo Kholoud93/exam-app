@@ -1,5 +1,6 @@
 import { z } from "zod"
 
+// Schema
 export const diplomaFormSchema = z.object({
   title: z.string().trim().min(1, { message: "Title is required" }),
   description: z
@@ -9,4 +10,5 @@ export const diplomaFormSchema = z.object({
   imageSrc: z.string().optional(),
 })
 
+// Types
 export type DiplomaFormValues = z.infer<typeof diplomaFormSchema>

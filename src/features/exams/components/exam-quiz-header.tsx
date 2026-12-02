@@ -1,12 +1,15 @@
 import Link from "next/link"
 import { ChevronLeft, CircleHelp } from "lucide-react"
 
+// Props
 type ExamQuizHeaderProps = {
   title: string
   backHref: string
 }
 
+// Component
 export function ExamQuizHeader({ title, backHref }: ExamQuizHeaderProps) {
+  // Render
   return (
     <div className="flex h-14 items-center gap-3 rounded-lg bg-sidebar px-3 text-white sm:px-4">
       <Link

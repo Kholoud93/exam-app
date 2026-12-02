@@ -1,5 +1,6 @@
 import type { AuditLogEntry } from "@/features/audit-log/types/audit-log.types"
 
+// Data
 export const auditLogs: AuditLogEntry[] = [
   {
     id: "log-1",
@@ -199,6 +200,7 @@ export const auditLogs: AuditLogEntry[] = [
   },
 ]
 
+// Helpers
 export function getAuditLogById(id: string): AuditLogEntry | undefined {
   return auditLogs.find((entry) => entry.id === id)
 }

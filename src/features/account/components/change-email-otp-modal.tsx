@@ -18,8 +18,10 @@ import {
 } from "@/features/account/schemas/account.schema"
 import { setAuthUser } from "@/features/auth/utils/token-storage"
 
+// Constants
 const OTP_LENGTH = 6
 
+// Props
 type ChangeEmailOtpModalProps = {
   email: string
   onClose: () => void
@@ -27,12 +29,14 @@ type ChangeEmailOtpModalProps = {
   onVerified: () => void
 }
 
+// Component
 export function ChangeEmailOtpModal({
   email,
   onClose,
   onEdit,
   onVerified,
 }: ChangeEmailOtpModalProps) {
+  // State
   const inputRefs = useRef<Array<HTMLInputElement | null>>([])
 
   const form = useForm<ChangeEmailOtpFormValues>({
@@ -44,6 +48,7 @@ export function ChangeEmailOtpModal({
 
   const code = useWatch({ control: form.control, name: "code" }) ?? ""
 
+  // Handlers
   function focusInput(index: number) {
     inputRefs.current[index]?.focus()
   }
@@ -131,6 +136,7 @@ export function ChangeEmailOtpModal({
 
   const isSubmitting = form.formState.isSubmitting
 
+  // Render
   return (
     <AccountModal title="Change Email" subtitle="Verify OTP" onClose={onClose}>
       <form className="space-y-5" onSubmit={form.handleSubmit(onSubmit)} noValidate>

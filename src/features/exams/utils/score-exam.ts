@@ -3,12 +3,14 @@ import type {
   ExamQuestion,
 } from "@/features/exams/types/exam-session.types"
 
+// Types
 export type ExamScore = {
   correct: number
   incorrect: number
   total: number
 }
 
+// Helpers
 export function scoreExam(
   questions: ExamQuestion[],
   answers: ExamAnswers

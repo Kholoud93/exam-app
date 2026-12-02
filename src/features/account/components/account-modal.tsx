@@ -3,6 +3,7 @@
 import { useEffect } from "react"
 import { X } from "lucide-react"
 
+// Props
 type AccountModalProps = {
   title: string
   subtitle?: string
@@ -10,12 +11,14 @@ type AccountModalProps = {
   onClose: () => void
 }
 
+// Component
 export function AccountModal({
   title,
   subtitle,
   children,
   onClose,
 }: AccountModalProps) {
+  // Effects
   useEffect(() => {
     function handleEscape(event: KeyboardEvent) {
       if (event.key === "Escape") {
@@ -27,6 +30,7 @@ export function AccountModal({
     return () => document.removeEventListener("keydown", handleEscape)
   }, [onClose])
 
+  // Render
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <button

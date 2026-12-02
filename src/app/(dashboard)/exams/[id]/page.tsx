@@ -4,10 +4,12 @@ import { ExamDetailView } from "@/features/exams/components/exam-detail-view"
 import { getExamById } from "@/features/exams/api/exams.services"
 import { getQuestionsByExam } from "@/features/exams/api/questions.services"
 
+// Types
 type ExamDetailsPageProps = {
   params: Promise<{ id: string }>
 }
 
+// Page
 export default async function ExamDetailsPage({
   params,
 }: ExamDetailsPageProps) {

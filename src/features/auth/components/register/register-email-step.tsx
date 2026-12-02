@@ -13,11 +13,14 @@ import {
 } from "@/features/auth/schemas/register.schema"
 import { sendEmailVerification } from "@/features/auth/api/auth.service"
 
+// Props
 type RegisterEmailStepProps = {
   onNext: (email: string) => void
 }
 
+// Component
 export function RegisterEmailStep({ onNext }: RegisterEmailStepProps) {
+  // Form setup
   const form = useForm<RegisterEmailFormValues>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
@@ -25,6 +28,7 @@ export function RegisterEmailStep({ onNext }: RegisterEmailStepProps) {
     },
   })
 
+  // Handlers
   async function onSubmit(values: RegisterEmailFormValues) {
     form.clearErrors("root.serverError")
 
@@ -42,6 +46,7 @@ export function RegisterEmailStep({ onNext }: RegisterEmailStepProps) {
 
   const isSubmitting = form.formState.isSubmitting
 
+  // Render
   return (
     <div className="w-full space-y-8">
       <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground">

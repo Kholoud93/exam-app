@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server"
 
 import { AUTH_COOKIE_NAME } from "@/features/auth/utils/auth-cookie"
 
+// Helpers
 function getRoleFromToken(token: string) {
   try {
     const payloadPart = token.split(".")[1]
@@ -32,6 +33,7 @@ function getHomePathForToken(token: string) {
   return "/dashboard"
 }
 
+// Proxy
 export function proxy(request: NextRequest) {
   const token = request.cookies.get(AUTH_COOKIE_NAME)?.value
   const { pathname } = request.nextUrl
@@ -55,15 +57,14 @@ export function proxy(request: NextRequest) {
   return NextResponse.next()
 }
 
+// Config
 export const config = {
   matcher: [
-    // private routes
     "/dashboard/:path*",
     "/diplomas/:path*",
     "/exams/:path*",
     "/account/:path*",
     "/audit-log/:path*",
-    // public routes
     "/login",
     "/register",
     "/forgot-password",

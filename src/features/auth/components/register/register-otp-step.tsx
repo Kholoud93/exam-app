@@ -16,21 +16,26 @@ import {
 } from "@/features/auth/schemas/register.schema"
 import { confirmEmailVerification } from "@/features/auth/api/auth.service"
 
+// Constants
 const OTP_LENGTH = 6
 
+// Props
 type RegisterOtpStepProps = {
   email: string
   onEdit: () => void
   onVerify: () => void
 }
 
+// Component
 export function RegisterOtpStep({
   email,
   onEdit,
   onVerify,
 }: RegisterOtpStepProps) {
+  // State
   const inputRefs = useRef<Array<HTMLInputElement | null>>([])
 
+  // Form setup
   const form = useForm<OtpFormValues>({
     resolver: zodResolver(otpSchema),
     defaultValues: {
@@ -41,6 +46,7 @@ export function RegisterOtpStep({
   const code = useWatch({ control: form.control, name: "code" }) ?? ""
   const isSubmitting = form.formState.isSubmitting
 
+  // Helpers
   function focusInput(index: number) {
     inputRefs.current[index]?.focus()
   }
@@ -52,6 +58,7 @@ export function RegisterOtpStep({
     })
   }
 
+  // Handlers
   function handleChange(index: number, value: string) {
     const digit = value.replace(/\D/g, "").slice(-1)
     const digits = Array.from({ length: OTP_LENGTH }, (_, i) => code[i] ?? "")
@@ -117,6 +124,7 @@ export function RegisterOtpStep({
     }
   }
 
+  // Render
   return (
     <div className="w-full space-y-8">
       <div className="space-y-2">

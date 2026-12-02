@@ -11,17 +11,22 @@ import { ChangeEmailModal } from "@/features/account/components/change-email-mod
 import { ChangeEmailOtpModal } from "@/features/account/components/change-email-otp-modal"
 import { DeleteAccountModal } from "@/features/account/components/delete-account-modal"
 
+// Types
 type AccountTab = "profile" | "password"
 type EmailModalStep = "closed" | "email" | "otp"
 
+// Component
 export function AccountSettings() {
   const router = useRouter()
+
+  // State
   const [activeTab, setActiveTab] = useState<AccountTab>("profile")
   const [emailModalStep, setEmailModalStep] = useState<EmailModalStep>("closed")
   const [pendingEmail, setPendingEmail] = useState("")
   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
   const [profileFormKey, setProfileFormKey] = useState(0)
 
+  // Render
   return (
     <>
       <div className="rounded-2xl bg-background p-5 shadow-sm sm:p-6">

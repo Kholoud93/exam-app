@@ -24,12 +24,14 @@ import {
 } from "@/features/exams/api/exams.services"
 import type { ManagedExam } from "@/features/exams/types/managed-exam.types"
 
+// Props
 type ExamFormProps = {
   mode: "create" | "edit"
   exam?: ManagedExam
   diplomas: Diploma[]
 }
 
+// Helpers
 function toApiImage(imageSrc: string | undefined) {
   if (!imageSrc || imageSrc.startsWith("blob:")) {
     return undefined
@@ -38,7 +40,9 @@ function toApiImage(imageSrc: string | undefined) {
   return imageSrc
 }
 
+// Component
 export function ExamForm({ mode, exam, diplomas }: ExamFormProps) {
+  // State
   const router = useRouter()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [previewSrc, setPreviewSrc] = useState(exam?.imageSrc ?? "")
@@ -67,6 +71,7 @@ export function ExamForm({ mode, exam, diplomas }: ExamFormProps) {
     },
   })
 
+  // Effects
   useEffect(() => {
     reset({
       title: exam?.title ?? "",
@@ -77,6 +82,7 @@ export function ExamForm({ mode, exam, diplomas }: ExamFormProps) {
     })
   }, [diplomas, exam, reset])
 
+  // Handlers
   async function onSubmit(values: ExamFormValues) {
     clearErrors("root.serverError")
 
@@ -157,6 +163,7 @@ export function ExamForm({ mode, exam, diplomas }: ExamFormProps) {
     ])
   }
 
+  // Render
   return (
     <div className="space-y-6">
       <AdminPageHeader

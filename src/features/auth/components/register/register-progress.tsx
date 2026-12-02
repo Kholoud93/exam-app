@@ -1,12 +1,16 @@
 import { cn } from "@/lib/utils"
 
+// Props
 type RegisterProgressProps = {
   currentStep: 1 | 2 | 3 | 4
 }
 
+// Constants
 const STEPS = [1, 2, 3, 4] as const
 
+// Component
 export function RegisterProgress({ currentStep }: RegisterProgressProps) {
+  // Render
   return (
     <div
       className="flex items-center justify-center"

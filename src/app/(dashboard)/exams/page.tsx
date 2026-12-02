@@ -1,6 +1,7 @@
 import { ExamsManagement } from "@/features/exams/components/exams-management"
 import { getExams } from "@/features/exams/api/exams.services"
 
+// Page
 export default async function ExamsPage() {
   const result = await getExams({ page: 1, limit: 100 })
   const exams = result.data.map((exam) => ({

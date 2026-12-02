@@ -4,6 +4,7 @@ import { DiplomaCard } from "@/features/diplomas/components/diploma-card"
 import { DiplomasHeader } from "@/features/diplomas/components/diplomas-header"
 import { getDiplomas } from "@/features/diplomas/api/diplomas.services"
 
+// Fallback
 function DiplomasGridFallback() {
   return (
     <section
@@ -20,6 +21,7 @@ function DiplomasGridFallback() {
   )
 }
 
+// Grid
 async function DiplomasGrid() {
   const result = await getDiplomas()
 
@@ -46,6 +48,7 @@ async function DiplomasGrid() {
   )
 }
 
+// Page
 export default function DashboardPage() {
   return (
     <div className="rounded-2xl bg-background p-5 shadow-sm sm:p-6">

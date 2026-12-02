@@ -1,13 +1,16 @@
 import Link from "next/link"
 import { ChevronLeft, UserRound } from "lucide-react"
 
+// Props
 type AccountSettingsHeaderProps = {
   backHref?: string
 }
 
+// Component
 export function AccountSettingsHeader({
   backHref = "/diplomas",
 }: AccountSettingsHeaderProps) {
+  // Render
   return (
     <div className="flex h-14 items-center gap-3 rounded-lg bg-sidebar px-3 text-white sm:px-4">
       <Link

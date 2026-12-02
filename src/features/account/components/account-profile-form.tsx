@@ -17,6 +17,7 @@ import {
 } from "@/features/account/schemas/account.schema"
 import { setAuthUser } from "@/features/auth/utils/token-storage"
 
+// Helpers
 function toLocalEgyptianPhone(phone: string) {
   const digits = phone.replace(/\D/g, "")
 
@@ -31,15 +32,18 @@ function toLocalEgyptianPhone(phone: string) {
   return digits
 }
 
+// Props
 type AccountProfileFormProps = {
   onChangeEmail: () => void
   onDeleteAccount: () => void
 }
 
+// Component
 export function AccountProfileForm({
   onChangeEmail,
   onDeleteAccount,
 }: AccountProfileFormProps) {
+  // State
   const [isLoading, setIsLoading] = useState(true)
 
   const form = useForm<AccountProfileFormValues>({
@@ -53,6 +57,7 @@ export function AccountProfileForm({
     },
   })
 
+  // Effects
   useEffect(() => {
     let isActive = true
 
@@ -95,6 +100,7 @@ export function AccountProfileForm({
     }
   }, [form])
 
+  // Handlers
   async function onSubmit(values: AccountProfileFormValues) {
     form.clearErrors("root.serverError")
 
@@ -131,6 +137,7 @@ export function AccountProfileForm({
   const isSubmitting = form.formState.isSubmitting
   const isBusy = isLoading || isSubmitting
 
+  // Render
   return (
     <form className="space-y-5" onSubmit={form.handleSubmit(onSubmit)} noValidate>
       <div className="grid gap-4 sm:grid-cols-2">

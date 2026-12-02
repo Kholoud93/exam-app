@@ -1,3 +1,4 @@
+// Login
 export type LoginRequest = {
   username: string
   password: string
@@ -23,6 +24,7 @@ export type LoginResponse = {
   token: string
 }
 
+// Email verification
 export type SendEmailVerificationRequest = {
   email: string
 }
@@ -41,6 +43,7 @@ export type ConfirmEmailVerificationResponse = {
   message: string
 }
 
+// Register
 export type RegisterRequest = {
   username: string
   email: string
@@ -56,6 +59,7 @@ export type RegisterResponse = {
   token: string
 }
 
+// Forgot password
 export type ForgotPasswordRequest = {
   email: string
   redirectUrl?: string
@@ -66,6 +70,7 @@ export type ForgotPasswordResponse = {
   resetToken?: string
 }
 
+// Reset password
 export type ResetPasswordRequest = {
   token: string
   newPassword: string

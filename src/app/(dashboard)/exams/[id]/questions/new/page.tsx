@@ -3,10 +3,12 @@ import { notFound } from "next/navigation"
 import { QuestionForm } from "@/features/exams/components/question-form"
 import { getExamById, getExams } from "@/features/exams/api/exams.services"
 
+// Types
 type NewQuestionPageProps = {
   params: Promise<{ id: string }>
 }
 
+// Helpers
 function mapExam(examApi: {
   id: string
   title: string
@@ -34,6 +36,7 @@ function mapExam(examApi: {
   }
 }
 
+// Page
 export default async function NewQuestionPage({
   params,
 }: NewQuestionPageProps) {

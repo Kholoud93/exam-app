@@ -1,3 +1,4 @@
+// Types
 export type ExamStatus = "published" | "unpublished"
 export type ExamAvailability = "available" | "unavailable"
 

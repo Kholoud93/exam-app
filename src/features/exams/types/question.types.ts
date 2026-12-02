@@ -1,3 +1,4 @@
+// Types
 export type AnswerApi = {
   id: string
   text: string

@@ -4,10 +4,12 @@ import { QuestionForm } from "@/features/exams/components/question-form"
 import { getExamById, getExams } from "@/features/exams/api/exams.services"
 import { getQuestionById } from "@/features/exams/api/questions.services"
 
+// Types
 type EditQuestionPageProps = {
   params: Promise<{ id: string; questionId: string }>
 }
 
+// Helpers
 function mapExam(examApi: {
   id: string
   title: string
@@ -35,6 +37,7 @@ function mapExam(examApi: {
   }
 }
 
+// Page
 export default async function EditQuestionPage({
   params,
 }: EditQuestionPageProps) {

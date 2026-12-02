@@ -14,15 +14,20 @@ import type {
 } from "@/features/auth/schemas/register.schema"
 import { register } from "@/features/auth/api/auth.service"
 
+// Types
 type RegisterStep = 1 | 2 | 3 | 4
 
+// Component
 export function RegisterForm() {
   const router = useRouter()
+
+  // State
   const [step, setStep] = useState<RegisterStep>(1)
   const [email, setEmail] = useState("")
   const [userInfo, setUserInfo] = useState<UserInfoFormValues | null>(null)
   const [password, setPassword] = useState<PasswordFormValues | null>(null)
 
+  // Handlers
   async function handlePasswordSubmit(values: PasswordFormValues) {
     if (!userInfo) {
       throw new Error("User info is required")
@@ -43,6 +48,7 @@ export function RegisterForm() {
     router.push("/login")
   }
 
+  // Render
   return (
     <div className="w-full space-y-8">
       <RegisterProgress currentStep={step} />

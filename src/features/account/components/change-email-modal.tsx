@@ -13,11 +13,13 @@ import {
   type ChangeEmailFormValues,
 } from "@/features/account/schemas/account.schema"
 
+// Props
 type ChangeEmailModalProps = {
   onClose: () => void
   onNext: (email: string) => void
 }
 
+// Component
 export function ChangeEmailModal({ onClose, onNext }: ChangeEmailModalProps) {
   const form = useForm<ChangeEmailFormValues>({
     resolver: zodResolver(changeEmailSchema),
@@ -26,6 +28,7 @@ export function ChangeEmailModal({ onClose, onNext }: ChangeEmailModalProps) {
     },
   })
 
+  // Handlers
   async function onSubmit(values: ChangeEmailFormValues) {
     form.clearErrors("root.serverError")
 
@@ -44,6 +47,7 @@ export function ChangeEmailModal({ onClose, onNext }: ChangeEmailModalProps) {
 
   const isSubmitting = form.formState.isSubmitting
 
+  // Render
   return (
     <AccountModal
       title="Change Email"

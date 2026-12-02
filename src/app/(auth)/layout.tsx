@@ -1,5 +1,6 @@
 import { AuthBrandingPanel } from "@/features/auth/components/auth-branding-panel"
 
+// Layout
 export default function AuthLayout({
   children,
 }: Readonly<{

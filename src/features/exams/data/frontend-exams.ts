@@ -1,3 +1,4 @@
+// Types
 export type ExamIcon =
   | "html"
   | "css"
@@ -16,6 +17,7 @@ export type ExamData = {
   truncateDescription: boolean
 }
 
+// Data
 export const frontendExams: ExamData[] = [
   {
     id: "html",

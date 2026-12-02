@@ -6,10 +6,12 @@ import { ExamsHeader } from "@/features/exams/components/exams-header"
 import { getDiplomaById } from "@/features/diplomas/api/diplomas.services"
 import { getExams } from "@/features/exams/api/exams.services"
 
+// Types
 type DiplomaExamsPageProps = {
   params: Promise<{ id: string }>
 }
 
+// Page
 export default async function DiplomaExamsPage({
   params,
 }: DiplomaExamsPageProps) {

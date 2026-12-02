@@ -1,8 +1,10 @@
 import { z } from "zod"
 
+// Constants
 const PASSWORD_PATTERN =
   /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/
 
+// Schema
 export const resetPasswordSchema = z
   .object({
     newPassword: z
@@ -21,4 +23,5 @@ export const resetPasswordSchema = z
     path: ["confirmPassword"],
   })
 
+// Types
 export type ResetPasswordFormValues = z.infer<typeof resetPasswordSchema>

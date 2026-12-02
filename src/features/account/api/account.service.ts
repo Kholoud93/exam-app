@@ -18,6 +18,7 @@ import type {
   UpdateProfileRequest,
 } from "../types/account.types"
 
+// Types
 type ProfileApiResponse = {
   status?: boolean
   code?: number
@@ -28,6 +29,7 @@ type ProfileApiResponse = {
   }
 }
 
+// Helpers
 function getUserFromProfileResponse(data: ProfileApiResponse) {
   return data.user ?? data.payload?.user
 }
@@ -43,6 +45,7 @@ async function getAccessToken() {
   return token
 }
 
+// API
 export async function getProfile() {
   try {
     const token = await getAccessToken()
@@ -159,6 +162,7 @@ export async function changePassword(data: ChangePasswordRequest) {
   }
 }
 
+// Types
 type RequestEmailChangeApiResponse = RequestEmailChangeResponse & {
   payload?: RequestEmailChangeResponse
 }
@@ -169,6 +173,7 @@ type ConfirmEmailChangeApiResponse = {
   payload?: ConfirmEmailChangeResponse | AuthUser
 }
 
+// Helpers
 function isAuthUserPayload(value: unknown): value is AuthUser {
   if (typeof value !== "object" || value === null) {
     return false
@@ -220,6 +225,7 @@ function getAxiosErrorMessage(error: unknown, fallback: string) {
   return fallback
 }
 
+// API
 export async function requestEmailChange(data: RequestEmailChangeRequest) {
   try {
     const token = await getAccessToken()
@@ -311,10 +317,12 @@ export async function confirmEmailChange(data: ConfirmEmailChangeRequest) {
   }
 }
 
+// Types
 type DeleteAccountApiResponse = DeleteAccountResponse & {
   payload?: DeleteAccountResponse
 }
 
+// API
 export async function deleteAccount() {
   try {
     const token = await getAccessToken()

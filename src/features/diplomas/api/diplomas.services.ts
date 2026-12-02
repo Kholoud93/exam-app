@@ -20,6 +20,7 @@ import type {
 import { AUTH_COOKIE_NAME } from "@/features/auth/utils/auth-cookie"
 
 
+// Helpers
 async function getAccessToken() {
     const cookieStore = await cookies()
     const token = cookieStore.get(AUTH_COOKIE_NAME)?.value
@@ -32,12 +33,14 @@ async function getAccessToken() {
 }
 
 
+// Types
 type GetDiplomasParams = {
     page?: number
     limit?: number
     search?: string
 }
 
+// API
 export async function getDiplomas(
   params: GetDiplomasParams = {}
 ): Promise<GetDiplomasPayload> {
@@ -122,6 +125,7 @@ export async function getDiplomaById(id: string): Promise<DiplomaApi> {
   }
 }
 
+// Types
 type DiplomaMutationApiResponse = CreateDiplomaResponse &
   UpdateDiplomaResponse & {
     status?: boolean
@@ -131,10 +135,12 @@ type DiplomaMutationApiResponse = CreateDiplomaResponse &
     }
   }
 
+// Helpers
 function getDiplomaFromMutationResponse(data: DiplomaMutationApiResponse) {
   return data.diploma ?? data.payload?.diploma
 }
 
+// API
 export async function createDiploma(
   data: CreateDiplomaRequest
 ): Promise<DiplomaApi> {
@@ -273,4 +279,3 @@ export async function deleteDiploma(id: string): Promise<string> {
     throw new Error("Failed to delete diploma")
   }
 }
-

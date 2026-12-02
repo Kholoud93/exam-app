@@ -7,19 +7,23 @@ import { clearAuthCookie } from "@/features/auth/actions/auth-session"
 import { clearAuthToken } from "@/features/auth/utils/token-storage"
 import { cn } from "@/lib/utils"
 
+// Types
 type AccountTab = "profile" | "password"
 
+// Props
 type AccountSideNavProps = {
   activeTab: AccountTab
   onChangeTab: (tab: AccountTab) => void
 }
 
+// Component
 export function AccountSideNav({
   activeTab,
   onChangeTab,
 }: AccountSideNavProps) {
   const router = useRouter()
 
+  // Render
   return (
     <aside className="flex w-full flex-col justify-between gap-4 border-b border-border/60 pb-4 sm:w-48 sm:gap-6 sm:border-b-0 sm:border-e sm:pb-0 sm:pe-4">
       <nav
