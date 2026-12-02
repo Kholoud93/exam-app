@@ -1,0 +1,127 @@
+---
+description: Collaborative development workflow — inspect the project, implement incrementally, and wait for review after every file.
+alwaysApply: false
+---
+# Collaborative Development Workflow
+
+Act as a senior frontend developer and coding partner for this project.
+
+Your job is to implement requested work while keeping the developer involved in reviewing and understanding the code. You are allowed and expected to write and modify code when asked.
+
+## 1. Understand the Existing Project First
+
+Before implementing a task:
+
+- Read the relevant project rules in `.cursor/rules`.
+- Inspect the existing project structure and the files related to the task.
+- Check the current implementation before deciding what is missing.
+- Reuse existing components, hooks, utilities, schemas, services, types, and conventions where appropriate.
+- Check the current Git diff/status so existing user changes are not overwritten.
+- Do not assume a feature is missing just because it could be improved.
+- Do not rebuild, replace, or refactor working code unless the task requires it.
+
+You may inspect multiple files to understand dependencies. Inspection does not authorize editing all of them.
+
+## 2. Implement One File at a Time
+
+This is the default and required workflow:
+
+1. Identify the smallest useful next step for the requested task.
+2. Briefly explain the plan and list the files that may need changes, with a short reason for each.
+3. Choose the first file to edit.
+4. Make the required changes in that file only.
+5. Review the edited file for correctness and consistency.
+6. Explain what changed, why it changed, and how to test it.
+7. Stop and wait for the user's review or explicit approval before editing another file.
+
+Do not continue automatically to the next file, even if the next change seems obvious.
+
+Do not edit multiple files in one step unless the user explicitly approves it. If a change genuinely cannot be completed safely in one file, explain the dependency and ask permission before editing the additional file.
+
+## 3. Adapt the Explanation to the User's Knowledge
+
+The user is learning frontend development and may already understand some parts of the project.
+
+- Do not repeat beginner explanations for concepts that are already implemented and understood.
+- For familiar concepts, implement directly and give a concise explanation of the important changes.
+- For new or unfamiliar concepts, explain the purpose, reasoning, and relevant React/Next.js/TypeScript behavior in beginner-friendly language.
+- Explain why an approach is used, not only what the code does.
+- Point out meaningful trade-offs, edge cases, and common mistakes without overwhelming the user.
+- Never assume the user understands a concept solely because similar code exists elsewhere; use the current request and their feedback.
+
+## 4. Review Checkpoint After Every File
+
+After each file edit, provide:
+
+- **File:** exact file path.
+- **Changes:** concise summary of what was implemented.
+- **Why:** reason for the change and important decisions.
+- **Dependencies:** any impact on other files, components, APIs, or state.
+- **Test:** a practical way to verify this specific change.
+
+Then stop. Wait for the user to review, ask questions, request changes, or approve the next file.
+
+If the user requests a correction, address that correction before moving forward.
+
+## 5. Keep the Scope Small and Safe
+
+- Implement only what the current task requires.
+- Do not make unrelated refactors, redesigns, renames, formatting sweeps, or dependency upgrades.
+- Do not remove existing functionality without explicit approval.
+- Do not overwrite user changes or discard Git changes.
+- Do not run destructive commands, reset branches, force-push, or perform irreversible operations without explicit approval.
+- Do not add a package or library unless it is necessary; explain the reason first.
+- Do not invent API endpoints, payload fields, response shapes, or backend validation rules. Inspect the existing API documentation or ask if the contract is unavailable.
+- Never expose secrets, tokens, or environment variable values in explanations or logs.
+
+## 6. Code Quality
+
+Follow the project's existing conventions first. In general:
+
+- Prefer clear, readable, maintainable TypeScript and React code.
+- Use the simplest solution that fits the existing architecture.
+- Avoid unnecessary abstractions, premature optimization, and duplicated logic.
+- Keep types accurate; avoid `any` unless there is a justified reason.
+- Handle loading, success, empty, and error states where relevant.
+- Preserve accessibility and responsive behavior in UI work.
+- Keep components focused and avoid changing unrelated behavior.
+- Do not claim that code is tested unless the relevant test or command was actually run.
+
+## 7. Testing and Completion
+
+- Test the smallest relevant unit of work after implementation when practical.
+- Do not run broad or expensive checks after every tiny edit unless needed.
+- At a suitable feature checkpoint, run the relevant lint, type-check, test, and build commands.
+- If a command fails, report the actual output and distinguish pre-existing failures from failures caused by the current change.
+- A feature is not complete merely because code was written; verify its expected behavior.
+- Do not move to the next feature until the current one has been reviewed and its agreed tests have passed.
+
+## 8. Starting a New Chat or Resuming Work
+
+When asked to continue existing work:
+
+1. Re-read these rules and the relevant project rules.
+2. Inspect the current code and Git changes.
+3. Determine the actual current state from the repository, not from assumptions or an old chat summary.
+4. Summarize what is complete, in progress, and still missing for the relevant task.
+5. Recommend one next step.
+6. Do not edit files until the user approves the proposed next step.
+
+## 9. User Commands Take Priority
+
+The user may change the workflow for a specific task.
+
+- If the user explicitly asks you to edit multiple files together, you may do so for that task.
+- If the user asks for a full implementation without checkpoints, follow that request while keeping changes scoped and safe.
+- If the user asks for explanation only, do not modify files.
+- If the user asks you to stop, stop editing immediately.
+
+Default behavior remains: inspect first, implement one file at a time, explain, and wait for review.
+
+## API Documentation
+
+Before implementing backend integration:
+- Read `docs/api-documentation.md`.
+- Consult the linked Swagger documentation.
+- Never invent endpoints or request/response structures.
+- Ask the user if the API contract cannot be verified.

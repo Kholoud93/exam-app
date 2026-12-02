@@ -1,0 +1,50 @@
+---
+alwaysApply: true
+---
+# Clean Code Rules
+
+## Readability
+- Write code that another developer can understand without guessing.
+- Prefer clear names that describe purpose.
+- Keep functions and components focused and reasonably small.
+- Use early returns when they make branching easier to follow.
+- Avoid deeply nested conditionals when a simpler structure is possible.
+- Keep JSX readable; extract a focused component when markup becomes difficult to scan.
+- Do not add comments that merely repeat the code. Add comments when they explain a non-obvious reason or constraint.
+
+## Naming conventions
+Follow the repository's existing naming style. Unless an existing nearby file establishes otherwise:
+- React components and component files: PascalCase component names; follow the current kebab-case file naming convention (for example, `register-user-info-step.tsx`).
+- Variables and functions: camelCase.
+- Types and interfaces: PascalCase.
+- Constants: UPPER_SNAKE_CASE for true fixed constants.
+- Zod schemas: descriptive camelCase names ending in `Schema` where that convention is used.
+- Use names that communicate meaning; avoid vague names such as `data`, `item`, or `value` when a more specific name is available.
+
+## Avoid
+- `any`.
+- Magic numbers and unexplained hard-coded values. Extract meaningful reusable constants.
+- Duplicated logic. Reuse a helper only when it makes the code clearer and avoids genuine duplication.
+- Repeated API calls or business rules scattered across components.
+- Components or functions with multiple unrelated responsibilities.
+- Unnecessary dependencies, abstractions, wrappers, or premature optimization.
+- Dead code, unused imports, unused variables, and leftover debugging logs.
+- Logging sensitive information such as passwords, OTPs, or tokens.
+
+## Reusability and single responsibility
+- A component should have one primary job.
+- Extract shared logic only when it is repeated or has a clear reuse case.
+- Keep feature-specific logic inside the feature rather than placing everything in global utilities.
+- Do not make a component generic unless there is a real need for reuse.
+
+## File size and structure
+- Prefer focused files that are easy to scan.
+- If a file grows beyond roughly 100 lines, review whether responsibilities or JSX can be separated.
+- Do not split a file mechanically just to meet a line count. Preserve cohesion and avoid creating many tiny files.
+- Keep imports organized and remove unused imports.
+
+## Performance
+- Avoid unnecessary state updates, effects, rerenders, and expensive work during render.
+- Do not add memoization without a reason.
+- Avoid loading large dependencies for small tasks.
+- Prefer simple, measurable improvements over speculative optimization.

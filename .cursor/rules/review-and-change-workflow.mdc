@@ -1,0 +1,48 @@
+---
+description: Required workflow for code changes, reviews, and verification
+alwaysApply: true
+---
+
+# Code Review and Change Workflow
+
+## Before changing code
+1. Read the relevant files and nearby implementations.
+2. Understand the current architecture, naming, and data flow.
+3. Identify the smallest files and code paths that need to change.
+4. Check the API contract before changing requests, payloads, or response handling.
+5. If a requirement is unclear, ask a focused question instead of guessing.
+
+## While changing code
+- Make the smallest change that solves the requested problem.
+- Preserve existing behavior unless the task explicitly changes it.
+- Do not rewrite unrelated files or perform broad refactors without approval.
+- Do not add packages without explaining the need and receiving approval.
+- Do not invent mock API success, endpoints, response fields, or validation requirements.
+- Keep secrets and sensitive values out of source code and logs.
+- Do not replace real API integration with hard-coded success behavior.
+
+## Implementation expectations
+- When asked to implement, write the code rather than only describing how the developer could write it.
+- Complete the requested scope consistently across affected components, schemas, types, services, and tests where appropriate.
+- Keep the implementation understandable and maintainable; briefly explain non-obvious decisions.
+- Do not expand the task into unrelated refactoring or additional features.
+- When asked for review only, do not edit files; report findings with file and code references.
+
+## After changing code
+- Summarize exactly which files changed and why.
+- Run the relevant checks available in the project (for example, lint, typecheck, tests, and build) when appropriate.
+- Report the actual commands and results. Never claim a check passed if it was not run.
+- If a check cannot be run, state that clearly.
+- Review the diff for unrelated changes, unused code, and accidental behavior changes.
+
+## Code review checklist
+Review for:
+1. Correctness and edge cases.
+2. Readability and naming conventions.
+3. Single responsibility and component boundaries.
+4. Duplicated logic and magic numbers.
+5. Type safety; no `any`.
+6. Validation and API contract alignment.
+7. Performance issues such as unnecessary state, effects, rerenders, or dependencies.
+8. Accessibility and responsive behavior when UI is involved.
+9. Whether the developer can understand and maintain the resulting code.

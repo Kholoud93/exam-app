@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation"
 
-import { QuestionForm } from "@/components/dashboard/question-form"
-import { getExamById, getExams } from "@/features/exams/services/exams.services"
+import { QuestionForm } from "@/features/exams/components/question-form"
+import { getExamById, getExams } from "@/features/exams/api/exams.services"
 
 type NewQuestionPageProps = {
   params: Promise<{ id: string }>

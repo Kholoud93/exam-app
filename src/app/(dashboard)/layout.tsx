@@ -1,4 +1,4 @@
-import { DashboardSidebar } from "@/components/dashboard/dashboard-sidebar"
+import { DashboardSidebar } from "@/shared/components/layout/dashboard-sidebar"
 
 export default function DashboardLayout({
   children,

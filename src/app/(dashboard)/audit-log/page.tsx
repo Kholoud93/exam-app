@@ -1,4 +1,4 @@
-import { AuditLogsManagement } from "@/components/dashboard/audit-logs-management"
+import { AuditLogsManagement } from "@/features/audit-log/components/audit-logs-management"
 import { auditLogs } from "@/features/audit-log/data/audit-logs"
 
 export default function AuditLogPage() {

@@ -1,0 +1,44 @@
+---
+description: Feature-Based Architecture for Exam App — folder placement, shared vs feature, thin app routes
+alwaysApply: true
+---
+
+# Feature-Based Architecture (Exam App)
+
+Target structure from the workshop FigJam. Place all new code here. Do not recreate a flat `src/components/` dump.
+
+## Target layout
+
+```text
+public/assets/{icons,images/logos,svgs}
+src/
+  assets/
+  lib/third-party/
+  features/<feature>/{components,api,hooks,types,utils,store,constants,context,schemas}
+  shared/{components/{ui,layout,common},hooks,utils,types,constants,services}
+  app/   # thin routes + layouts only
+```
+
+## Placement rules
+
+- One feature only → `src/features/<feature>/...`
+- Reused across features/pages → `src/shared/...`
+- Route / layout / loading / error / not-found → `src/app/...`
+- External library setup → `src/lib/` or `src/lib/third-party/`
+- Static browser assets → `public/assets/...`
+- Keep Zod schemas in `features/<feature>/schemas/`
+- Feature API calls live in `features/<feature>/api/`
+- Shared HTTP client (Axios) lives in `shared/services/axios.ts`
+
+## App and shared boundaries
+
+- Keep `app/` pages thin: import and compose; no heavy business logic.
+- Put Header, Footer, Sidebar, and persistent nav in `shared/components/layout/` and wire them through `layout.tsx`.
+- Put primitives (Button, Input) in `shared/components/ui/`.
+- Move to `shared` only when reuse is real.
+- Do not add `store` or `context` unless there is a clear need.
+- Do not invent a parallel tree (`modules/` + `features/`).
+
+## Current features
+
+`auth`, `account`, `exams`, `diplomas`, `audit-log` — keep feature UI under each feature’s `components/`, not under a global dashboard dump.

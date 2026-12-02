@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation"
 
-import { AuditLogDetailView } from "@/components/dashboard/audit-log-detail-view"
+import { AuditLogDetailView } from "@/features/audit-log/components/audit-log-detail-view"
 import { getAuditLogById } from "@/features/audit-log/data/audit-logs"
 
 type AuditLogDetailsPageProps = {

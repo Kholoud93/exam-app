@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation"
 
-import { ExamForm } from "@/components/dashboard/exam-form"
-import { getDiplomas } from "@/features/diplomas/services/diplomas.services"
-import { getExamById } from "@/features/exams/services/exams.services"
+import { ExamForm } from "@/features/exams/components/exam-form"
+import { getDiplomas } from "@/features/diplomas/api/diplomas.services"
+import { getExamById } from "@/features/exams/api/exams.services"
 
 type EditExamPageProps = {
   params: Promise<{ id: string }>

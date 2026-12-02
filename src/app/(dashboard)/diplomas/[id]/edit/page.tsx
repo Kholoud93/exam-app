@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation"
 
-import { DiplomaForm } from "@/components/dashboard/diploma-form"
-import { getDiplomaById } from "@/features/diplomas/services/diplomas.services"
+import { DiplomaForm } from "@/features/diplomas/components/diploma-form"
+import { getDiplomaById } from "@/features/diplomas/api/diplomas.services"
 
 type EditDiplomaPageProps = {
   params: Promise<{ id: string }>

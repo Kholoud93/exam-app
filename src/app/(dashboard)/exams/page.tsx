@@ -1,5 +1,5 @@
-import { ExamsManagement } from "@/components/dashboard/exams-management"
-import { getExams } from "@/features/exams/services/exams.services"
+import { ExamsManagement } from "@/features/exams/components/exams-management"
+import { getExams } from "@/features/exams/api/exams.services"
 
 export default async function ExamsPage() {
   const result = await getExams({ page: 1, limit: 100 })

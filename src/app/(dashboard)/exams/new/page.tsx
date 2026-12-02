@@ -1,5 +1,5 @@
-import { ExamForm } from "@/components/dashboard/exam-form"
-import { getDiplomas } from "@/features/diplomas/services/diplomas.services"
+import { ExamForm } from "@/features/exams/components/exam-form"
+import { getDiplomas } from "@/features/diplomas/api/diplomas.services"
 
 export default async function NewExamPage() {
   const result = await getDiplomas({ page: 1, limit: 100 })

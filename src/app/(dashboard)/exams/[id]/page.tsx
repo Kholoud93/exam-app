@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation"
 
-import { ExamDetailView } from "@/components/dashboard/exam-detail-view"
-import { getExamById } from "@/features/exams/services/exams.services"
-import { getQuestionsByExam } from "@/features/exams/services/questions.services"
+import { ExamDetailView } from "@/features/exams/components/exam-detail-view"
+import { getExamById } from "@/features/exams/api/exams.services"
+import { getQuestionsByExam } from "@/features/exams/api/questions.services"
 
 type ExamDetailsPageProps = {
   params: Promise<{ id: string }>

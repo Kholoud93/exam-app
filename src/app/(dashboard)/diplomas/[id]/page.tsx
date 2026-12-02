@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation"
 
-import { DiplomaDetailView } from "@/components/dashboard/diploma-detail-view"
-import { getDiplomaById } from "@/features/diplomas/services/diplomas.services"
+import { DiplomaDetailView } from "@/features/diplomas/components/diploma-detail-view"
+import { getDiplomaById } from "@/features/diplomas/api/diplomas.services"
 
 type DiplomaDetailsPageProps = {
   params: Promise<{ id: string }>

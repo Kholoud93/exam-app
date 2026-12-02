@@ -1,4 +1,4 @@
-import { AuthBrandingPanel } from "@/components/auth/auth-branding-panel"
+import { AuthBrandingPanel } from "@/features/auth/components/auth-branding-panel"
 
 export default function AuthLayout({
   children,

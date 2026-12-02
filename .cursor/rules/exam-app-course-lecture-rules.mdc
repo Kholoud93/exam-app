@@ -1,0 +1,371 @@
+---
+description: Apply the concepts and engineering practices from the user's Next.js, React 19, data-fetching, routing, and AI-assisted development lectures to the Exam App.
+alwaysApply: true
+---
+
+# Exam App — Course Lecture Rules
+
+These rules consolidate the lecture materials currently provided for this project:
+- Hydration and Proxy
+- Lecture 1: Introduction to Next.js
+- Lecture 2: Detailed Next.js Router
+- Lecture 3: Fetching, Mutating & Server/Client Data Flow
+- React 19 — New Features & Performance
+- AI-Assisted Programming / Project Rules lecture
+- The cumulative Exam App Next.js Study Reference
+
+Use these rules as engineering guidance. Do not force a lecture feature into the project when there is no real use case. Follow the installed project versions, the actual API contract, the Figma design, and the existing codebase.
+
+## 1. Project Context and Stack
+
+- This is the Exam App, an online examination platform.
+- The project uses Next.js App Router, React, TypeScript, Tailwind CSS, and npm.
+- Check `package.json` and the actual installed versions before using version-specific APIs or syntax.
+- Do not upgrade frameworks, packages, or the package manager unless explicitly requested.
+- Use the existing project architecture and naming conventions. Do not invent a new structure without a clear reason.
+- Consult `docs/api-documentation.md` and the linked Swagger documentation before backend integration.
+- Consult the provided Figma design before implementing or changing UI.
+- Never invent API endpoints, request fields, response shapes, status codes, or backend validation rules.
+
+## 2. Architecture and Folder Structure
+
+Prefer a feature-based structure for domain-specific code, while keeping genuinely reusable code shared.
+
+Expected responsibilities (adapt to the actual existing structure; do not move files just to match this example):
+
+- `src/app/`: App Router routes, route layouts, loading/error/not-found boundaries, and Route Handlers.
+- `src/features/<feature>/`: feature-specific components, hooks, schemas, API modules, types, and helpers.
+- `src/shared/components/ui/`: reusable UI primitives, including selectively added shadcn/ui components.
+- `src/shared/components/{layout,common}/`: layout chrome and shared non-primitive UI.
+- `src/shared/hooks/`: hooks genuinely shared by multiple features. Feature-only hooks belong in their feature.
+- `src/shared/services/`: shared HTTP clients such as Axios.
+- `src/lib/`: external library setup and small utilities (`utils`, `third-party/`).
+- `src/shared/types/` and `src/shared/constants/`: types and constants genuinely shared across features.
+- `public/assets/`: static icons, images, and svgs.
+
+Architecture rules:
+- Keep feature-specific code close to the feature that owns it.
+- Extract shared components only when they are genuinely reused or have a clear shared responsibility.
+- Avoid giant page components. Split meaningful UI sections into focused components.
+- Avoid both extremes: do not put every tiny element in a separate file, and do not keep an entire complex feature in one huge file.
+- Keep a clear boundary between route composition, feature logic, shared UI, and infrastructure.
+- Make the structure easy to extend when new features are added.
+
+## 3. Naming and TypeScript Rules
+
+- Follow the naming conventions already used in the repository.
+- Use `kebab-case` for filenames when that is the established project convention.
+- Use `PascalCase` for React component names and TypeScript types/interfaces.
+- Use `camelCase` for variables, functions, and object properties.
+- Use clear, descriptive names. Avoid vague names and unexplained abbreviations.
+- Type component props, form values, API requests, API responses, and shared helpers.
+- Avoid `any`. Prefer a specific type; use `unknown` when the value is genuinely unknown, then narrow or validate it.
+- Do not silence TypeScript errors with unsafe casts or `@ts-ignore` just to make the build pass.
+- Keep API response types aligned with the real backend contract.
+- Do not duplicate types when an existing shared or feature type already represents the same data.
+
+## 4. Next.js App Router and Rendering
+
+- Use the Next.js App Router. Do not add React Router.
+- A folder does not create a route by itself; use the appropriate special file such as `page.tsx`.
+- `page.tsx` defines the UI for a route.
+- `layout.tsx` shares persistent UI among its child routes.
+- Keep the root layout for application-wide document structure and genuinely global providers.
+- Put section-specific shared UI in the appropriate nested layout, such as `(auth)` or `(dashboard)`.
+- Use Route Groups like `(auth)` and `(dashboard)` to organize routes without adding the group name to the URL.
+- Use private folders beginning with `_` for route-local implementation files that should not become routes.
+- Use dynamic segments like `[id]` only when the route needs a variable segment.
+- Use `[...param]` only when one or more remaining path segments are genuinely needed.
+- Use `[[...param]]` only when the base route and nested paths must be handled by the same optional catch-all route.
+- Choose ID or slug according to the backend and product needs. Slugs are readable and can help SEO; IDs are useful for looking up backend records. Do not assume the API supports slugs.
+- Use Parallel Routes (`@slot`) only when the UI genuinely needs multiple route slots rendered through a shared layout. Different user roles alone do not automatically require Parallel Routes. Provide the appropriate `default.tsx` for slots when required.
+- Choose SSR, SSG, ISR, or CSR based on the page's data, interaction, freshness, and SEO requirements. Do not apply one rendering strategy everywhere.
+- Use `next/image` for images where appropriate and follow the project's image configuration.
+
+## 5. Loading, Errors, Not Found, and Redirects
+
+- Use `loading.tsx` for a route-segment loading fallback when appropriate.
+- Use component-level `Suspense` around the specific slow or async section when the rest of the page can render independently. Prefer this over blocking the entire page unnecessarily.
+- Use `error.tsx` for route-segment error UI. Remember that an error boundary file is a Client Component and must follow the framework's requirements.
+- Use `not-found.tsx` and `notFound()` at the appropriate route level when a route or requested resource does not exist.
+- Handle HTTP meanings correctly:
+  - `401`: unauthenticated.
+  - `403`: authenticated but not permitted.
+  - `404`: resource or route not found.
+  - `307`: temporary redirect.
+  - `308`: permanent redirect.
+- Use `useRouter()` in Client Components for navigation caused by client-side events.
+- Use `redirect()` or `permanentRedirect()` for server-side navigation decisions when appropriate.
+- Use `next.config` redirects for simple configured URL changes that do not require request-specific logic.
+- Use Next.js `proxy.ts` for request-time routing decisions such as protecting private route segments and redirecting unauthenticated requests, when the installed Next.js version supports the convention.
+- For this project, prefer request-level protection through `proxy.ts` over a client-side Dashboard Route Guard once authentication state is available to the server through a secure cookie.
+- Do not rely on a client-side Route Guard as the primary protection for private routes. A client guard may be used only for user-experience behavior while the server-side request protection remains authoritative.
+- Do not add `proxy.ts` that reads `localStorage`: Proxy executes on the server/request boundary and cannot access browser storage.
+- Do not remove or replace the existing DashboardAuthGuard until the token-storage migration and the Proxy behavior have been reviewed and verified.
+- Do not use redirects as a substitute for correct authorization checks.
+
+## 6. Server Components and Client Components
+
+Default to Server Components unless the component needs client-side capabilities.
+
+Prefer Server Components when:
+- Data does not depend on browser-only APIs.
+- The UI does not need immediate client interaction.
+- Server-side data access, security, or SEO is important.
+
+Use Client Components when:
+- The UI needs state, event handlers, or interactive browser behavior.
+- It uses browser APIs such as local storage or geolocation.
+- It needs client-side hooks or libraries that require a browser environment.
+
+Additional rules:
+- Add `"use client"` only at the smallest component boundary that needs it.
+- Do not turn an entire route or layout into a Client Component just because one child needs interaction.
+- Keep secrets and server-only logic out of client bundles.
+- Use `server-only` for modules that must never be imported into client code, when appropriate.
+- Use `client-only` for browser-only modules when appropriate.
+- Do not access `window`, `document`, `localStorage`, or other browser APIs in Server Components.
+- Avoid moving data fetching to the client without a real need.
+- Be aware that re-renders can cause repeated client-side requests when fetching is tied to effects or component lifecycle. Prefer a suitable data-fetching strategy rather than ad hoc request effects.
+
+### Hydration and Server/Client Output
+
+- Hydration attaches React behavior to HTML that Next.js rendered on the server. The initial client render must match the server-rendered HTML.
+- Treat hydration mismatch warnings as real bugs to investigate; do not hide them with `suppressHydrationWarning` as a general fix.
+- Do not use non-deterministic values such as `Date.now()`, `new Date()` for changing display output, or `Math.random()` in the initial render unless the same value is deliberately shared between server and client.
+- Do not read browser-only values (`window`, `document`, `localStorage`, `navigator`, viewport dimensions, or browser storage) during server rendering or the initial render of a component that is also rendered on the server.
+- When a value genuinely depends on the browser, render a stable initial value and read/update it after hydration in an appropriate effect or event handler.
+- Remember that a Client Component can still be pre-rendered into HTML on the server. `"use client"` does not mean that its first render happens only in the browser.
+- Keep Client Component boundaries as small as possible; do not convert a whole page or layout to a Client Component to solve one browser-dependent element.
+- Props passed from Server Components to Client Components must be serializable by the framework. Do not pass ordinary functions, class instances, or unsupported values across the boundary; use supported Server Actions only when appropriate.
+- When a hydration mismatch occurs, identify the exact differing value and whether it originates from server rendering, the first client render, or a later browser update before changing the implementation.
+
+## 7. Fetching, Queries, Mutations, and Performance
+
+Keep the distinction clear:
+
+- Query: reads data, usually through `GET`.
+- Mutation: changes data, commonly through `POST`, `PUT`, `PATCH`, or `DELETE`.
+
+Data-fetching rules:
+- Prefer server-side fetching for data that does not require browser APIs or immediate client interaction, especially when security or SEO matters.
+- Use client-side fetching when the UI genuinely depends on client interaction or browser-only information.
+- Do not put a `fetch` call in `useEffect` by habit. First decide whether the data belongs on the server, in a client query library, or in a user-triggered mutation.
+- Keep feature API functions near their feature. Keep shared transport configuration in the shared API layer.
+- For independent requests, start them in parallel rather than awaiting each one sequentially.
+- Use `Promise.all()` when all independent results are required together. Remember that the combined result waits for every promise.
+- Use sequential fetching only when a later request depends on an earlier result.
+- Consider preloading when a likely next screen's data can be fetched early and there is a real user-experience benefit.
+- Configure Next.js fetch caching and revalidation intentionally. Check the installed Next.js version and the required data freshness; do not assume defaults.
+- Use `Suspense` and Streaming to let ready parts of the UI appear while slower parts continue loading.
+- Show meaningful loading, error, empty, and success states.
+
+TanStack Query / React Query:
+- Use it for client-side remote state when interactive screens need caching, refetching, mutations, and coordinated loading/error states.
+- Keep the Query provider in the app's provider layer (for example `src/app/providers.tsx`) if the project uses it.
+- Keep feature queries and mutations in the corresponding feature hooks.
+- Use `useQuery` for reads and `useMutation` for writes.
+- Update or invalidate relevant cached queries after successful mutations.
+- Do not introduce React Query automatically for every request. Choose based on the data flow and actual feature needs.
+- Do not confuse remote/server state with local UI state or form state.
+
+## 8. Authentication, Tokens, Cookies, and Server Mutations
+
+- Treat authentication tokens as sensitive data.
+- Do not store sensitive auth tokens in `localStorage`; browser JavaScript can access them, increasing exposure to XSS.
+- Prefer secure, `HttpOnly` cookies for sensitive tokens when the backend/auth architecture supports that approach.
+- Read or write cookies only in supported server contexts, such as Server Components, Server Actions, or Route Handlers, and verify the installed Next.js API behavior.
+- When a client-side feature needs authenticated access without exposing the token, use an appropriate server bridge such as a Route Handler or Server Action.
+- Use Route Handlers (`route.ts`) for server endpoints when a secure server bridge, webhook, or lightweight API endpoint is appropriate.
+- Use `NextRequest` and `NextResponse` when request/response handling requires them.
+- Use Server Actions (`'use server'`) for suitable server-executed operations, especially form submissions or mutations that need server access.
+- Validate and authorize every sensitive operation on the server. Hiding a button or protecting a page in the UI is not sufficient authorization.
+- Never invent the backend's authentication contract. Check the API docs and existing implementation before deciding how tokens, cookies, refresh, or logout work.
+- Do not log tokens, passwords, or secrets.
+
+### Next.js Proxy for Authentication and Route Protection
+
+- Use the root-level `proxy.ts` convention (or the location supported by the installed Next.js version and project structure) for request-level route protection. Verify the exact Next.js version and current official API before implementation.
+- Export the Proxy function using the framework's supported convention and use `NextRequest` / `NextResponse` where required. Do not copy an outdated Middleware example without checking the current Proxy API.
+- Keep the Proxy focused: identify public routes, private dashboard routes, and any guest-only routes; redirect based on the authentication signal available in the incoming request.
+- Use `NextResponse.redirect()` for request-level redirects and preserve a safe intended destination when the product requires returning the user to the page they originally requested.
+- Configure the matcher narrowly. Exclude Next.js static assets, image assets, favicon, and other paths that do not need route protection. Avoid running Proxy unnecessarily on every asset request.
+- A token's presence in a cookie is only a routing hint; it does not prove that the token is valid, unexpired, or authorized for a particular resource.
+- The backend must continue validating the token and enforcing authorization for every protected API operation. Never treat Proxy as the application's only security boundary.
+- Do not read `localStorage` or any browser API inside `proxy.ts`. Proxy runs before the browser-side application code and has access to request data, not browser storage.
+- **Current Exam App migration constraint:** the existing authentication flow stores its JWT in `localStorage`. Therefore Proxy cannot see the current token and cannot correctly replace `DashboardAuthGuard` yet.
+- Before migrating this project from `DashboardAuthGuard` to Proxy, inspect the complete login, registration, token persistence, Axios interceptor, logout, password-reset, and backend authentication flows. Check the actual API contract and whether the backend supports the cookie-based flow needed by the app.
+- Prefer a secure `HttpOnly`, `Secure` (in production), appropriately `SameSite` cookie for a sensitive auth token when the backend/auth architecture supports it. Do not move the JWT into a JavaScript-readable cookie merely to make it visible to Proxy.
+- Explain the proposed cookie lifecycle before implementation: how login sets the cookie, how the browser sends it, how server/API requests use it, how logout clears it, and how refresh/expiry are handled according to the real backend contract.
+- Do not invent a token refresh endpoint or assume the backend can set cookies. If the current backend only returns a JWT in JSON, explain the required secure server-side integration and its trade-offs before changing the architecture.
+- Migrate in small, reviewable steps. Do not remove the existing client guard until the cookie-based request protection is implemented, tested, and approved. Once Proxy is verified, remove redundant client-side route protection rather than keeping two competing sources of redirects.
+- Keep user-facing client auth state separate from server-side route protection. The UI may still need client-readable user information, but that does not justify exposing the sensitive token to JavaScript.
+
+## 9. Forms and Validation
+
+- Use React Hook Form for form state and submission where it fits the existing project.
+- Use Zod for runtime validation schemas.
+- Connect Zod to React Hook Form through `@hookform/resolvers/zod` where applicable.
+- Keep schemas close to their feature, such as `src/features/auth/schemas/`.
+- Infer TypeScript form types from Zod schemas when appropriate.
+- Keep client-side validation aligned with documented backend rules. Do not invent requirements such as phone formats or password rules and present them as backend requirements.
+- Show field-level validation errors clearly.
+- Handle submission loading, success, and server errors.
+- Do not duplicate validation logic unnecessarily between components and schemas.
+
+## 10. React 19 Features and Performance
+
+Use React 19 features when they solve a real problem and are supported by the installed React version and surrounding libraries. Do not use a new API merely because it exists.
+
+### React Compiler
+- Understand that the compiler can reduce the need for manual memoization of components, values, and functions.
+- Do not assume it guarantees optimal performance in every case.
+- Check compatibility of important third-party libraries before enabling or relying on it.
+- Keep manual memoization when profiling or a clear performance bottleneck justifies it.
+- Do not add `memo`, `useMemo`, or `useCallback` mechanically.
+
+### `ref` as a prop
+- In React 19, function components can receive `ref` through props in supported cases, reducing the need for `forwardRef`.
+- Type the ref correctly for the actual DOM element or component.
+- Do not blindly rewrite existing `forwardRef` code without checking compatibility and project requirements.
+
+### `use`
+- Use `use` for supported Promise or Context reading use cases.
+- When reading a Promise, place the component under an appropriate `Suspense` boundary.
+- Follow the hook's documented rules; do not assume it behaves exactly like ordinary hooks.
+
+### `useOptimistic`
+- Use for a responsive optimistic UI when the user should see an expected change before the server responds.
+- Ensure the UI reconciles with the real server result.
+- Handle failure so the optimistic state does not remain falsely displayed.
+
+### `useDeferredValue`
+- Consider for expensive UI rendering when a value changes rapidly, such as filtering a very large client-side list.
+- It defers rendering work; it is not a network debounce and does not reduce API request frequency by itself.
+- Use request debouncing when the actual goal is to reduce network calls.
+
+### `useFormStatus` and `useFormState`
+- These relate to form submissions and Server Actions.
+- Use `useFormStatus` for supported form pending/submission status.
+- Use `useFormState` for the supported action-driven form state pattern, checking the installed React/Next.js API and current naming/version.
+- Do not replace an existing React Hook Form + Zod flow without a clear reason.
+
+### `useTransition` and `startTransition`
+- Use to mark non-urgent state updates so urgent interactions remain responsive.
+- Keep urgent feedback, such as the immediate selected tab or input response, responsive.
+- Do not use transitions as a generic fix for every slow component.
+- Check the correct placement of state updates and async work according to the installed React API.
+
+### Context as Provider
+- React 19 supports rendering Context as a Provider in the newer simplified form.
+- Follow the project's existing pattern unless a deliberate migration is needed.
+- Avoid unrelated provider rewrites.
+
+### Activity Component
+- Consider when UI needs to be hidden while preserving its internal state rather than unmounting it.
+- Use only if supported by the installed React version and if preserving state is genuinely needed.
+- Do not replace ordinary conditional rendering when unmounting is the desired behavior.
+
+### `useEffectEvent`
+- Consider for effect logic that needs the latest values without causing the surrounding effect to re-run for those values.
+- Use only in supported effect-related contexts and follow the installed React API rules.
+- Do not use it as a general replacement for `useCallback` or dependency management.
+
+### View Transition
+- The lecture introduced this topic briefly and noted that it needs further study.
+- Do not add a View Transition implementation based only on the lecture mention. Research/verify the current supported API and wait for a clear UI requirement.
+
+## 11. React State, Re-rendering, and Effects
+
+- Remember that state changes, prop changes, parent re-renders, and context updates can cause components to render again.
+- A changed `key` can cause a component to remount and reset its local state.
+- A re-render is not the same as a remount.
+- Do not use `useEffect` as a general place to calculate values that can be derived during render.
+- Understand effect timing and dependencies before adding an effect.
+- Use functional state updates when the next state depends on the previous state.
+- Do not rely on stale state snapshots inside event handlers.
+- Respect React batching and Strict Mode behavior; do not treat development-only repeated checks as proof that production runs the same way.
+- Use `memo`, `useMemo`, and `useCallback` only when they address a real identity or performance issue, and account for React Compiler and library compatibility.
+- Prefer simple state ownership and avoid duplicating the same state in multiple places.
+
+## 12. React Hook and Library Compatibility
+
+- Before using a React 19 API, confirm the installed React version and the library's compatibility.
+- Do not assume every third-party library supports React Compiler or every new React API.
+- If a library behaves incorrectly, inspect its supported versions and known compatibility requirements before changing application logic.
+- TanStack Query remains an explicit tool for remote data caching and mutations; do not assume React 19 form hooks replace it.
+- Use the simplest tool that matches the problem: React state for local UI state, React Hook Form for form state, Zod for validation, and a query library for client remote state when needed.
+
+## 13. SEO and Metadata
+
+- Add appropriate metadata for relevant routes using the Next.js-supported metadata APIs.
+- Use meaningful, route-specific titles and descriptions.
+- Avoid duplicated titles and descriptions across unrelated pages.
+- Do not forget metadata when creating a new route.
+- Do not invent claims or keywords that do not accurately describe the page.
+- Check the actual route and layout metadata inheritance before adding duplicate metadata.
+
+## 14. AI-Assisted Development Rules
+
+These rules reflect the AI-assisted programming lecture:
+
+- Treat project rules as persistent instructions for the agent; treat prompts as the task-specific request/input.
+- Read and follow project rules before implementing a task.
+- Keep project context explicit: product purpose, stack and versions, package manager, architecture, folder structure, naming conventions, and code-quality expectations.
+- Do not install a library automatically. Explain why it is needed, consider its compatibility, security, size, and whether the project already has a suitable solution.
+- Keep the developer responsible for understanding, reviewing, and owning the resulting code, even when the AI writes it.
+- Before implementing a feature, inspect the existing structure and place files according to the established feature-based architecture.
+- Review generated code rather than accepting it blindly.
+- Check for missing route states and details, including loading, error, not-found, and metadata where relevant.
+- Refactor duplicated or oversized UI into appropriately reusable components when it improves clarity and maintainability.
+- Do not split code into components without a meaningful responsibility or reuse benefit.
+- Keep shared components and feature-specific components in their appropriate locations.
+- Do not claim that code is correct merely because it was generated successfully.
+
+## 15. Required Collaboration Workflow
+
+The user wants Cursor to implement code, but incrementally so the user can review it.
+
+Default workflow:
+1. Inspect the relevant code and current Git changes.
+2. Explain the next small implementation step.
+3. List the files that may be involved and why.
+4. Edit ONE file only.
+5. Review the changed file for consistency and errors.
+6. Explain the file path, changes, reasoning, dependencies, and how to test it.
+7. Stop and wait for the user's review/approval before editing another file.
+
+You may inspect multiple files, but do not edit multiple files in one step unless the user explicitly approves it.
+
+For concepts the user already understands, keep the explanation brief. For unfamiliar concepts, explain the purpose and reasoning in beginner-friendly terms.
+
+Do not rebuild completed work. Do not make unrelated refactors. Do not overwrite user changes. Do not run destructive Git commands or irreversible operations without explicit approval.
+
+The user can explicitly override this workflow for a specific task.
+
+## 16. Testing and Verification
+
+- Verify behavior, not just whether code was generated.
+- Run the smallest relevant test or check after a change when practical.
+- At feature checkpoints, run the relevant lint, TypeScript check, tests, and build scripts that actually exist in `package.json`.
+- Do not invent package scripts.
+- Report the real command results. Distinguish existing failures from failures introduced by the current change.
+- Do not claim visual pixel accuracy unless the result was compared against the supplied Figma frame at the same viewport.
+- Do not mark a feature complete until its expected behavior has been tested.
+
+## 17. Learning Track Status
+
+Keep these statuses distinct in summaries and progress reports:
+- **Studied:** the topic appeared in a lecture.
+- **Reviewed:** the topic was discussed or checked.
+- **Applied:** implementation was completed and tested in the project.
+- **No Real Use Case:** the concept is understood but is not currently needed by this product.
+
+Do not mark a topic as Applied just because code was generated. When asked to continue, inspect the repository and report the actual current state rather than relying only on old chat context.
+
+## 18. Important Limits
+
+- These rules are based on the lecture materials currently available in the project context. When a new lecture is provided, add its concepts and rules without deleting previous lecture content.
+- Some lecture topics were introductions rather than complete implementation walkthroughs. In those cases, verify the current official API and installed package version before implementation.
+- The lecture's examples and recommendations are guidance, not a reason to force unnecessary complexity into the Exam App.
+- If lecture notes, API documentation, Figma, and the actual code conflict, stop and explain the conflict instead of silently guessing.

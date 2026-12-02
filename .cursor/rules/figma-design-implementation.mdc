@@ -1,0 +1,93 @@
+---
+description: Pixel-accurate implementation of Figma designs for Exam App
+globs:
+  - "src/**/*.{tsx,ts,css}"
+alwaysApply: false
+---
+
+# Figma Design Implementation Rules
+
+## Objective
+When a Figma link, screenshot, or design reference is provided, implement the design as faithfully as possible. Treat the supplied design as the source of truth for visual decisions. Do not redesign, reinterpret, simplify, or add visual elements without a clear requirement.
+
+## 1. Inspect the design before coding
+Before implementation:
+- Open and inspect the exact Figma frame, page, or node supplied by the developer.
+- If the link contains a `node-id`, inspect that exact node rather than choosing a nearby frame.
+- Identify the target frame dimensions, layout structure, sections, components, spacing, alignment, typography, colors, borders, radii, shadows, and responsive variants.
+- Inspect relevant nested components and variants where available.
+- Review provided assets, icons, illustrations, and images. Prefer the original Figma assets over approximations.
+- Check whether the project already contains matching components, tokens, fonts, or assets before creating new ones.
+
+If Figma access is unavailable:
+- Do not claim to have inspected the file.
+- Use the supplied screenshot or exported assets as the reference.
+- Ask for the missing screenshot, frame export, measurements, or assets only when they are necessary to reproduce the design accurately.
+
+## 2. Preserve design fidelity
+- Match the design's hierarchy, proportions, alignment, spacing, and visual density.
+- Reproduce typography: font family, size, weight, line height, letter spacing, and text alignment.
+- Match colors, gradients, opacity, borders, corner radii, shadows, and background treatments.
+- Match container widths, grid/flex relationships, gaps, padding, and positioning.
+- Preserve exact visible copy, capitalization, labels, and content order unless the developer requests content changes.
+- Use the exact supplied images, logos, icons, and illustrations whenever possible.
+- Do not replace assets with emoji, generic icons, placeholders, or CSS approximations when the original asset is available.
+- Do not add decorative elements, animations, gradients, cards, or sections that are not present in the reference.
+- Avoid arbitrary styling choices. If a value cannot be inspected, infer the closest reasonable value from the available reference and keep it consistent.
+
+## 3. Responsive behavior
+- Inspect all supplied responsive frames or variants, not only the desktop frame.
+- Implement the provided breakpoints and mobile/tablet layouts faithfully.
+- If only one viewport is supplied, preserve the desktop/mobile intent and make the layout adapt without overflow or broken hierarchy.
+- Do not invent a substantially different mobile design. Use the supplied responsive reference when available; otherwise choose the smallest sensible adaptation and report the assumption.
+- Check narrow screens for overflow, clipped content, incorrect stacking, and unusable controls.
+
+## 4. Use the existing project system
+- Follow the existing Next.js, React, TypeScript, and Tailwind conventions.
+- Reuse existing components, design tokens, fonts, and UI primitives when they match the Figma design.
+- Extend existing components where appropriate instead of duplicating them.
+- Do not introduce a new UI library or dependency just to reproduce a visual detail without explaining why it is needed.
+- Keep component responsibilities clear and markup semantic.
+- Use the existing icon package or supplied icon assets consistently.
+- Do not change global styles or shared components in a way that unintentionally changes unrelated pages.
+
+## 5. Interaction and states
+- Implement only interactions supported by the design or explicitly requested by the developer.
+- Inspect Figma variants and prototype behavior when available.
+- Include relevant states such as hover, focus, active, disabled, loading, validation error, and success when shown or required.
+- Ensure buttons, links, inputs, menus, tabs, accordions, and other controls behave correctly; do not create decorative controls that look interactive but do nothing.
+- Preserve accessibility: semantic elements, labels, keyboard interaction, visible focus, and appropriate ARIA attributes.
+- Do not invent business logic or API behavior from a static visual design. Keep visual implementation separate from unverified backend assumptions.
+
+## 6. Implementation workflow
+1. Inspect the exact Figma reference and relevant project files.
+2. Identify reusable components, assets, fonts, and existing styles.
+3. Map the design into page sections and component responsibilities.
+4. Implement the page using the smallest appropriate set of changes.
+5. Run the application and compare the result with the reference at the same viewport size.
+6. Fix visible differences iteratively: layout first, then spacing and sizing, then typography, colors, borders, shadows, and small details.
+7. Check responsive behavior and interaction states.
+8. Run relevant lint, typecheck, tests, and build commands when available.
+
+## 7. Visual comparison checklist
+Before considering the task complete, compare the implementation against the reference for:
+- Overall page width, height, and content alignment.
+- Section order, hierarchy, and proportions.
+- Header, navigation, sidebars, and footer dimensions.
+- Grid columns, card sizes, gaps, and internal padding.
+- Font family, font size, weight, line height, and wrapping.
+- Exact colors, gradients, borders, radii, and shadows.
+- Image selection, crop, aspect ratio, and object positioning.
+- Button/input dimensions, labels, and states.
+- Mobile/tablet behavior and overflow.
+- Any visible mismatch that can reasonably be corrected from the supplied reference.
+
+Do not call a design pixel-perfect if it has not been visually compared with the supplied reference.
+
+## 8. Completion expectations
+- Implement the design directly in the codebase when asked.
+- Do not stop at a design analysis or implementation plan unless the developer asks for one.
+- Do not replace the supplied design with personal design preferences.
+- Do not modify unrelated pages or components.
+- Report any inaccessible Figma details, unavailable assets, or assumptions that prevented exact reproduction.
+- Summarize the files changed and the visual checks actually performed.

@@ -24,7 +24,11 @@
 .DS_Store
 *.pem
 *.md
+!README.md
+!docs/**/*.md
 *.mdc
+!.cursor/rules/**/*.mdc
+!docs/**/*.mdc
 
 # debug
 npm-debug.log*

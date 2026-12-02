@@ -1,0 +1,40 @@
+---
+alwaysApply: true
+---
+# TypeScript and React Rules
+
+## TypeScript
+- Do not use `any`.
+- Prefer an accurate explicit type or a generic when the shape is known.
+- Use `unknown` for values whose type is not known, then narrow it safely.
+- Use `z.infer<typeof schema>` to derive form value types from Zod schemas when appropriate.
+- Keep API request and response types explicit.
+- Avoid duplicating a type when an existing shared or feature type already represents the same data.
+- Do not use type assertions to silence errors unless the value has been validated and the assertion is justified.
+
+## React
+- Use function components and the existing project conventions.
+- Keep state as close as possible to the components that need it.
+- Lift state to a parent only when multiple child components need to share or preserve it.
+- Keep derived values derived; do not store values in state when they can be calculated from existing state or props.
+- Use stable, meaningful keys when rendering lists.
+- Do not add `useMemo`, `useCallback`, or `memo` automatically. Use memoization only when there is a demonstrated need or a clear referential-stability requirement.
+- Keep effects for synchronization with external systems. Do not use effects for calculations that can happen during render or for ordinary event handling.
+- Avoid unnecessary state, effects, and rerenders.
+
+## Forms and validation
+- Use the form library and validation approach already established by the feature.
+- Keep Zod schemas in the feature's `schemas/` directory.
+- Connect React Hook Form to Zod with the resolver when that is the existing pattern.
+- Derive form value types from schemas where possible.
+- Keep field names aligned with the verified API contract when the form submits API data.
+- Show field-level validation errors near their fields.
+- Do not invent password, phone, or other validation constraints. Use documented backend requirements or explicitly agreed product requirements.
+
+## API and asynchronous behavior
+- Keep HTTP calls in feature service files rather than directly inside presentational components.
+- Reuse `src/lib/axios.ts`.
+- Type request and response data.
+- Handle loading, success, and error states explicitly where relevant.
+- Do not treat a successful request initiation as proof that a downstream action (such as email delivery) completed.
+- Do not log passwords, OTPs, access tokens, or other sensitive values.

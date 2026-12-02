@@ -1,0 +1,54 @@
+---
+description: Project context and shared engineering expectations for Exam App
+alwaysApply: true
+---
+
+# Exam App — Project Context
+
+## Product
+- This repository contains Exam App, a learning and examination platform.
+- Main user-facing areas include authentication, registration, exams, diplomas, account, and the dashboard.
+- Preserve the existing product behavior and design. Do not invent features or API behavior.
+
+## Current technology stack
+- Next.js 16.4.6 (App Router)
+- React 19.3
+- TypeScript 5
+- Tailwind CSS v4
+- Zod 4
+- React Hook Form with `@hookform/resolvers`
+- Axios
+- npm as the package manager
+
+Before adding or upgrading a dependency:
+1. Check whether the project already has a suitable package.
+2. Check the installed version and existing conventions.
+3. Explain why a new dependency is needed.
+4. Do not install or upgrade packages without explicit approval.
+
+## Project organization (Feature-Based)
+Follow Feature-Based Architecture. See `feature-based-architecture.mdc` and `docs/recording-workshop-complete-rules.md`.
+
+Target paths:
+- `src/app/`: App Router routes and layouts; route groups `(auth)` and `(dashboard)`.
+- `src/features/<feature>/`: feature UI, `api/`, `schemas/`, `types/`, hooks, utils (features include `auth`, `account`, `exams`, `diplomas`, `audit-log`).
+- `src/shared/components/{ui,layout,common}/`: shared primitives, layout chrome, common UI.
+- `src/shared/{hooks,utils,types,constants,services}/`: cross-feature code.
+- `src/lib/`: external library setup (`utils`, `third-party/`).
+- `public/assets/`: static icons, images, svgs.
+- Do not recreate `src/components/` for feature or shared UI.
+
+## Important project behavior
+- Use the Axios instance from `src/shared/services/axios.ts` for API requests.
+- Keep API request/response types in the relevant feature `types/`.
+- Keep validation schemas in the feature `schemas/` directory.
+- Keep feature API calls in the feature `api/` directory.
+- Do not assume an API request succeeded without checking its actual response.
+- Never fabricate endpoints, payload fields, response fields, or backend validation rules. Refer to `docs/api-documentation.md` or the verified implementation.
+
+## Implementation collaboration
+- When the developer asks you to implement a feature or change, you may write and modify the required code.
+- Implement the requested task end-to-end within its stated scope, including relevant components, hooks, schemas, API modules, types, and tests where appropriate.
+- Explain important decisions briefly, but do not stop at instructions or pseudocode when implementation was requested.
+- Do not make unrelated changes or silently refactor working code.
+- If the developer asks for review only, inspect and report findings without editing.

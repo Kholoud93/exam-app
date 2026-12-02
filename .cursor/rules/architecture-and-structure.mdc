@@ -1,0 +1,44 @@
+---
+description: Architecture and folder structure for Exam App (Feature-Based)
+alwaysApply: true
+---
+
+# Architecture and Folder Structure
+
+## General principles
+- Follow Feature-Based Architecture. See `feature-based-architecture.mdc` and `docs/recording-workshop-complete-rules.md`.
+- Keep route composition in `src/app/`; keep reusable and feature UI outside route files.
+- Do not grow a flat `src/components/` dump for new feature UI. Prefer `features/<feature>/components` or `shared/components`.
+- Do not create a parallel architecture (`modules/`, `domain/`) alongside `features/` and `shared/`.
+
+## Responsibilities
+- `src/app/`: routes, layouts, loading/error/not-found, thin page composition.
+- `src/features/<feature>/components/`: UI owned by one feature (auth, exams, diplomas, account, audit-log).
+- `src/features/<feature>/api/`: feature API calls.
+- `src/features/<feature>/schemas/`: Zod schemas.
+- `src/features/<feature>/types/`: request, response, and domain types.
+- `src/features/<feature>/{hooks,utils,constants,store,context}/`: feature-only logic as needed.
+- `src/shared/components/ui/`: primitives (Button, Input, etc.).
+- `src/shared/components/layout/`: Header, Footer, Sidebar, persistent nav.
+- `src/shared/components/common/`: shared non-primitive UI.
+- `src/shared/{hooks,utils,types,constants,services}/`: cross-feature code; Axios in `services/`.
+- `src/lib/`: external library setup (`utils`, `third-party/`).
+- `public/assets/`: static icons, images, svgs.
+
+## Component boundaries
+- One primary responsibility per component.
+- Split when responsibilities or JSX become hard to scan.
+- Promote to `shared` only when reuse is real or the role is clearly shared (layout chrome).
+- Avoid premature abstraction and unnecessary wrappers.
+
+## Next.js conventions
+- Server Components by default; `"use client"` at the smallest needed boundary.
+- Keep client boundaries small.
+- Use existing route groups `(auth)` and `(dashboard)`; do not move routes without a clear requirement.
+- Wire persistent chrome through `layout.tsx`, not by re-importing it into every page.
+
+## Before creating a file
+1. Inspect nearby files and the target Feature-Based paths.
+2. Check whether an equivalent module already exists.
+3. Choose `feature` vs `shared` vs `app` deliberately.
+4. Avoid duplicate files with slightly different names or responsibilities.

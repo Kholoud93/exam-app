@@ -1,10 +1,10 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
 
-import { ExamResults } from "@/components/dashboard/exam-results"
-import { getDiplomaById } from "@/features/diplomas/services/diplomas.services"
-import { getExamById } from "@/features/exams/services/exams.services"
-import { getQuestionsByExam } from "@/features/exams/services/questions.services"
+import { ExamResults } from "@/features/exams/components/exam-results"
+import { getDiplomaById } from "@/features/diplomas/api/diplomas.services"
+import { getExamById } from "@/features/exams/api/exams.services"
+import { getQuestionsByExam } from "@/features/exams/api/questions.services"
 
 type ExamResultsPageProps = {
   params: Promise<{ id: string }>
