@@ -1,18 +1,17 @@
 "use client"
 
-import { useEffect, useState } from "react"
 import { ChevronDown, BadgeCheck } from "lucide-react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 
 import { Button } from "@/shared/components/ui/button"
 import { Input } from "@/shared/components/ui/input"
-import { getProfile } from "@/features/account/api/account.queries"
 import { updateProfile } from "@/features/account/actions/account.actions"
 import {
   accountProfileSchema,
   type AccountProfileFormValues,
 } from "@/features/account/schemas/account.schema"
+import type { AuthUser } from "@/features/auth/types/auth.types"
 import { setAuthUser } from "@/features/auth/utils/token-storage"
 
 // Helpers
@@ -30,73 +29,33 @@ function toLocalEgyptianPhone(phone: string) {
   return digits
 }
 
+function toProfileFormValues(user: AuthUser): AccountProfileFormValues {
+  return {
+    firstName: user.firstName ?? "",
+    lastName: user.lastName ?? "",
+    username: user.username ?? "",
+    email: user.email ?? "",
+    phone: toLocalEgyptianPhone(user.phone ?? ""),
+  }
+}
+
 // Props
 type AccountProfileFormProps = {
+  user: AuthUser
   onChangeEmail: () => void
   onDeleteAccount: () => void
 }
 
 // Component
 export function AccountProfileForm({
+  user,
   onChangeEmail,
   onDeleteAccount,
 }: AccountProfileFormProps) {
-  // State
-  const [isLoading, setIsLoading] = useState(true)
-
   const form = useForm<AccountProfileFormValues>({
     resolver: zodResolver(accountProfileSchema),
-    defaultValues: {
-      firstName: "",
-      lastName: "",
-      username: "",
-      email: "",
-      phone: "",
-    },
+    defaultValues: toProfileFormValues(user),
   })
-
-  // Effects
-  useEffect(() => {
-    let isActive = true
-
-    async function loadProfile() {
-      try {
-        const user = await getProfile()
-
-        if (!isActive) {
-          return
-        }
-
-        form.reset({
-          firstName: user.firstName ?? "",
-          lastName: user.lastName ?? "",
-          username: user.username ?? "",
-          email: user.email ?? "",
-          phone: toLocalEgyptianPhone(user.phone ?? ""),
-        })
-      } catch (error: unknown) {
-        if (!isActive) {
-          return
-        }
-
-        form.setError("root.serverError", {
-          type: "server",
-          message:
-            error instanceof Error ? error.message : "Something went wrong",
-        })
-      } finally {
-        if (isActive) {
-          setIsLoading(false)
-        }
-      }
-    }
-
-    void loadProfile()
-
-    return () => {
-      isActive = false
-    }
-  }, [form])
 
   // Handlers
   async function onSubmit(values: AccountProfileFormValues) {
@@ -104,40 +63,38 @@ export function AccountProfileForm({
 
     try {
       const phone = toLocalEgyptianPhone(values.phone)
-      const user = await updateProfile({
+      const updatedUser = await updateProfile({
         firstName: values.firstName,
         lastName: values.lastName,
         phone,
       })
 
       setAuthUser({
-        ...user,
-        email: user.email ?? "",
-        phone: user.phone ?? "",
-        profilePhoto: user.profilePhoto ?? "",
+        ...updatedUser,
+        email: updatedUser.email ?? "",
+        phone: updatedUser.phone ?? "",
+        profilePhoto: updatedUser.profilePhoto ?? "",
       })
 
-      form.reset({
-        firstName: user.firstName ?? "",
-        lastName: user.lastName ?? "",
-        username: user.username ?? "",
-        email: user.email ?? "",
-        phone: toLocalEgyptianPhone(user.phone ?? ""),
-      })
+      form.reset(toProfileFormValues(updatedUser))
     } catch (error: unknown) {
       form.setError("root.serverError", {
         type: "server",
-        message: error instanceof Error ? error.message : "Something went wrong",
+        message:
+          error instanceof Error ? error.message : "Something went wrong",
       })
     }
   }
 
   const isSubmitting = form.formState.isSubmitting
-  const isBusy = isLoading || isSubmitting
 
   // Render
   return (
-    <form className="space-y-5" onSubmit={form.handleSubmit(onSubmit)} noValidate>
+    <form
+      className="space-y-5"
+      onSubmit={form.handleSubmit(onSubmit)}
+      noValidate
+    >
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <label
@@ -150,7 +107,7 @@ export function AccountProfileForm({
             id="account-first-name"
             className="h-10"
             aria-invalid={!!form.formState.errors.firstName}
-            disabled={isBusy}
+            disabled={isSubmitting}
             {...form.register("firstName")}
           />
           {form.formState.errors.firstName ? (
@@ -171,7 +128,7 @@ export function AccountProfileForm({
             id="account-last-name"
             className="h-10"
             aria-invalid={!!form.formState.errors.lastName}
-            disabled={isBusy}
+            disabled={isSubmitting}
             {...form.register("lastName")}
           />
           {form.formState.errors.lastName ? (
@@ -195,7 +152,7 @@ export function AccountProfileForm({
             className="h-10 pe-10"
             aria-invalid={!!form.formState.errors.username}
             readOnly
-            disabled={isBusy}
+            disabled={isSubmitting}
             {...form.register("username")}
           />
           <BadgeCheck
@@ -222,7 +179,7 @@ export function AccountProfileForm({
             type="button"
             onClick={onChangeEmail}
             className="text-sm font-semibold text-primary hover:underline"
-            disabled={isBusy}
+            disabled={isSubmitting}
           >
             Change
           </button>
@@ -234,7 +191,7 @@ export function AccountProfileForm({
             className="h-10 pe-10"
             aria-invalid={!!form.formState.errors.email}
             readOnly
-            disabled={isBusy}
+            disabled={isSubmitting}
             {...form.register("email")}
           />
           <BadgeCheck
@@ -270,7 +227,7 @@ export function AccountProfileForm({
             type="tel"
             className="h-full rounded-none border-0 focus-visible:ring-0"
             aria-invalid={!!form.formState.errors.phone}
-            disabled={isBusy}
+            disabled={isSubmitting}
             {...form.register("phone")}
           />
         </div>
@@ -293,12 +250,16 @@ export function AccountProfileForm({
           variant="destructive"
           className="w-full bg-destructive/10 text-destructive hover:bg-destructive/15 sm:w-auto"
           onClick={onDeleteAccount}
-          disabled={isBusy}
+          disabled={isSubmitting}
         >
           Delete My Account
         </Button>
-        <Button type="submit" className="w-full min-w-36 sm:w-auto" disabled={isBusy}>
-          {isSubmitting ? "Saving..." : isLoading ? "Loading..." : "Save Changes"}
+        <Button
+          type="submit"
+          className="w-full min-w-36 sm:w-auto"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? "Saving..." : "Save Changes"}
         </Button>
       </div>
     </form>

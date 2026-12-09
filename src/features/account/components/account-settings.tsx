@@ -10,13 +10,16 @@ import { AccountSideNav } from "@/features/account/components/account-side-nav"
 import { ChangeEmailModal } from "@/features/account/components/change-email-modal"
 import { ChangeEmailOtpModal } from "@/features/account/components/change-email-otp-modal"
 import { DeleteAccountModal } from "@/features/account/components/delete-account-modal"
-
+import { getProfile } from "@/features/account/api/account.queries"
 // Types
 type AccountTab = "profile" | "password"
 type EmailModalStep = "closed" | "email" | "otp"
+type AccountSettingsProps = {
+  user: Awaited<ReturnType<typeof getProfile>>
+}
 
 // Component
-export function AccountSettings() {
+export function AccountSettings({ user }: AccountSettingsProps) {
   const router = useRouter()
 
   // State
@@ -53,6 +56,7 @@ export function AccountSettings() {
               {activeTab === "profile" ? (
                 <AccountProfileForm
                   key={profileFormKey}
+                  user={user}
                   onChangeEmail={() => setEmailModalStep("email")}
                   onDeleteAccount={() => setIsDeleteOpen(true)}
                 />
@@ -82,6 +86,7 @@ export function AccountSettings() {
           onVerified={() => {
             setEmailModalStep("closed")
             setProfileFormKey((current) => current + 1)
+            router.refresh()
           }}
         />
       ) : null}
