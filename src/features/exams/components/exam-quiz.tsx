@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 
-import { submitExam } from "@/features/exams/api/submissions.services"
+import { submitExam } from "@/features/exams/actions/submissions.actions"
 import { ExamOption } from "@/features/exams/components/exam-option"
 import { ExamProgress } from "@/features/exams/components/exam-progress"
 import { ExamQuizBreadcrumb } from "@/features/exams/components/exam-quiz-breadcrumb"

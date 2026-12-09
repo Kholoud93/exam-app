@@ -21,7 +21,7 @@ import {
   createQuestion,
   createQuestionsBulk,
   updateQuestion,
-} from "@/features/exams/api/questions.services"
+} from "@/features/exams/actions/questions.actions"
 import type {
   ManagedExam,
   ManagedExamQuestion,

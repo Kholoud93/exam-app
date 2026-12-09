@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation"
 
 import { QuestionForm } from "@/features/exams/components/question-form"
-import { getExamById, getExams } from "@/features/exams/api/exams.services"
-import { getQuestionById } from "@/features/exams/api/questions.services"
+import { getExamById, getExams } from "@/features/exams/api/exams.queries"
+import { getQuestionById } from "@/features/exams/api/questions.queries"
 
 // Types
 type EditQuestionPageProps = {

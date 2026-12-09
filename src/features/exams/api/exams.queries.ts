@@ -1,0 +1,100 @@
+import "server-only"
+
+import { isAxiosError } from "axios"
+
+import { axiosInstance } from "@/shared/services/axios"
+import { getAccessToken } from "@/shared/lib/auth/get-access-token"
+
+import type {
+  ExamApi,
+  GetExamByIdResponse,
+  GetExamsPayload,
+  GetExamsResponse,
+} from "../types/exam.types"
+
+// Types
+type GetExamsParams = {
+  page?: number
+  limit?: number
+  search?: string
+  diplomaId?: string
+}
+
+// API
+export async function getExams(
+  params: GetExamsParams = {}
+): Promise<GetExamsPayload> {
+  try {
+    const token = await getAccessToken()
+    const response = await axiosInstance.get<GetExamsResponse>("/api/exams", {
+      params,
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+
+    const payload = response.data.payload
+
+    if (!payload?.data || !payload.metadata) {
+      throw new Error("Failed to get exams")
+    }
+
+    return payload
+  } catch (error) {
+    if (isAxiosError(error)) {
+      if (error.response?.status === 401) {
+        throw new Error("Unauthorized")
+      }
+
+      throw new Error("Failed to get exams")
+    }
+
+    if (error instanceof Error) {
+      throw error
+    }
+
+    throw new Error("Failed to get exams")
+  }
+}
+
+export async function getExamById(id: string): Promise<ExamApi> {
+  try {
+    const token = await getAccessToken()
+    const response = await axiosInstance.get<GetExamByIdResponse>(
+      `/api/exams/${id}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    )
+
+    const exam = response.data.exam ?? response.data.payload?.exam
+
+    if (!exam) {
+      throw new Error("Exam not found")
+    }
+
+    return exam
+  } catch (error) {
+    if (isAxiosError(error)) {
+      const status = error.response?.status
+
+      if (status === 401) {
+        throw new Error("Unauthorized")
+      }
+
+      if (status === 404) {
+        throw new Error("Exam not found")
+      }
+
+      throw new Error("Failed to get exam")
+    }
+
+    if (error instanceof Error) {
+      throw error
+    }
+
+    throw new Error("Failed to get exam")
+  }
+}

@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation"
 
 import { QuestionDetailView } from "@/features/exams/components/question-detail-view"
-import { getExamById } from "@/features/exams/api/exams.services"
-import { getQuestionById } from "@/features/exams/api/questions.services"
+import { getExamById } from "@/features/exams/api/exams.queries"
+import { getQuestionById } from "@/features/exams/api/questions.queries"
 
 // Types
 type QuestionDetailsPageProps = {

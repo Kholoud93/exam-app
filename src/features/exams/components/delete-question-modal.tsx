@@ -4,7 +4,7 @@ import { useState } from "react"
 import { TriangleAlert, X } from "lucide-react"
 
 import { Button } from "@/shared/components/ui/button"
-import { deleteQuestion } from "@/features/exams/api/questions.services"
+import { deleteQuestion } from "@/features/exams/actions/questions.actions"
 
 // Props
 type DeleteQuestionModalProps = {

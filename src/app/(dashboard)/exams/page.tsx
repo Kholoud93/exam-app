@@ -1,5 +1,5 @@
 import { ExamsManagement } from "@/features/exams/components/exams-management"
-import { getExams } from "@/features/exams/api/exams.services"
+import { getExams } from "@/features/exams/api/exams.queries"
 
 // Page
 export default async function ExamsPage() {

@@ -21,7 +21,7 @@ import {
 import {
   createExam,
   updateExam,
-} from "@/features/exams/api/exams.services"
+} from "@/features/exams/actions/exams.actions"
 import type { ManagedExam } from "@/features/exams/types/managed-exam.types"
 
 // Props

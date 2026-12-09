@@ -4,7 +4,7 @@ import { ExamCard } from "@/features/exams/components/exam-card"
 import { ExamsBreadcrumb } from "@/features/exams/components/exams-breadcrumb"
 import { ExamsHeader } from "@/features/exams/components/exams-header"
 import { getDiplomaById } from "@/features/diplomas/api/diplomas.queries"
-import { getExams } from "@/features/exams/api/exams.services"
+import { getExams } from "@/features/exams/api/exams.queries"
 
 // Types
 type DiplomaExamsPageProps = {
