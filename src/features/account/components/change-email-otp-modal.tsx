@@ -11,7 +11,7 @@ import { useForm, useWatch } from "react-hook-form"
 import { AccountModal } from "@/features/account/components/account-modal"
 import { Button } from "@/shared/components/ui/button"
 import { Input } from "@/shared/components/ui/input"
-import { confirmEmailChange } from "@/features/account/api/account.service"
+import { confirmEmailChange } from "@/features/account/actions/account.actions"
 import {
   changeEmailOtpSchema,
   type ChangeEmailOtpFormValues,

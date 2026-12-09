@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form"
 
 import { Button } from "@/shared/components/ui/button"
 import { Input } from "@/shared/components/ui/input"
-import { changePassword } from "@/features/account/api/account.service"
+import { changePassword } from "@/features/account/actions/account.actions"
 import {
   changePasswordSchema,
   type ChangePasswordFormValues,

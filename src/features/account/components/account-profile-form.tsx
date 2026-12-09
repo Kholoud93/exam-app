@@ -7,10 +7,8 @@ import { useForm } from "react-hook-form"
 
 import { Button } from "@/shared/components/ui/button"
 import { Input } from "@/shared/components/ui/input"
-import {
-  getProfile,
-  updateProfile,
-} from "@/features/account/api/account.service"
+import { getProfile } from "@/features/account/api/account.queries"
+import { updateProfile } from "@/features/account/actions/account.actions"
 import {
   accountProfileSchema,
   type AccountProfileFormValues,

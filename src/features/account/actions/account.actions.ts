@@ -1,11 +1,10 @@
 "use server"
 
-import { cookies } from "next/headers"
 import { isAxiosError } from "axios"
 
 import { clearAuthCookie } from "@/features/auth/actions/auth.actions"
-import { AUTH_COOKIE_NAME } from "@/features/auth/utils/auth-cookie"
 import { axiosInstance } from "@/shared/services/axios"
+import { getAccessToken } from "@/shared/lib/auth/get-access-token"
 import type { AuthUser } from "@/features/auth/types/auth.types"
 import type {
   ChangePasswordRequest,
@@ -29,59 +28,77 @@ type ProfileApiResponse = {
   }
 }
 
+type RequestEmailChangeApiResponse = RequestEmailChangeResponse & {
+  payload?: RequestEmailChangeResponse
+}
+
+type ConfirmEmailChangeApiResponse = {
+  message?: string
+  user?: AuthUser
+  payload?: ConfirmEmailChangeResponse | AuthUser
+}
+
+type DeleteAccountApiResponse = DeleteAccountResponse & {
+  payload?: DeleteAccountResponse
+}
+
 // Helpers
 function getUserFromProfileResponse(data: ProfileApiResponse) {
   return data.user ?? data.payload?.user
 }
 
-async function getAccessToken() {
-  const cookieStore = await cookies()
-  const token = cookieStore.get(AUTH_COOKIE_NAME)?.value
-
-  if (!token) {
-    throw new Error("Unauthorized")
+function isAuthUserPayload(value: unknown): value is AuthUser {
+  if (typeof value !== "object" || value === null) {
+    return false
   }
 
-  return token
+  const record = value as Record<string, unknown>
+
+  return typeof record.id === "string" && typeof record.username === "string"
+}
+
+function getConfirmEmailResult(data: ConfirmEmailChangeApiResponse) {
+  const payload = data.payload
+  const userFromPayload = payload
+    ? "user" in payload && payload.user
+      ? payload.user
+      : isAuthUserPayload(payload)
+        ? payload
+        : undefined
+    : undefined
+
+  const messageFromPayload =
+    payload && "message" in payload && typeof payload.message === "string"
+      ? payload.message
+      : undefined
+
+  return {
+    user: data.user ?? userFromPayload,
+    message: data.message ?? messageFromPayload,
+  }
+}
+
+function getAxiosErrorMessage(error: unknown, fallback: string) {
+  if (!isAxiosError(error)) {
+    return fallback
+  }
+
+  const data: unknown = error.response?.data
+
+  if (
+    typeof data === "object" &&
+    data !== null &&
+    "message" in data &&
+    typeof data.message === "string" &&
+    data.message.length > 0
+  ) {
+    return data.message
+  }
+
+  return fallback
 }
 
 // API
-export async function getProfile() {
-  try {
-    const token = await getAccessToken()
-    const response = await axiosInstance.get<ProfileApiResponse>(
-      "/api/users/profile",
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    )
-
-    const user = getUserFromProfileResponse(response.data)
-
-    if (!user) {
-      throw new Error("Something went wrong")
-    }
-
-    return user
-  } catch (error) {
-    if (isAxiosError(error)) {
-      const status = error.response?.status
-
-      if (status === 401) {
-        throw new Error("Unauthorized")
-      }
-    }
-
-    if (error instanceof Error) {
-      throw error
-    }
-
-    throw new Error("Something went wrong")
-  }
-}
-
 export async function updateProfile(data: UpdateProfileRequest) {
   try {
     const token = await getAccessToken()
@@ -162,70 +179,6 @@ export async function changePassword(data: ChangePasswordRequest) {
   }
 }
 
-// Types
-type RequestEmailChangeApiResponse = RequestEmailChangeResponse & {
-  payload?: RequestEmailChangeResponse
-}
-
-type ConfirmEmailChangeApiResponse = {
-  message?: string
-  user?: AuthUser
-  payload?: ConfirmEmailChangeResponse | AuthUser
-}
-
-// Helpers
-function isAuthUserPayload(value: unknown): value is AuthUser {
-  if (typeof value !== "object" || value === null) {
-    return false
-  }
-
-  const record = value as Record<string, unknown>
-
-  return typeof record.id === "string" && typeof record.username === "string"
-}
-
-function getConfirmEmailResult(data: ConfirmEmailChangeApiResponse) {
-  const payload = data.payload
-  const userFromPayload = payload
-    ? "user" in payload && payload.user
-      ? payload.user
-      : isAuthUserPayload(payload)
-        ? payload
-        : undefined
-    : undefined
-
-  const messageFromPayload =
-    payload && "message" in payload && typeof payload.message === "string"
-      ? payload.message
-      : undefined
-
-  return {
-    user: data.user ?? userFromPayload,
-    message: data.message ?? messageFromPayload,
-  }
-}
-
-function getAxiosErrorMessage(error: unknown, fallback: string) {
-  if (!isAxiosError(error)) {
-    return fallback
-  }
-
-  const data: unknown = error.response?.data
-
-  if (
-    typeof data === "object" &&
-    data !== null &&
-    "message" in data &&
-    typeof data.message === "string" &&
-    data.message.length > 0
-  ) {
-    return data.message
-  }
-
-  return fallback
-}
-
-// API
 export async function requestEmailChange(data: RequestEmailChangeRequest) {
   try {
     const token = await getAccessToken()
@@ -317,12 +270,6 @@ export async function confirmEmailChange(data: ConfirmEmailChangeRequest) {
   }
 }
 
-// Types
-type DeleteAccountApiResponse = DeleteAccountResponse & {
-  payload?: DeleteAccountResponse
-}
-
-// API
 export async function deleteAccount() {
   try {
     const token = await getAccessToken()

@@ -4,7 +4,7 @@ import { useState } from "react"
 import { TriangleAlert, X } from "lucide-react"
 
 import { Button } from "@/shared/components/ui/button"
-import { deleteAccount } from "@/features/account/api/account.service"
+import { deleteAccount } from "@/features/account/actions/account.actions"
 import { clearAuthToken } from "@/features/auth/utils/token-storage"
 
 // Props
