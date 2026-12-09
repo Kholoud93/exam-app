@@ -16,12 +16,8 @@ import {
 
 import { UserMenu } from "@/shared/components/layout/user-menu"
 import { getAuthUser } from "@/features/auth/utils/token-storage"
+import { isAdminRole } from "@/shared/lib/auth/is-admin-role"
 import { cn } from "@/lib/utils"
-
-// Helpers
-function isAdminRole(role: string | undefined) {
-  return role === "ADMIN" || role === "SUPER_ADMIN"
-}
 
 // Constants
 const STUDENT_NAV_ITEMS = [

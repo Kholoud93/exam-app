@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 
 import { AUTH_COOKIE_NAME } from "@/features/auth/utils/auth-cookie"
+import { isAdminRole } from "@/shared/lib/auth/is-admin-role"
 
 // Helpers
 function getRoleFromToken(token: string) {
@@ -26,11 +27,31 @@ function getRoleFromToken(token: string) {
 
 function getHomePathForToken(token: string) {
   const role = getRoleFromToken(token)
-  if (role === "ADMIN" || role === "SUPER_ADMIN") {
+  if (isAdminRole(role)) {
     return "/diplomas"
   }
 
   return "/dashboard"
+}
+
+function isAdminOnlyPath(pathname: string) {
+  if (pathname.endsWith("/take") || pathname.endsWith("/results")) {
+    return false
+  }
+
+  if (/^\/diplomas\/[^/]+\/exams$/.test(pathname)) {
+    return false
+  }
+
+  if (
+    pathname.startsWith("/diplomas") ||
+    pathname.startsWith("/exams") ||
+    pathname.startsWith("/audit-log")
+  ) {
+    return true
+  }
+
+  return false
 }
 
 // Proxy
@@ -52,6 +73,10 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(
       new URL(getHomePathForToken(token), request.url)
     )
+  }
+
+  if (token && isAdminOnlyPath(pathname) && !isAdminRole(getRoleFromToken(token))) {
+    return NextResponse.redirect(new URL("/dashboard", request.url))
   }
 
   return NextResponse.next()
