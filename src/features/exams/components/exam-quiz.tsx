@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 
+import { submitExam } from "@/features/exams/api/submissions.services"
 import { ExamOption } from "@/features/exams/components/exam-option"
 import { ExamProgress } from "@/features/exams/components/exam-progress"
 import { ExamQuizBreadcrumb } from "@/features/exams/components/exam-quiz-breadcrumb"
@@ -37,11 +38,14 @@ export function ExamQuiz({
   const router = useRouter()
   const answersRef = useRef<ExamAnswers>({})
   const hasFinishedRef = useRef(false)
+  const startedAtRef = useRef(new Date().toISOString())
   const [currentIndex, setCurrentIndex] = useState(0)
   const [answers, setAnswers] = useState<ExamAnswers>({})
   const [remainingSeconds, setRemainingSeconds] = useState(
     durationMinutes * 60
   )
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
 
   const currentQuestion = questions[currentIndex]
   const isFirst = currentIndex === 0
@@ -49,19 +53,46 @@ export function ExamQuiz({
   const backHref = `/diplomas/${diplomaId}/exams`
 
   // Handlers
-  function finishExam(nextAnswers: ExamAnswers) {
+  async function finishExam(nextAnswers: ExamAnswers) {
     if (hasFinishedRef.current) {
       return
     }
 
     hasFinishedRef.current = true
-    saveExamSessionResult({
-      examId: exam.id,
-      diplomaId,
-      answers: nextAnswers,
-      completedAt: new Date().toISOString(),
-    })
-    router.push(`/exams/${exam.id}/results?diplomaId=${diplomaId}`)
+    setIsSubmitting(true)
+    setSubmitError(null)
+
+    try {
+      const answersPayload = Object.entries(nextAnswers).map(
+        ([questionId, answerId]) => ({
+          questionId,
+          answerId,
+        })
+      )
+
+      const result = await submitExam({
+        examId: exam.id,
+        answers: answersPayload,
+        startedAt: startedAtRef.current,
+      })
+
+      saveExamSessionResult({
+        examId: exam.id,
+        diplomaId,
+        answers: nextAnswers,
+        completedAt: new Date().toISOString(),
+      })
+
+      router.push(
+        `/exams/${exam.id}/results?diplomaId=${diplomaId}&submissionId=${result.submission.id}`
+      )
+    } catch (error) {
+      hasFinishedRef.current = false
+      setIsSubmitting(false)
+      setSubmitError(
+        error instanceof Error ? error.message : "Failed to submit exam"
+      )
+    }
   }
 
   // Effects
@@ -84,19 +115,8 @@ export function ExamQuiz({
       return
     }
 
-    if (hasFinishedRef.current) {
-      return
-    }
-
-    hasFinishedRef.current = true
-    saveExamSessionResult({
-      examId: exam.id,
-      diplomaId,
-      answers: answersRef.current,
-      completedAt: new Date().toISOString(),
-    })
-    router.push(`/exams/${exam.id}/results?diplomaId=${diplomaId}`)
-  }, [diplomaId, exam.id, remainingSeconds, router])
+    void finishExam(answersRef.current)
+  }, [remainingSeconds])
 
   // Handlers
   function handleSelect(optionId: string) {
@@ -111,14 +131,18 @@ export function ExamQuiz({
   }
 
   function handlePrevious() {
-    if (!isFirst) {
+    if (!isFirst && !isSubmitting) {
       setCurrentIndex((current) => current - 1)
     }
   }
 
   function handleNext() {
+    if (isSubmitting) {
+      return
+    }
+
     if (isLast) {
-      finishExam(answersRef.current)
+      void finishExam(answersRef.current)
       return
     }
 
@@ -171,13 +195,19 @@ export function ExamQuiz({
           </div>
         </div>
 
+        {submitError ? (
+          <p className="text-sm text-destructive" role="alert">
+            {submitError}
+          </p>
+        ) : null}
+
         <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
           <Button
             type="button"
             variant="secondary"
             size="lg"
             className="h-11 w-full"
-            disabled={isFirst}
+            disabled={isFirst || isSubmitting}
             onClick={handlePrevious}
           >
             Previous
@@ -186,9 +216,10 @@ export function ExamQuiz({
             type="button"
             size="lg"
             className="h-11 w-full"
+            disabled={isSubmitting}
             onClick={handleNext}
           >
-            {isLast ? "Finish" : "Next >"}
+            {isLast ? (isSubmitting ? "Submitting..." : "Finish") : "Next >"}
           </Button>
         </div>
       </div>
