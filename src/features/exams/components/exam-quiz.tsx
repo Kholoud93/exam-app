@@ -15,8 +15,6 @@ import type {
   ExamAnswers,
   ExamQuestion,
 } from "@/features/exams/types/exam-session.types"
-import { saveExamSessionResult } from "@/features/exams/utils/exam-session-storage"
-
 // Props
 type ExamQuizProps = {
   exam: ExamData
@@ -74,13 +72,6 @@ export function ExamQuiz({
         examId: exam.id,
         answers: answersPayload,
         startedAt: startedAtRef.current,
-      })
-
-      saveExamSessionResult({
-        examId: exam.id,
-        diplomaId,
-        answers: nextAnswers,
-        completedAt: new Date().toISOString(),
       })
 
       router.push(

@@ -1,15 +1,14 @@
-import Link from "next/link"
-import { notFound } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
 
 import { ExamResults } from "@/features/exams/components/exam-results"
 import { getDiplomaById } from "@/features/diplomas/api/diplomas.queries"
 import { getExamById } from "@/features/exams/api/exams.queries"
-import { getQuestionsByExam } from "@/features/exams/api/questions.queries"
+import { getSubmissionById } from "@/features/exams/api/submissions.queries"
 
 // Types
 type ExamResultsPageProps = {
   params: Promise<{ id: string }>
-  searchParams: Promise<{ diplomaId?: string }>
+  searchParams: Promise<{ diplomaId?: string; submissionId?: string }>
 }
 
 // Page
@@ -18,7 +17,12 @@ export default async function ExamResultsPage({
   searchParams,
 }: ExamResultsPageProps) {
   const { id } = await params
-  const { diplomaId } = await searchParams
+  const { diplomaId, submissionId } = await searchParams
+
+  if (!submissionId) {
+    const takeQuery = diplomaId ? `?diplomaId=${diplomaId}` : ""
+    redirect(`/exams/${id}/take${takeQuery}`)
+  }
 
   try {
     const examApi = await getExamById(id)
@@ -37,7 +41,7 @@ export default async function ExamResultsPage({
       }
     }
 
-    const questionsApi = await getQuestionsByExam(id)
+    const { submission, analytics } = await getSubmissionById(submissionId)
 
     const exam = {
       id: examApi.id,
@@ -49,58 +53,21 @@ export default async function ExamResultsPage({
       truncateDescription: true,
     }
 
-    const questions = questionsApi.map((question) => {
-      const options = (question.answers ?? []).map((answer) => ({
-        id: answer.id,
-        text: answer.text,
-      }))
-
-      const correctOptionId =
-        question.answers?.find((answer) => answer.isCorrect)?.id ??
-        options[0]?.id ??
-        ""
-
-      return {
-        id: question.id,
-        prompt: question.text,
-        options,
-        correctOptionId,
-      }
-    })
-
-    const playableQuestions = questions.filter(
-      (question) => question.options.length >= 2
-    )
-
-    if (playableQuestions.length === 0) {
-      return (
-        <div className="rounded-2xl bg-background p-6 shadow-sm">
-          <h1 className="font-heading text-xl font-bold text-foreground">
-            {exam.title}
-          </h1>
-          <p className="mt-3 text-sm text-muted-foreground">
-            No results available — this exam has no playable questions.
-          </p>
-          <Link
-            href={`/diplomas/${diplomaIdResolved}/exams`}
-            className="mt-4 inline-block text-sm font-medium text-primary hover:underline"
-          >
-            Back to exams
-          </Link>
-        </div>
-      )
-    }
-
     return (
       <ExamResults
         exam={exam}
         diplomaId={diplomaIdResolved}
         diplomaTitle={diplomaTitle}
-        questions={playableQuestions}
+        submission={submission}
+        analytics={analytics}
       />
     )
   } catch (error) {
-    if (error instanceof Error && error.message === "Exam not found") {
+    if (
+      error instanceof Error &&
+      (error.message === "Exam not found" ||
+        error.message === "Submission not found")
+    ) {
       notFound()
     }
 

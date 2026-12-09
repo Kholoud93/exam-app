@@ -55,16 +55,10 @@ export default async function ExamTakePage({
         text: answer.text,
       }))
 
-      const correctOptionId =
-        question.answers?.find((answer) => answer.isCorrect)?.id ??
-        options[0]?.id ??
-        ""
-
       return {
         id: question.id,
         prompt: question.text,
         options,
-        correctOptionId,
       }
     })
 

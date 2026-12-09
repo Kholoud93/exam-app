@@ -8,7 +8,6 @@ export type ExamQuestion = {
   id: string
   prompt: string
   options: ExamQuestionOption[]
-  correctOptionId: string
 }
 
 export type ExamAnswers = Record<string, string>
