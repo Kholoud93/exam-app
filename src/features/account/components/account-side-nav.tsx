@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation"
 import { LockKeyhole, LogOut, UserRound } from "lucide-react"
 
-import { clearAuthCookie } from "@/features/auth/actions/auth-session"
+import { clearAuthCookie } from "@/features/auth/actions/auth.actions"
 import { clearAuthToken } from "@/features/auth/utils/token-storage"
 import { cn } from "@/lib/utils"
 

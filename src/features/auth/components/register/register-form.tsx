@@ -12,7 +12,7 @@ import type {
   PasswordFormValues,
   UserInfoFormValues,
 } from "@/features/auth/schemas/register.schema"
-import { register } from "@/features/auth/api/auth.service"
+import { register } from "@/features/auth/actions/auth.actions"
 
 // Types
 type RegisterStep = 1 | 2 | 3 | 4

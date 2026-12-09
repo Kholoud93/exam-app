@@ -12,7 +12,7 @@ import {
   forgotPasswordSchema,
   type ForgotPasswordFormValues,
 } from "@/features/auth/schemas/forgot-password.schema"
-import { forgotPassword } from "@/features/auth/api/auth.service"
+import { forgotPassword } from "@/features/auth/actions/auth.actions"
 
 // Types
 type ForgotPasswordStep = "email" | "sent"

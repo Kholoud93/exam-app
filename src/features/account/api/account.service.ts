@@ -3,7 +3,7 @@
 import { cookies } from "next/headers"
 import { isAxiosError } from "axios"
 
-import { clearAuthCookie } from "@/features/auth/actions/auth-session"
+import { clearAuthCookie } from "@/features/auth/actions/auth.actions"
 import { AUTH_COOKIE_NAME } from "@/features/auth/utils/auth-cookie"
 import { axiosInstance } from "@/shared/services/axios"
 import type { AuthUser } from "@/features/auth/types/auth.types"

@@ -12,7 +12,7 @@ import {
   loginSchema,
   type LoginFormValues,
 } from "@/features/auth/schemas/login.schema"
-import { login } from "@/features/auth/api/auth.service"
+import { login } from "@/features/auth/actions/auth.actions"
 import {
   getAuthUser,
   setAuthUser,

@@ -6,7 +6,7 @@ import Link from "next/link"
 import { LayoutGrid, LogOut, MoreVertical, User } from "lucide-react"
 
 import type { AuthUser } from "@/features/auth/types/auth.types"
-import { clearAuthCookie } from "@/features/auth/actions/auth-session"
+import { clearAuthCookie } from "@/features/auth/actions/auth.actions"
 import {
   clearAuthToken,
   getAuthUser,

@@ -11,7 +11,7 @@ import {
   registerSchema,
   type RegisterEmailFormValues,
 } from "@/features/auth/schemas/register.schema"
-import { sendEmailVerification } from "@/features/auth/api/auth.service"
+import { sendEmailVerification } from "@/features/auth/actions/auth.actions"
 
 // Props
 type RegisterEmailStepProps = {

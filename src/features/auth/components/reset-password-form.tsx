@@ -14,7 +14,7 @@ import {
   resetPasswordSchema,
   type ResetPasswordFormValues,
 } from "@/features/auth/schemas/reset-password.schema"
-import { resetPassword } from "@/features/auth/api/auth.service"
+import { resetPassword } from "@/features/auth/actions/auth.actions"
 
 // Props
 type ResetPasswordFormProps = {

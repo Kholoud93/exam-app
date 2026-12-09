@@ -14,7 +14,7 @@ import {
   otpSchema,
   type OtpFormValues,
 } from "@/features/auth/schemas/register.schema"
-import { confirmEmailVerification } from "@/features/auth/api/auth.service"
+import { confirmEmailVerification } from "@/features/auth/actions/auth.actions"
 
 // Constants
 const OTP_LENGTH = 6
