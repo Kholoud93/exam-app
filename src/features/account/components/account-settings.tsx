@@ -10,12 +10,12 @@ import { AccountSideNav } from "@/features/account/components/account-side-nav"
 import { ChangeEmailModal } from "@/features/account/components/change-email-modal"
 import { ChangeEmailOtpModal } from "@/features/account/components/change-email-otp-modal"
 import { DeleteAccountModal } from "@/features/account/components/delete-account-modal"
-import { getProfile } from "@/features/account/api/account.queries"
+import type { AuthUser } from "@/features/auth/types/auth.types"
 // Types
 type AccountTab = "profile" | "password"
 type EmailModalStep = "closed" | "email" | "otp"
 type AccountSettingsProps = {
-  user: Awaited<ReturnType<typeof getProfile>>
+  user: AuthUser
 }
 
 // Component

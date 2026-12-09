@@ -34,7 +34,7 @@ type LoginApiResponse = {
 }
 
 // Cookie helpers
-export async function setAuthCookie(token: string) {
+ async function setAuthCookie(token: string) {
   if (!token) {
     throw new Error("Something went wrong")
   }
