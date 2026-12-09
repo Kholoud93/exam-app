@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation"
 
 import { ExamForm } from "@/features/exams/components/exam-form"
-import { getDiplomas } from "@/features/diplomas/api/diplomas.services"
+import { getDiplomas } from "@/features/diplomas/api/diplomas.queries"
 import { getExamById } from "@/features/exams/api/exams.services"
 
 // Types

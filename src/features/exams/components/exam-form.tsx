@@ -12,7 +12,7 @@ import { AdminPageHeader } from "@/shared/components/common/admin-page-header"
 import { ExamBreadcrumb } from "@/features/exams/components/exam-breadcrumb"
 import { Button } from "@/shared/components/ui/button"
 import { Input } from "@/shared/components/ui/input"
-import { uploadImage } from "@/features/diplomas/api/upload.services"
+import { uploadImage } from "@/features/diplomas/actions/upload.actions"
 import type { Diploma } from "@/features/diplomas/types/diploma.types"
 import {
   examFormSchema,

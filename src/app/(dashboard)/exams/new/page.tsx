@@ -1,5 +1,5 @@
 import { ExamForm } from "@/features/exams/components/exam-form"
-import { getDiplomas } from "@/features/diplomas/api/diplomas.services"
+import { getDiplomas } from "@/features/diplomas/api/diplomas.queries"
 
 // Page
 export default async function NewExamPage() {

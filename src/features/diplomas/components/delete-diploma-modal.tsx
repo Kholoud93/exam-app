@@ -4,7 +4,7 @@ import { useState } from "react"
 import { TriangleAlert, X } from "lucide-react"
 
 import { Button } from "@/shared/components/ui/button"
-import { deleteDiploma } from "@/features/diplomas/api/diplomas.services"
+import { deleteDiploma } from "@/features/diplomas/actions/diplomas.actions"
 
 // Props
 type DeleteDiplomaModalProps = {

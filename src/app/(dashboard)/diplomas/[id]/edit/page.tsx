@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation"
 
 import { DiplomaForm } from "@/features/diplomas/components/diploma-form"
-import { getDiplomaById } from "@/features/diplomas/api/diplomas.services"
+import { getDiplomaById } from "@/features/diplomas/api/diplomas.queries"
 
 // Types
 type EditDiplomaPageProps = {

@@ -2,7 +2,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 
 import { ExamQuiz } from "@/features/exams/components/exam-quiz"
-import { getDiplomaById } from "@/features/diplomas/api/diplomas.services"
+import { getDiplomaById } from "@/features/diplomas/api/diplomas.queries"
 import { getExamById } from "@/features/exams/api/exams.services"
 import { getQuestionsByExam } from "@/features/exams/api/questions.services"
 

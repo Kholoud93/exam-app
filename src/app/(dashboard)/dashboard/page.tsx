@@ -2,7 +2,7 @@ import { Suspense } from "react"
 
 import { DiplomaCard } from "@/features/diplomas/components/diploma-card"
 import { DiplomasHeader } from "@/features/diplomas/components/diplomas-header"
-import { getDiplomas } from "@/features/diplomas/api/diplomas.services"
+import { getDiplomas } from "@/features/diplomas/api/diplomas.queries"
 
 // Fallback
 function DiplomasGridFallback() {

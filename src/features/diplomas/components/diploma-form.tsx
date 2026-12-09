@@ -18,9 +18,9 @@ import {
 import {
   createDiploma,
   updateDiploma,
-} from "@/features/diplomas/api/diplomas.services"
+} from "@/features/diplomas/actions/diplomas.actions"
 import type { Diploma } from "@/features/diplomas/types/diploma.types"
-import { uploadImage } from "@/features/diplomas/api/upload.services"
+import { uploadImage } from "@/features/diplomas/actions/upload.actions"
 
 // Props
 type DiplomaFormProps = {

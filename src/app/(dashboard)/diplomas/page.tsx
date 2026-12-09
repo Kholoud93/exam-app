@@ -1,5 +1,5 @@
 import { DiplomasManagement } from "@/features/diplomas/components/diplomas-management"
-import { getDiplomas } from "@/features/diplomas/api/diplomas.services"
+import { getDiplomas } from "@/features/diplomas/api/diplomas.queries"
 
 // Page
 export default async function DiplomasPage() {

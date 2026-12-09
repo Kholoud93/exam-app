@@ -3,7 +3,7 @@ import { notFound } from "next/navigation"
 import { ExamCard } from "@/features/exams/components/exam-card"
 import { ExamsBreadcrumb } from "@/features/exams/components/exams-breadcrumb"
 import { ExamsHeader } from "@/features/exams/components/exams-header"
-import { getDiplomaById } from "@/features/diplomas/api/diplomas.services"
+import { getDiplomaById } from "@/features/diplomas/api/diplomas.queries"
 import { getExams } from "@/features/exams/api/exams.services"
 
 // Types
