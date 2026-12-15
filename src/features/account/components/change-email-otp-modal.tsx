@@ -16,7 +16,6 @@ import {
   changeEmailOtpSchema,
   type ChangeEmailOtpFormValues,
 } from "@/features/account/schemas/account.schema"
-import { setAuthUser } from "@/features/auth/utils/token-storage"
 
 // Constants
 const OTP_LENGTH = 6
@@ -114,15 +113,8 @@ export function ChangeEmailOtpModal({
     form.clearErrors("root.serverError")
 
     try {
-      const response = await confirmEmailChange({
+      await confirmEmailChange({
         code: values.code,
-      })
-
-      setAuthUser({
-        ...response.user,
-        email: response.user.email ?? "",
-        phone: response.user.phone ?? "",
-        profilePhoto: response.user.profilePhoto ?? "",
       })
 
       onVerified()
