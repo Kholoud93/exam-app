@@ -1,10 +1,8 @@
 "use client"
 
-import { useRouter } from "next/navigation"
 import { LockKeyhole, LogOut, UserRound } from "lucide-react"
 
-import { clearAuthCookie } from "@/features/auth/actions/auth.actions"
-import { clearAuthToken } from "@/features/auth/utils/token-storage"
+import { logout } from "@/features/auth/actions/auth.actions"
 import { cn } from "@/lib/utils"
 
 // Types
@@ -21,8 +19,6 @@ export function AccountSideNav({
   activeTab,
   onChangeTab,
 }: AccountSideNavProps) {
-  const router = useRouter()
-
   // Render
   return (
     <aside className="flex w-full flex-col justify-between gap-4 border-b border-border/60 pb-4 sm:w-48 sm:gap-6 sm:border-b-0 sm:border-e sm:pb-0 sm:pe-4">
@@ -64,11 +60,7 @@ export function AccountSideNav({
       <button
         type="button"
         className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-destructive/10 px-3 py-2.5 text-sm font-medium text-destructive transition-colors hover:bg-destructive/15 sm:w-auto"
-        onClick={async () => {
-          await clearAuthCookie()
-          clearAuthToken()
-          router.push("/login")
-        }}
+        onClick={() => logout()}
       >
         <LogOut className="size-4" aria-hidden="true" />
         Logout

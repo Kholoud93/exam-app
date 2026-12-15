@@ -1,14 +1,13 @@
 "use server"
 
-import { cookies } from "next/headers"
+import { redirect } from "next/navigation"
 import { isAxiosError } from "axios"
 
 import { axiosInstance } from "@/shared/services/axios"
 import {
-  AUTH_COOKIE_NAME,
-  getAuthCookieOptions,
-  getClearedAuthCookieOptions,
-} from "@/features/auth/utils/auth-cookie"
+  clearAuthCookie,
+  setAuthCookie,
+} from "@/features/auth/utils/auth-session"
 import type {
   AuthUser,
   ConfirmEmailVerificationRequest,
@@ -33,19 +32,10 @@ type LoginApiResponse = {
   payload?: LoginResponse
 }
 
-// Cookie helpers
- async function setAuthCookie(token: string) {
-  if (!token) {
-    throw new Error("Something went wrong")
-  }
-
-  const cookieStore = await cookies()
-  cookieStore.set(AUTH_COOKIE_NAME, token, getAuthCookieOptions())
-}
-
-export async function clearAuthCookie() {
-  const cookieStore = await cookies()
-  cookieStore.set(AUTH_COOKIE_NAME, "", getClearedAuthCookieOptions())
+// Logout
+export async function logout() {
+  await clearAuthCookie()
+  redirect("/login")
 }
 
 // Login

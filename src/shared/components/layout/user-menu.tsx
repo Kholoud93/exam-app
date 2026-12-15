@@ -6,8 +6,7 @@ import Link from "next/link"
 import { LayoutGrid, LogOut, MoreVertical, User } from "lucide-react"
 
 import type { AuthUser } from "@/features/auth/types/auth.types"
-import { clearAuthCookie } from "@/features/auth/actions/auth.actions"
-import { clearAuthToken } from "@/features/auth/utils/token-storage"
+import { logout } from "@/features/auth/actions/auth.actions"
 import { isAdminRole } from "@/shared/lib/auth/is-admin-role"
 
 // Props
@@ -87,12 +86,7 @@ export function UserMenu({ user }: UserMenuProps) {
             type="button"
             role="menuitem"
             className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-destructive transition-colors hover:bg-muted"
-            onClick={async () => {
-              await clearAuthCookie()
-              clearAuthToken()
-              setOpen(false)
-              window.location.assign("/login")
-            }}
+            onClick={() => logout()}
           >
             <LogOut className="size-4" aria-hidden="true" />
             Logout
