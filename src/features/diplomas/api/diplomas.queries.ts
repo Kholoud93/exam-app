@@ -72,10 +72,13 @@ async function fetchDiplomas(
   }
 }
 
+// Returns null for a missing diploma instead of throwing: in production an
+// error thrown out of "use cache" loses its message, so callers could not
+// tell "not found" apart from any other failure.
 async function fetchDiplomaById(
   token: string,
   id: string
-): Promise<DiplomaApi> {
+): Promise<DiplomaApi | null> {
   "use cache"
   cacheTag(DIPLOMAS_CACHE_TAG)
   cacheLife("minutes")
@@ -90,13 +93,7 @@ async function fetchDiplomaById(
       }
     )
 
-    const diploma = response.data.diploma ?? response.data.payload?.diploma
-
-    if (!diploma) {
-      throw new Error("Diploma not found")
-    }
-
-    return diploma
+    return response.data.diploma ?? response.data.payload?.diploma ?? null
   } catch (error) {
     if (isAxiosError(error)) {
       const status = error.response?.status
@@ -106,7 +103,7 @@ async function fetchDiplomaById(
       }
 
       if (status === 404) {
-        throw new Error("Diploma not found")
+        return null
       }
 
       throw new Error("Failed to get diploma")
@@ -131,6 +128,12 @@ export async function getDiplomas(
 
 export const getDiplomaById = cache(async (id: string): Promise<DiplomaApi> => {
   const token = await getAccessToken()
+  const diploma = await fetchDiplomaById(token, id)
 
-  return fetchDiplomaById(token, id)
+  // Thrown outside the cache, so the message reaches the page intact.
+  if (!diploma) {
+    throw new Error("Diploma not found")
+  }
+
+  return diploma
 })
