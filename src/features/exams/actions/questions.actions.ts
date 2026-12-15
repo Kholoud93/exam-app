@@ -1,6 +1,6 @@
 "use server"
 
-import { revalidatePath } from "next/cache"
+import { updateTag } from "next/cache"
 import { isAxiosError } from "axios"
 
 import { axiosInstance } from "@/shared/services/axios"
@@ -16,7 +16,11 @@ import type {
   UpdateQuestionRequest,
   UpdateQuestionResponse,
 } from "../types/question.types"
-import { getQuestionById } from "../api/questions.queries"
+import { EXAMS_CACHE_TAG } from "../api/exams.queries"
+import {
+  QUESTIONS_CACHE_TAG,
+  getQuestionById,
+} from "../api/questions.queries"
 
 // Types
 type QuestionMutationApiResponse = CreateQuestionResponse &
@@ -67,7 +71,9 @@ async function createQuestionOrThrow(
       }
     )
 
-    revalidatePath("/exams", "layout")
+    updateTag(QUESTIONS_CACHE_TAG)
+    // The exam's questionsCount changes too.
+    updateTag(EXAMS_CACHE_TAG)
 
     const question = getQuestionFromMutationResponse(response.data)
 
@@ -125,7 +131,9 @@ async function createQuestionsBulkOrThrow(
       }
     )
 
-    revalidatePath("/exams", "layout")
+    updateTag(QUESTIONS_CACHE_TAG)
+    // The exam's questionsCount changes too.
+    updateTag(EXAMS_CACHE_TAG)
 
     const questions =
       response.data.questions ?? response.data.payload?.questions
@@ -184,7 +192,7 @@ async function updateQuestionOrThrow(
       }
     )
 
-    revalidatePath("/exams", "layout")
+    updateTag(QUESTIONS_CACHE_TAG)
 
     const question = getQuestionFromMutationResponse(response.data)
 
@@ -242,7 +250,9 @@ async function deleteQuestionOrThrow(id: string): Promise<string> {
       }
     )
 
-    revalidatePath("/exams", "layout")
+    updateTag(QUESTIONS_CACHE_TAG)
+    // The exam's questionsCount changes too.
+    updateTag(EXAMS_CACHE_TAG)
 
     return response.data.message ?? "Question deleted"
   } catch (error) {
