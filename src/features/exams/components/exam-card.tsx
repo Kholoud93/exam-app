@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 import Link from "next/link"
 import { ArrowRight, CircleHelp, Clock } from "lucide-react"
 
@@ -19,6 +19,35 @@ type ExamCardProps = {
 export function ExamCard({ exam, diplomaId }: ExamCardProps) {
   // State
   const [isActive, setIsActive] = useState(false)
+  const [isExpanded, setIsExpanded] = useState(false)
+  const [isClamped, setIsClamped] = useState(false)
+  const descriptionRef = useRef<HTMLParagraphElement>(null)
+  const descriptionId = useId()
+
+  // Effects
+  // Show "See More" only when the description really is cut off. It is
+  // measured in the browser (not guessed from its length) and measured again
+  // when the card is resized, because a wider card fits more text.
+  useEffect(() => {
+    const element = descriptionRef.current
+
+    if (!element || isExpanded) {
+      return
+    }
+
+    function measure() {
+      if (element) {
+        setIsClamped(element.scrollHeight > element.clientHeight + 1)
+      }
+    }
+
+    measure()
+
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+
+    return () => observer.disconnect()
+  }, [exam.description, isExpanded])
 
   // Render
   return (
@@ -60,20 +89,29 @@ export function ExamCard({ exam, diplomaId }: ExamCardProps) {
             </div>
           </div>
 
-          <p className="font-mono text-xs leading-relaxed text-muted-foreground">
-            {exam.description}
-            {exam.truncateDescription ? (
-              <>
-                {" "}
-                <button
-                  type="button"
-                  className="font-bold text-foreground hover:underline"
-                >
-                  See More
-                </button>
-              </>
+          <div className="space-y-1">
+            <p
+              ref={descriptionRef}
+              id={descriptionId}
+              className={cn(
+                "font-mono text-xs leading-relaxed text-muted-foreground",
+                !isExpanded && "line-clamp-2"
+              )}
+            >
+              {exam.description}
+            </p>
+            {isClamped ? (
+              <button
+                type="button"
+                className="font-mono text-xs font-bold text-foreground hover:underline"
+                aria-expanded={isExpanded}
+                aria-controls={descriptionId}
+                onClick={() => setIsExpanded((value) => !value)}
+              >
+                {isExpanded ? "See Less" : "See More"}
+              </button>
             ) : null}
-          </p>
+          </div>
 
           {isActive ? (
             <div className="flex justify-end pt-1">

@@ -8,7 +8,6 @@ export type ExamData = {
   questionCount: number
   durationMinutes: number
   imageSrc: string | null
-  truncateDescription: boolean
 }
 
 export type ExamQuestionOption = {
