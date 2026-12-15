@@ -1,5 +1,6 @@
 import "server-only"
 
+import { cache } from "react"
 import { isAxiosError } from "axios"
 
 import { axiosInstance } from "@/shared/services/axios"
@@ -23,7 +24,7 @@ function getUserFromProfileResponse(data: ProfileApiResponse) {
 }
 
 // API
-export async function getProfile() {
+export const getProfile = cache(async () => {
   try {
     const token = await getAccessToken()
     const response = await axiosInstance.get<ProfileApiResponse>(
@@ -57,4 +58,4 @@ export async function getProfile() {
 
     throw new Error("Something went wrong")
   }
-}
+})
