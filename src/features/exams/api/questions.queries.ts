@@ -54,8 +54,10 @@ export async function getQuestionsByExam(
         throw new Error("Unauthorized")
       }
 
+      // A missing exam has no questions; the page decides on notFound() from
+      // getExamById, so Promise.all does not fail first with an error.
       if (status === 404) {
-        throw new Error("Exam not found")
+        return []
       }
 
       throw new Error("Failed to get questions")
@@ -69,7 +71,9 @@ export async function getQuestionsByExam(
   }
 }
 
-export const getQuestionById = cache(async (id: string): Promise<QuestionApi> => {
+// Returns null when the question does not exist, so pages can call notFound()
+// without comparing error messages.
+export const getQuestionById = cache(async (id: string): Promise<QuestionApi | null> => {
   try {
     const token = await getAccessToken()
     const response = await axiosInstance.get<GetQuestionByIdResponse>(
@@ -83,11 +87,7 @@ export const getQuestionById = cache(async (id: string): Promise<QuestionApi> =>
 
     const question = response.data.question ?? response.data.payload?.question
 
-    if (!question) {
-      throw new Error("Question not found")
-    }
-
-    return question
+    return question ?? null
   } catch (error) {
     if (isAxiosError(error)) {
       const status = error.response?.status
@@ -97,7 +97,7 @@ export const getQuestionById = cache(async (id: string): Promise<QuestionApi> =>
       }
 
       if (status === 404) {
-        throw new Error("Question not found")
+        return null
       }
 
       throw new Error("Failed to get question")

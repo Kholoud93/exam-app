@@ -42,21 +42,17 @@ export default async function NewQuestionPage({
 }: NewQuestionPageProps) {
   const { id } = await params
 
-  try {
-    const [examApi, examsResult] = await Promise.all([
-      getExamById(id),
-      getExams({ page: 1, limit: 100 }),
-    ])
+  const [examApi, examsResult] = await Promise.all([
+    getExamById(id),
+    getExams({ page: 1, limit: 100 }),
+  ])
 
-    const exam = mapExam(examApi)
-    const exams = examsResult.data.map(mapExam)
-
-    return <QuestionForm mode="create" exam={exam} exams={exams} />
-  } catch (error) {
-    if (error instanceof Error && error.message === "Exam not found") {
-      notFound()
-    }
-
-    throw error
+  if (!examApi) {
+    notFound()
   }
+
+  const exam = mapExam(examApi)
+  const exams = examsResult.data.map(mapExam)
+
+  return <QuestionForm mode="create" exam={exam} exams={exams} />
 }

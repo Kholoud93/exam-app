@@ -110,7 +110,13 @@ export async function updateDiploma(
       return diploma
     }
 
-    return getDiplomaById(id)
+    const freshDiploma = await getDiplomaById(id)
+
+    if (!freshDiploma) {
+      throw new Error("Diploma not found")
+    }
+
+    return freshDiploma
   } catch (error) {
     if (isAxiosError(error)) {
       const status = error.response?.status
