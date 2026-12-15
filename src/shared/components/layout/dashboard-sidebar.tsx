@@ -15,7 +15,7 @@ import {
 } from "lucide-react"
 
 import { UserMenu } from "@/shared/components/layout/user-menu"
-import { getAuthUser } from "@/features/auth/utils/token-storage"
+import type { AuthUser } from "@/features/auth/types/auth.types"
 import { isAdminRole } from "@/shared/lib/auth/is-admin-role"
 import { cn } from "@/lib/utils"
 
@@ -56,17 +56,17 @@ const ADMIN_NAV_ITEMS = [
   },
 ] as const
 
+// Props
+type DashboardSidebarProps = {
+  user: AuthUser
+}
+
 // Component
-export function DashboardSidebar() {
+export function DashboardSidebar({ user }: DashboardSidebarProps) {
   // State
   const pathname = usePathname()
-  const [isAdmin, setIsAdmin] = useState(false)
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false)
-
-  useEffect(() => {
-    const role = getAuthUser()?.role
-    setIsAdmin(isAdminRole(role))
-  }, [])
+  const isAdmin = isAdminRole(user.role)
 
   useEffect(() => {
     if (!isMobileNavOpen) {
@@ -168,7 +168,7 @@ export function DashboardSidebar() {
         </nav>
 
         <div className="mt-auto border-t border-sidebar-border pt-5">
-          <UserMenu />
+          <UserMenu user={user} />
         </div>
       </aside>
     </>
