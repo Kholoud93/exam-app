@@ -3,7 +3,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Ban, ExternalLink, Pencil, Trash2 } from "lucide-react"
+import { ExternalLink, Pencil, Trash2 } from "lucide-react"
 
 import { AdminPageHeader } from "@/shared/components/common/admin-page-header"
 import { DeleteQuestionModal } from "@/features/exams/components/delete-question-modal"
@@ -28,7 +28,6 @@ export function QuestionDetailView({
   // State
   const router = useRouter()
   const [deleteOpen, setDeleteOpen] = useState(false)
-  const [isActive, setIsActive] = useState(question.active)
 
   // Render
   return (
@@ -48,15 +47,6 @@ export function QuestionDetailView({
           </h2>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Button
-              type="button"
-              variant="secondary"
-              className="h-9 gap-1.5 px-3"
-              onClick={() => setIsActive((value) => !value)}
-            >
-              <Ban className="size-4" aria-hidden="true" />
-              {isActive ? "Deactivate" : "Activate"}
-            </Button>
             <Button
               nativeButton={false}
               render={

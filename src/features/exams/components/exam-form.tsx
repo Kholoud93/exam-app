@@ -157,7 +157,6 @@ export function ExamForm({ mode, exam, diplomas }: ExamFormProps) {
       {
         id: nextId,
         title: "New question title",
-        active: true,
         answers: [],
       },
     ])

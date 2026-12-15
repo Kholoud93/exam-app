@@ -8,7 +8,6 @@ export type ManagedQuestionAnswer = {
 export type ManagedExamQuestion = {
   id: string
   title: string
-  active: boolean
   answers: ManagedQuestionAnswer[]
 }
 
