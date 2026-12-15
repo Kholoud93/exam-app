@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { Eye, EyeOff } from "lucide-react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
@@ -13,14 +14,12 @@ import {
   type LoginFormValues,
 } from "@/features/auth/schemas/login.schema"
 import { login } from "@/features/auth/actions/auth.actions"
-import {
-  getAuthUser,
-  setAuthUser,
-} from "@/features/auth/utils/token-storage"
+import { isAdminRole } from "@/shared/lib/auth/is-admin-role"
 
 // Component
 export function LoginForm() {
   // State
+  const router = useRouter()
   const [showPassword, setShowPassword] = useState(false)
 
   // Form setup
@@ -37,14 +36,10 @@ export function LoginForm() {
     form.clearErrors("root.serverError")
 
     try {
-      const response = await login(values)
-      setAuthUser(response.user)
+      const { user } = await login(values)
+      const destination = isAdminRole(user.role) ? "/diplomas" : "/dashboard"
 
-      const role = getAuthUser()?.role ?? response.user.role
-      const isAdmin = role === "ADMIN" || role === "SUPER_ADMIN"
-      const destination = isAdmin ? "/diplomas" : "/dashboard"
-
-      window.location.assign(destination)
+      router.replace(destination)
     } catch (error: unknown) {
       form.setError("root.serverError", {
         type: "server",
