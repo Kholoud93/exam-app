@@ -3,12 +3,14 @@
 import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ExternalLink, Pencil, Trash2 } from "lucide-react"
+import { Check, ExternalLink, Pencil, Trash2 } from "lucide-react"
 
 import { AdminPageHeader } from "@/shared/components/common/admin-page-header"
 import { DeleteQuestionModal } from "@/features/exams/components/delete-question-modal"
 import { QuestionBreadcrumb } from "@/features/exams/components/question-breadcrumb"
+import { Badge } from "@/shared/components/ui/badge"
 import { Button } from "@/shared/components/ui/button"
+import { cn } from "@/lib/utils"
 import type {
   ManagedExam,
   ManagedExamQuestion,
@@ -86,7 +88,41 @@ export function QuestionDetailView({
           </Link>
         </div>
 
-        <DetailRow label="Answers" value={String(question.answers.length)} />
+        <div className="space-y-2">
+          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            Answers ({question.answers.length})
+          </p>
+          {question.answers.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              This question has no answers.
+            </p>
+          ) : (
+            <ol className="divide-y divide-border/60 overflow-hidden rounded-xl border border-border/70">
+              {question.answers.map((answer, index) => (
+                <li
+                  key={answer.id}
+                  className={cn(
+                    "flex items-center justify-between gap-3 px-4 py-3",
+                    answer.isCorrect && "bg-emerald-50"
+                  )}
+                >
+                  <p className="flex min-w-0 gap-3 text-sm text-foreground">
+                    <span className="font-mono text-muted-foreground">
+                      {String.fromCharCode(65 + index)}.
+                    </span>
+                    <span className="break-words">{answer.body}</span>
+                  </p>
+                  {answer.isCorrect ? (
+                    <Badge className="h-auto shrink-0 gap-1 rounded-md bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100">
+                      <Check className="size-3.5" aria-hidden="true" />
+                      Correct
+                    </Badge>
+                  ) : null}
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
       </section>
 
       {deleteOpen ? (
