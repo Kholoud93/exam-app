@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useEffectEvent, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 
 import { submitExam } from "@/features/exams/actions/submissions.actions"
@@ -16,6 +16,7 @@ import type {
   ExamQuestion,
 } from "@/features/exams/types/exam-session.types"
 import { unwrap } from "@/shared/lib/action-result"
+
 // Props
 type ExamQuizProps = {
   exam: ExamData
@@ -104,12 +105,16 @@ export function ExamQuiz({
     return () => window.clearInterval(timerId)
   }, [])
 
-  useEffect(() => {
-    if (remainingSeconds !== 0) {
-      return
-    }
-
+  // An Effect Event always sees the latest finishExam, but it is not a
+  // dependency: the effect below re-runs only when remainingSeconds changes.
+  const onTimeUp = useEffectEvent(() => {
     void finishExam(answersRef.current)
+  })
+
+  useEffect(() => {
+    if (remainingSeconds === 0) {
+      onTimeUp()
+    }
   }, [remainingSeconds])
 
   // Handlers
