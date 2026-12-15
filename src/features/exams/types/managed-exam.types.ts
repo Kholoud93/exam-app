@@ -1,7 +1,4 @@
 // Types
-export type ExamStatus = "published" | "unpublished"
-export type ExamAvailability = "available" | "unavailable"
-
 export type ManagedQuestionAnswer = {
   id: string
   body: string
@@ -24,8 +21,5 @@ export type ManagedExam = {
   questionCount: number
   durationMinutes: number
   imageSrc: string
-  status: ExamStatus
-  availability: ExamAvailability
-  createdAt: string
   questions: ManagedExamQuestion[]
 }
