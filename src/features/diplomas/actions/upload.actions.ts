@@ -19,7 +19,7 @@ export async function uploadImage(formData: FormData): Promise<string> {
   }
 
   const token = await getAccessToken()
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL
+  const baseUrl = process.env.API_URL
 
   if (!baseUrl) {
     throw new Error("Failed to upload image")
