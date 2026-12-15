@@ -1,6 +1,6 @@
 "use server"
 
-import { revalidatePath } from "next/cache"
+import { updateTag } from "next/cache"
 import { isAxiosError } from "axios"
 
 import { axiosInstance } from "@/shared/services/axios"
@@ -16,7 +16,8 @@ import type {
   UpdateExamRequest,
   UpdateExamResponse,
 } from "../types/exam.types"
-import { getExamById } from "../api/exams.queries"
+import { EXAMS_CACHE_TAG, getExamById } from "../api/exams.queries"
+import { QUESTIONS_CACHE_TAG } from "../api/questions.queries"
 
 // Types
 type ExamMutationApiResponse = CreateExamResponse &
@@ -27,15 +28,6 @@ type ExamMutationApiResponse = CreateExamResponse &
       exam?: ExamApi
     }
   }
-
-// Cache
-// Exams are not stored in a "use cache" entry, so there is no tag to
-// update; revalidatePath re-renders the pages that show exams and clears
-// the client router cache for them.
-function revalidateExamPages() {
-  revalidatePath("/exams", "layout")
-  revalidatePath("/diplomas/[id]/exams", "page")
-}
 
 // Helpers
 function getExamFromMutationResponse(data: ExamMutationApiResponse) {
@@ -56,7 +48,7 @@ async function createExamOrThrow(data: CreateExamRequest): Promise<ExamApi> {
       }
     )
 
-    revalidateExamPages()
+    updateTag(EXAMS_CACHE_TAG)
 
     const exam = getExamFromMutationResponse(response.data)
 
@@ -108,7 +100,7 @@ async function updateExamOrThrow(
       }
     )
 
-    revalidateExamPages()
+    updateTag(EXAMS_CACHE_TAG)
 
     const exam = getExamFromMutationResponse(response.data)
 
@@ -162,7 +154,9 @@ async function deleteExamOrThrow(id: string): Promise<string> {
       }
     )
 
-    revalidateExamPages()
+    updateTag(EXAMS_CACHE_TAG)
+    // Deleting an exam deletes its questions too.
+    updateTag(QUESTIONS_CACHE_TAG)
 
     return response.data.message ?? "Exam deleted"
   } catch (error) {

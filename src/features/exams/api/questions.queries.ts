@@ -1,6 +1,7 @@
 import "server-only"
 
 import { cache } from "react"
+import { cacheLife, cacheTag } from "next/cache"
 import { isAxiosError } from "axios"
 
 import { axiosInstance } from "@/shared/services/axios"
@@ -12,6 +13,9 @@ import type {
   QuestionApi,
 } from "../types/question.types"
 
+// Cache tags
+export const QUESTIONS_CACHE_TAG = "questions"
+
 // Types
 type GetQuestionsByExamParams = {
   search?: string
@@ -19,13 +23,21 @@ type GetQuestionsByExamParams = {
   sortOrder?: "asc" | "desc"
 }
 
-// API
-export async function getQuestionsByExam(
+// Cached fetchers
+// Same pattern as diplomas.queries.ts: the token is an argument, so it is
+// part of the cache key and each user gets their own entry (an admin's copy
+// and a student's copy of the same questions never mix). Question actions
+// and deleteExam call updateTag(QUESTIONS_CACHE_TAG).
+async function fetchQuestionsByExam(
+  token: string,
   examId: string,
-  params: GetQuestionsByExamParams = {}
+  params: GetQuestionsByExamParams
 ): Promise<QuestionApi[]> {
+  "use cache"
+  cacheTag(QUESTIONS_CACHE_TAG)
+  cacheLife("minutes")
+
   try {
-    const token = await getAccessToken()
     const response = await axiosInstance.get<GetQuestionsByExamResponse>(
       `/api/questions/exam/${examId}`,
       {
@@ -71,11 +83,17 @@ export async function getQuestionsByExam(
   }
 }
 
-// Returns null when the question does not exist, so pages can call notFound()
-// without comparing error messages.
-export const getQuestionById = cache(async (id: string): Promise<QuestionApi | null> => {
+// Returns null for a missing question instead of throwing: in production an
+// error thrown out of "use cache" loses its message.
+async function fetchQuestionById(
+  token: string,
+  id: string
+): Promise<QuestionApi | null> {
+  "use cache"
+  cacheTag(QUESTIONS_CACHE_TAG)
+  cacheLife("minutes")
+
   try {
-    const token = await getAccessToken()
     const response = await axiosInstance.get<GetQuestionByIdResponse>(
       `/api/questions/${id}`,
       {
@@ -109,4 +127,24 @@ export const getQuestionById = cache(async (id: string): Promise<QuestionApi | n
 
     throw new Error("Failed to get question")
   }
-})
+}
+
+// API
+export async function getQuestionsByExam(
+  examId: string,
+  params: GetQuestionsByExamParams = {}
+): Promise<QuestionApi[]> {
+  const token = await getAccessToken()
+
+  return fetchQuestionsByExam(token, examId, params)
+}
+
+// Returns null when the question does not exist, so pages can call notFound()
+// without comparing error messages.
+export const getQuestionById = cache(
+  async (id: string): Promise<QuestionApi | null> => {
+    const token = await getAccessToken()
+
+    return fetchQuestionById(token, id)
+  }
+)

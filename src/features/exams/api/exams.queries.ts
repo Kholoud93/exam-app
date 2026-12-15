@@ -1,6 +1,7 @@
 import "server-only"
 
 import { cache } from "react"
+import { cacheLife, cacheTag } from "next/cache"
 import { isAxiosError } from "axios"
 
 import { axiosInstance } from "@/shared/services/axios"
@@ -12,6 +13,9 @@ import type {
   GetExamsPayload,
   GetExamsResponse,
 } from "../types/exam.types"
+
+// Cache tags
+export const EXAMS_CACHE_TAG = "exams"
 
 // Types
 // Query params of GET /api/exams (see the backend's Swagger docs).
@@ -25,12 +29,20 @@ type GetExamsParams = {
   sortOrder?: "asc" | "desc"
 }
 
-// API
-export async function getExams(
-  params: GetExamsParams = {}
+// Cached fetchers
+// Same pattern as diplomas.queries.ts: the token is an argument, so it is
+// part of the cache key and each user gets their own entry. Exam actions
+// call updateTag(EXAMS_CACHE_TAG); question actions do too, because a new or
+// deleted question changes the exam's questionsCount.
+async function fetchExams(
+  token: string,
+  params: GetExamsParams
 ): Promise<GetExamsPayload> {
+  "use cache"
+  cacheTag(EXAMS_CACHE_TAG)
+  cacheLife("minutes")
+
   try {
-    const token = await getAccessToken()
     const response = await axiosInstance.get<GetExamsResponse>("/api/exams", {
       params,
       headers: {
@@ -62,11 +74,17 @@ export async function getExams(
   }
 }
 
-// Returns null when the exam does not exist, so pages can call notFound()
-// without comparing error messages.
-export const getExamById = cache(async (id: string): Promise<ExamApi | null> => {
+// Returns null for a missing exam instead of throwing: in production an
+// error thrown out of "use cache" loses its message.
+async function fetchExamById(
+  token: string,
+  id: string
+): Promise<ExamApi | null> {
+  "use cache"
+  cacheTag(EXAMS_CACHE_TAG)
+  cacheLife("minutes")
+
   try {
-    const token = await getAccessToken()
     const response = await axiosInstance.get<GetExamByIdResponse>(
       `/api/exams/${id}`,
       {
@@ -100,4 +118,23 @@ export const getExamById = cache(async (id: string): Promise<ExamApi | null> => 
 
     throw new Error("Failed to get exam")
   }
-})
+}
+
+// API
+export async function getExams(
+  params: GetExamsParams = {}
+): Promise<GetExamsPayload> {
+  const token = await getAccessToken()
+
+  return fetchExams(token, params)
+}
+
+// Returns null when the exam does not exist, so pages can call notFound()
+// without comparing error messages.
+export const getExamById = cache(
+  async (id: string): Promise<ExamApi | null> => {
+    const token = await getAccessToken()
+
+    return fetchExamById(token, id)
+  }
+)
