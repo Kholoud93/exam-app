@@ -1,8 +1,9 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useState, useTransition } from "react"
 import Image from "next/image"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import {
   ArrowDownWideNarrow,
   ChevronLeft,
@@ -19,121 +20,64 @@ import { AdminPageHeader } from "@/shared/components/common/admin-page-header"
 import { DeleteExamModal } from "@/features/exams/components/delete-exam-modal"
 import { Button } from "@/shared/components/ui/button"
 import { Input } from "@/shared/components/ui/input"
-import type {
-  ExamAvailability,
-  ExamStatus,
-  ManagedExam,
-} from "@/features/exams/types/managed-exam.types"
+import type { ManagedExam } from "@/features/exams/types/managed-exam.types"
+import type { PaginationMetadata } from "@/features/diplomas/types/diploma.types"
+import {
+  EXAM_SORT_LABELS,
+  toExamsSearch,
+  type ExamSort,
+  type ExamsQuery,
+  type ImmutabilityFilter,
+} from "@/features/exams/utils/exams-query"
 import { cn } from "@/lib/utils"
-
-// Types
-type SortOption =
-  | "title-asc"
-  | "title-desc"
-  | "questions-asc"
-  | "questions-desc"
-  | "newest-asc"
-  | "newest-desc"
-
-type StatusFilter = "all" | ExamStatus
-type AvailabilityFilter = "all" | ExamAvailability
 
 // Props
 type ExamsManagementProps = {
   exams: ManagedExam[]
-}
-
-// Constants
-const PAGE_SIZE = 20
-
-const SORT_LABELS: Record<SortOption, string> = {
-  "title-asc": "Title (ascending)",
-  "title-desc": "Title (descending)",
-  "questions-asc": "Questions No. (ascending)",
-  "questions-desc": "Questions No. (descending)",
-  "newest-asc": "Newest (ascending)",
-  "newest-desc": "Newest (descending)",
+  query: ExamsQuery
+  pagination: PaginationMetadata
 }
 
 // Component
-export function ExamsManagement({ exams }: ExamsManagementProps) {
+// The server already searched, filtered, sorted and paged the list; this
+// component only changes the URL, which makes the page fetch again.
+export function ExamsManagement({
+  exams,
+  query,
+  pagination,
+}: ExamsManagementProps) {
   // State
-  const [searchInput, setSearchInput] = useState("")
-  const [appliedSearch, setAppliedSearch] = useState("")
-  const [statusInput, setStatusInput] = useState<StatusFilter>("all")
-  const [appliedStatus, setAppliedStatus] = useState<StatusFilter>("all")
-  const [availabilityInput, setAvailabilityInput] =
-    useState<AvailabilityFilter>("all")
-  const [appliedAvailability, setAppliedAvailability] =
-    useState<AvailabilityFilter>("all")
+  const router = useRouter()
+  const [isPending, startTransition] = useTransition()
+  const [searchInput, setSearchInput] = useState(query.search)
+  const [immutabilityInput, setImmutabilityInput] =
+    useState<ImmutabilityFilter>(query.immutability)
   const [filtersOpen, setFiltersOpen] = useState(true)
-  const [sortOption, setSortOption] = useState<SortOption>("newest-desc")
   const [sortOpen, setSortOpen] = useState(false)
   const [openRowId, setOpenRowId] = useState<string | null>(null)
-  const [page, setPage] = useState(1)
   const [deleteTarget, setDeleteTarget] = useState<ManagedExam | null>(null)
 
-  const filteredExams = useMemo(() => {
-    const query = appliedSearch.trim().toLowerCase()
-
-    const next = exams.filter((exam) => {
-      const matchesSearch =
-        query.length === 0 || exam.title.toLowerCase().includes(query)
-      const matchesStatus =
-        appliedStatus === "all" || exam.status === appliedStatus
-      const matchesAvailability =
-        appliedAvailability === "all" ||
-        exam.availability === appliedAvailability
-
-      return matchesSearch && matchesStatus && matchesAvailability
-    })
-
-    next.sort((a, b) => {
-      if (sortOption === "title-asc") {
-        return a.title.localeCompare(b.title)
-      }
-      if (sortOption === "title-desc") {
-        return b.title.localeCompare(a.title)
-      }
-      if (sortOption === "questions-asc") {
-        return a.questionCount - b.questionCount
-      }
-      if (sortOption === "questions-desc") {
-        return b.questionCount - a.questionCount
-      }
-      if (sortOption === "newest-asc") {
-        return (
-          new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
-        )
-      }
-      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    })
-
-    return next
-  }, [appliedAvailability, appliedSearch, appliedStatus, exams, sortOption])
-
-  const totalPages = Math.max(1, Math.ceil(filteredExams.length / PAGE_SIZE))
-  const currentPage = Math.min(page, totalPages)
-  const startIndex = (currentPage - 1) * PAGE_SIZE
-  const endIndex = Math.min(startIndex + PAGE_SIZE, filteredExams.length)
-  const pageItems = filteredExams.slice(startIndex, endIndex)
+  // Helpers
+  const currentPage = pagination.page
+  const totalPages = Math.max(1, pagination.totalPages)
+  const startIndex = (currentPage - 1) * pagination.limit
+  const endIndex = startIndex + exams.length
 
   // Handlers
+  function navigate(next: Partial<ExamsQuery>) {
+    const search = toExamsSearch({ ...query, ...next })
+
+    startTransition(() => {
+      router.push(`/exams${search}`)
+    })
+  }
+
   function applyFilters() {
-    setAppliedSearch(searchInput)
-    setAppliedStatus(statusInput)
-    setAppliedAvailability(availabilityInput)
-    setPage(1)
+    navigate({ search: searchInput.trim(), immutability: immutabilityInput, page: 1 })
   }
 
   function clearFilters() {
-    setSearchInput("")
-    setAppliedSearch("")
-    setStatusInput("all")
-    setAppliedStatus("all")
-    setAvailabilityInput("all")
-    setAppliedAvailability("all")
-    setPage(1)
+    navigate({ search: "", immutability: "all", page: 1 })
   }
 
   // Render
@@ -148,21 +92,21 @@ export function ExamsManagement({ exams }: ExamsManagementProps) {
             className="rounded-md p-1 hover:bg-muted disabled:opacity-40"
             aria-label="Previous page"
             disabled={currentPage <= 1}
-            onClick={() => setPage((value) => Math.max(1, value - 1))}
+            onClick={() => navigate({ page: currentPage - 1 })}
           >
             <ChevronLeft className="size-4" aria-hidden="true" />
           </button>
           <span>
-            {filteredExams.length === 0
-              ? "0 - 0 of 0"
-              : `${startIndex + 1} - ${endIndex} of ${filteredExams.length}`}
+            {exams.length === 0
+              ? `0 - 0 of ${pagination.total}`
+              : `${startIndex + 1} - ${endIndex} of ${pagination.total}`}
           </span>
           <button
             type="button"
             className="rounded-md p-1 hover:bg-muted disabled:opacity-40"
             aria-label="Next page"
             disabled={currentPage >= totalPages}
-            onClick={() => setPage((value) => Math.min(totalPages, value + 1))}
+            onClick={() => navigate({ page: currentPage + 1 })}
           >
             <ChevronRight className="size-4" aria-hidden="true" />
           </button>
@@ -206,43 +150,24 @@ export function ExamsManagement({ exams }: ExamsManagementProps) {
               />
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <label htmlFor="status-filter" className="sr-only">
-                  Status
-                </label>
-                <select
-                  id="status-filter"
-                  value={statusInput}
-                  onChange={(event) =>
-                    setStatusInput(event.target.value as StatusFilter)
-                  }
-                  className="h-10 w-full rounded-lg border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-                >
-                  <option value="all">Status</option>
-                  <option value="published">Published</option>
-                  <option value="unpublished">Unpublished</option>
-                </select>
-              </div>
-              <div>
-                <label htmlFor="availability-filter" className="sr-only">
-                  Availability
-                </label>
-                <select
-                  id="availability-filter"
-                  value={availabilityInput}
-                  onChange={(event) =>
-                    setAvailabilityInput(
-                      event.target.value as AvailabilityFilter
-                    )
-                  }
-                  className="h-10 w-full rounded-lg border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-                >
-                  <option value="all">Availability</option>
-                  <option value="available">Available</option>
-                  <option value="unavailable">Unavailable</option>
-                </select>
-              </div>
+            <div className="max-w-xs">
+              <label htmlFor="immutability-filter" className="sr-only">
+                Immutability
+              </label>
+              <select
+                id="immutability-filter"
+                value={immutabilityInput}
+                onChange={(event) =>
+                  setImmutabilityInput(
+                    event.target.value as ImmutabilityFilter
+                  )
+                }
+                className="h-10 w-full rounded-lg border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                <option value="all">Immutability</option>
+                <option value="immutable">Immutable</option>
+                <option value="mutable">Mutable</option>
+              </select>
             </div>
 
             <div className="flex justify-end gap-2">
@@ -262,7 +187,13 @@ export function ExamsManagement({ exams }: ExamsManagementProps) {
         ) : null}
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[820px] border-collapse text-start">
+          <table
+            aria-busy={isPending}
+            className={cn(
+              "w-full min-w-[820px] border-collapse text-start transition-opacity",
+              isPending && "opacity-60"
+            )}
+          >
             <thead>
               <tr className="border-b border-border/70 text-xs uppercase tracking-wide text-muted-foreground">
                 <th className="px-5 py-3 font-medium">Image</th>
@@ -287,23 +218,22 @@ export function ExamsManagement({ exams }: ExamsManagementProps) {
                   </button>
                   {sortOpen ? (
                     <div className="absolute end-5 top-full z-20 mt-1 w-60 rounded-lg border border-border bg-background p-1 shadow-lg">
-                      {(Object.keys(SORT_LABELS) as SortOption[]).map(
+                      {(Object.keys(EXAM_SORT_LABELS) as ExamSort[]).map(
                         (option) => (
                           <button
                             key={option}
                             type="button"
                             className={cn(
                               "flex w-full rounded-md px-3 py-2 text-start text-xs font-medium normal-case tracking-normal transition-colors hover:bg-muted",
-                              sortOption === option &&
+                              query.sort === option &&
                                 "bg-primary/10 text-primary"
                             )}
                             onClick={() => {
-                              setSortOption(option)
                               setSortOpen(false)
-                              setPage(1)
+                              navigate({ sort: option, page: 1 })
                             }}
                           >
-                            {SORT_LABELS[option]}
+                            {EXAM_SORT_LABELS[option]}
                           </button>
                         )
                       )}
@@ -313,7 +243,7 @@ export function ExamsManagement({ exams }: ExamsManagementProps) {
               </tr>
             </thead>
             <tbody>
-              {pageItems.map((exam) => (
+              {exams.map((exam) => (
                 <tr
                   key={exam.id}
                   className="border-b border-border/60 last:border-b-0"
@@ -393,7 +323,7 @@ export function ExamsManagement({ exams }: ExamsManagementProps) {
                 </tr>
               ))}
 
-              {pageItems.length === 0 ? (
+              {exams.length === 0 ? (
                 <tr>
                   <td
                     colSpan={5}
