@@ -18,10 +18,14 @@ import type {
 export const DIPLOMAS_CACHE_TAG = "diplomas"
 
 // Types
+// Query params of GET /api/diplomas (see the backend's Swagger docs).
 type GetDiplomasParams = {
   page?: number
   limit?: number
   search?: string
+  immutable?: boolean
+  sortBy?: "title" | "createdAt"
+  sortOrder?: "asc" | "desc"
 }
 
 // Cached fetchers

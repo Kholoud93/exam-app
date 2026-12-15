@@ -1,8 +1,9 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useState, useTransition } from "react"
 import Image from "next/image"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import {
   ArrowDownWideNarrow,
   ChevronLeft,
@@ -19,105 +20,66 @@ import { AdminPageHeader } from "@/shared/components/common/admin-page-header"
 import { DeleteDiplomaModal } from "@/features/diplomas/components/delete-diploma-modal"
 import { Button } from "@/shared/components/ui/button"
 import { Input } from "@/shared/components/ui/input"
-import type { Diploma } from "@/features/diplomas/types/diploma.types"
+import type {
+  Diploma,
+  PaginationMetadata,
+} from "@/features/diplomas/types/diploma.types"
+import {
+  DIPLOMA_SORT_LABELS,
+  toDiplomasSearch,
+  type DiplomaSort,
+  type DiplomasQuery,
+  type ImmutabilityFilter,
+} from "@/features/diplomas/utils/diplomas-query"
 import { cn } from "@/lib/utils"
-
-// Types
-type SortOption =
-  | "title-desc"
-  | "title-asc"
-  | "newest-desc"
-  | "newest-asc"
-
-type ImmutabilityFilter = "all" | "immutable" | "mutable"
 
 // Props
 type DiplomasManagementProps = {
   diplomas: Diploma[]
-}
-
-// Constants
-const PAGE_SIZE = 20
-
-const SORT_LABELS: Record<SortOption, string> = {
-  "title-desc": "Title (descending)",
-  "title-asc": "Title (ascending)",
-  "newest-desc": "Newest (descending)",
-  "newest-asc": "Newest (ascending)",
+  query: DiplomasQuery
+  pagination: PaginationMetadata
 }
 
 // Component
-export function DiplomasManagement({ diplomas }: DiplomasManagementProps) {
+// The server already searched, filtered, sorted and paged the list; this
+// component only changes the URL, which makes the page fetch again.
+export function DiplomasManagement({
+  diplomas,
+  query,
+  pagination,
+}: DiplomasManagementProps) {
   // State
-  const [searchInput, setSearchInput] = useState("")
-  const [appliedSearch, setAppliedSearch] = useState("")
+  const router = useRouter()
+  const [isPending, startTransition] = useTransition()
+  const [searchInput, setSearchInput] = useState(query.search)
   const [immutabilityInput, setImmutabilityInput] =
-    useState<ImmutabilityFilter>("all")
-  const [appliedImmutability, setAppliedImmutability] =
-    useState<ImmutabilityFilter>("all")
+    useState<ImmutabilityFilter>(query.immutability)
   const [filtersOpen, setFiltersOpen] = useState(true)
-  const [sortOption, setSortOption] = useState<SortOption>("newest-desc")
   const [sortOpen, setSortOpen] = useState(false)
   const [openRowId, setOpenRowId] = useState<string | null>(null)
-  const [page, setPage] = useState(1)
   const [deleteTarget, setDeleteTarget] = useState<Diploma | null>(null)
 
   // Helpers
-  const filteredDiplomas = useMemo(() => {
-    const query = appliedSearch.trim().toLowerCase()
-
-    const next = diplomas.filter((diploma) => {
-      const matchesSearch =
-        query.length === 0 || diploma.title.toLowerCase().includes(query)
-
-      const matchesImmutability =
-        appliedImmutability === "all" ||
-        (appliedImmutability === "immutable" && diploma.immutable) ||
-        (appliedImmutability === "mutable" && !diploma.immutable)
-
-      return matchesSearch && matchesImmutability
-    })
-
-    next.sort((a, b) => {
-      if (sortOption === "title-asc") {
-        return a.title.localeCompare(b.title)
-      }
-      if (sortOption === "title-desc") {
-        return b.title.localeCompare(a.title)
-      }
-      if (sortOption === "newest-asc") {
-        return (
-          new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
-        )
-      }
-      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    })
-
-    return next
-  }, [appliedImmutability, appliedSearch, diplomas, sortOption])
-
-  const totalPages = Math.max(1, Math.ceil(filteredDiplomas.length / PAGE_SIZE))
-  const currentPage = Math.min(page, totalPages)
-  const startIndex = (currentPage - 1) * PAGE_SIZE
-  const endIndex = Math.min(
-    startIndex + PAGE_SIZE,
-    filteredDiplomas.length
-  )
-  const pageItems = filteredDiplomas.slice(startIndex, endIndex)
+  const currentPage = pagination.page
+  const totalPages = Math.max(1, pagination.totalPages)
+  const startIndex = (currentPage - 1) * pagination.limit
+  const endIndex = startIndex + diplomas.length
 
   // Handlers
+  function navigate(next: Partial<DiplomasQuery>) {
+    const search = toDiplomasSearch({ ...query, ...next })
+
+    startTransition(() => {
+      router.push(`/diplomas${search}`)
+    })
+  }
+
   function applyFilters() {
-    setAppliedSearch(searchInput)
-    setAppliedImmutability(immutabilityInput)
-    setPage(1)
+    navigate({ search: searchInput.trim(), immutability: immutabilityInput, page: 1 })
   }
 
   function clearFilters() {
-    setSearchInput("")
-    setAppliedSearch("")
-    setImmutabilityInput("all")
-    setAppliedImmutability("all")
-    setPage(1)
+    navigate({ search: "", immutability: "all", page: 1 })
   }
 
   // Render
@@ -132,23 +94,21 @@ export function DiplomasManagement({ diplomas }: DiplomasManagementProps) {
             className="rounded-md p-1 hover:bg-muted disabled:opacity-40"
             aria-label="Previous page"
             disabled={currentPage <= 1}
-            onClick={() => setPage((value) => Math.max(1, value - 1))}
+            onClick={() => navigate({ page: currentPage - 1 })}
           >
             <ChevronLeft className="size-4" aria-hidden="true" />
           </button>
           <span>
-            {filteredDiplomas.length === 0
-              ? "0 - 0 of 0"
-              : `${startIndex + 1} - ${endIndex} of ${filteredDiplomas.length}`}
+            {diplomas.length === 0
+              ? `0 - 0 of ${pagination.total}`
+              : `${startIndex + 1} - ${endIndex} of ${pagination.total}`}
           </span>
           <button
             type="button"
             className="rounded-md p-1 hover:bg-muted disabled:opacity-40"
             aria-label="Next page"
             disabled={currentPage >= totalPages}
-            onClick={() =>
-              setPage((value) => Math.min(totalPages, value + 1))
-            }
+            onClick={() => navigate({ page: currentPage + 1 })}
           >
             <ChevronRight className="size-4" aria-hidden="true" />
           </button>
@@ -236,7 +196,13 @@ export function DiplomasManagement({ diplomas }: DiplomasManagementProps) {
         ) : null}
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] border-collapse text-start">
+          <table
+            aria-busy={isPending}
+            className={cn(
+              "w-full min-w-[720px] border-collapse text-start transition-opacity",
+              isPending && "opacity-60"
+            )}
+          >
             <thead>
               <tr className="border-b border-border/70 text-xs uppercase tracking-wide text-muted-foreground">
                 <th className="px-5 py-3 font-medium">Image</th>
@@ -260,23 +226,22 @@ export function DiplomasManagement({ diplomas }: DiplomasManagementProps) {
                   </button>
                   {sortOpen ? (
                     <div className="absolute end-5 top-full z-20 mt-1 w-56 rounded-lg border border-border bg-background p-1 shadow-lg">
-                      {(Object.keys(SORT_LABELS) as SortOption[]).map(
+                      {(Object.keys(DIPLOMA_SORT_LABELS) as DiplomaSort[]).map(
                         (option) => (
                           <button
                             key={option}
                             type="button"
                             className={cn(
                               "flex w-full rounded-md px-3 py-2 text-start text-xs font-medium normal-case tracking-normal transition-colors hover:bg-muted",
-                              sortOption === option &&
+                              query.sort === option &&
                                 "bg-primary/10 text-primary"
                             )}
                             onClick={() => {
-                              setSortOption(option)
                               setSortOpen(false)
-                              setPage(1)
+                              navigate({ sort: option, page: 1 })
                             }}
                           >
-                            {SORT_LABELS[option]}
+                            {DIPLOMA_SORT_LABELS[option]}
                           </button>
                         )
                       )}
@@ -286,7 +251,7 @@ export function DiplomasManagement({ diplomas }: DiplomasManagementProps) {
               </tr>
             </thead>
             <tbody>
-              {pageItems.map((diploma) => (
+              {diplomas.map((diploma) => (
                 <tr
                   key={diploma.id}
                   className="border-b border-border/60 last:border-b-0"
@@ -367,7 +332,7 @@ export function DiplomasManagement({ diplomas }: DiplomasManagementProps) {
                 </tr>
               ))}
 
-              {pageItems.length === 0 ? (
+              {diplomas.length === 0 ? (
                 <tr>
                   <td
                     colSpan={4}
