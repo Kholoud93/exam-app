@@ -7,33 +7,25 @@ import { LayoutGrid, LogOut, MoreVertical, User } from "lucide-react"
 
 import type { AuthUser } from "@/features/auth/types/auth.types"
 import { clearAuthCookie } from "@/features/auth/actions/auth.actions"
-import {
-  clearAuthToken,
-  getAuthUser,
-} from "@/features/auth/utils/token-storage"
+import { clearAuthToken } from "@/features/auth/utils/token-storage"
+import { isAdminRole } from "@/shared/lib/auth/is-admin-role"
+
+// Props
+type UserMenuProps = {
+  user: AuthUser
+}
 
 // Component
-export function UserMenu() {
+export function UserMenu({ user }: UserMenuProps) {
   // State
   const [open, setOpen] = useState(false)
-  const [user, setUser] = useState<AuthUser | null>(null)
   const menuRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    setUser(getAuthUser())
-  }, [])
-
-  const displayName = user
-    ? [user.firstName, user.lastName].filter(Boolean).join(" ") ||
-      user.username
-    : ""
-  const displayEmail = user?.email ?? ""
-  const avatarSrc =
-    user?.profilePhoto && user.profilePhoto.length > 0
-      ? user.profilePhoto
-      : "/avatars/user.png"
-  const isAdmin =
-    user?.role === "ADMIN" || user?.role === "SUPER_ADMIN"
+  const displayName =
+    [user.firstName, user.lastName].filter(Boolean).join(" ") || user.username
+  const displayEmail = user.email
+  const avatarSrc = user.profilePhoto || "/avatars/user.png"
+  const isAdmin = isAdminRole(user.role)
   const dashboardHref = isAdmin ? "/diplomas" : "/dashboard"
 
   useEffect(() => {
