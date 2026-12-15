@@ -10,6 +10,5 @@ export function toExamData(exam: ExamApi): ExamData {
     questionCount: exam.questionsCount,
     durationMinutes: exam.duration,
     imageSrc: exam.image,
-    truncateDescription: true,
   }
 }
