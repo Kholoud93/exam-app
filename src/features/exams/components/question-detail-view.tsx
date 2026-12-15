@@ -107,7 +107,6 @@ export function QuestionDetailView({
           onConfirm={() => {
             setDeleteOpen(false)
             router.push(`/exams/${exam.id}`)
-            router.refresh()
           }}
         />
       ) : null}

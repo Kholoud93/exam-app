@@ -205,7 +205,6 @@ export function ExamDetailView({ exam }: ExamDetailViewProps) {
           onConfirm={() => {
             setDeleteOpen(false)
             router.push("/exams")
-            router.refresh()
           }}
         />
       ) : null}

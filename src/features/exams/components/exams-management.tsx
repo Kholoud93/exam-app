@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
 import {
   ArrowDownWideNarrow,
   ChevronLeft,
@@ -59,7 +58,6 @@ const SORT_LABELS: Record<SortOption, string> = {
 // Component
 export function ExamsManagement({ exams }: ExamsManagementProps) {
   // State
-  const router = useRouter()
   const [searchInput, setSearchInput] = useState("")
   const [appliedSearch, setAppliedSearch] = useState("")
   const [statusInput, setStatusInput] = useState<StatusFilter>("all")
@@ -417,7 +415,6 @@ export function ExamsManagement({ exams }: ExamsManagementProps) {
           onClose={() => setDeleteTarget(null)}
           onConfirm={() => {
             setDeleteTarget(null)
-            router.refresh()
           }}
         />
       ) : null}

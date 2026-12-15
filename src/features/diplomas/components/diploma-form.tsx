@@ -90,7 +90,6 @@ export function DiplomaForm({ mode, diploma }: DiplomaFormProps) {
     }
 
     router.push("/diplomas")
-    router.refresh()
   } catch (error: unknown) {
     setError("root.serverError", {
       type: "server",
