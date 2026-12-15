@@ -4,6 +4,8 @@ import { updateTag } from "next/cache"
 import { isAxiosError } from "axios"
 
 import { axiosInstance } from "@/shared/services/axios"
+import { ActionError } from "@/shared/lib/action-result"
+import { runAction } from "@/shared/lib/run-action"
 import { getAccessToken } from "@/shared/lib/auth/get-access-token"
 
 import type {
@@ -35,7 +37,7 @@ function getDiplomaFromMutationResponse(data: DiplomaMutationApiResponse) {
 }
 
 // API
-export async function createDiploma(
+async function createDiplomaOrThrow(
   data: CreateDiplomaRequest
 ): Promise<DiplomaApi> {
   try {
@@ -55,7 +57,7 @@ export async function createDiploma(
     const diploma = getDiplomaFromMutationResponse(response.data)
 
     if (!diploma) {
-      throw new Error("Failed to create diploma")
+      throw new ActionError("Failed to create diploma")
     }
 
     return diploma
@@ -64,29 +66,29 @@ export async function createDiploma(
       const status = error.response?.status
 
       if (status === 401) {
-        throw new Error("Unauthorized")
+        throw new ActionError("Unauthorized")
       }
 
       if (status === 403) {
-        throw new Error("Admin access required")
+        throw new ActionError("Admin access required")
       }
 
       if (status === 400) {
-        throw new Error("Invalid diploma data")
+        throw new ActionError("Invalid diploma data")
       }
 
-      throw new Error("Failed to create diploma")
+      throw new ActionError("Failed to create diploma")
     }
 
     if (error instanceof Error) {
       throw error
     }
 
-    throw new Error("Failed to create diploma")
+    throw new ActionError("Failed to create diploma")
   }
 }
 
-export async function updateDiploma(
+async function updateDiplomaOrThrow(
   id: string,
   data: UpdateDiplomaRequest
 ): Promise<DiplomaApi> {
@@ -113,7 +115,7 @@ export async function updateDiploma(
     const freshDiploma = await getDiplomaById(id)
 
     if (!freshDiploma) {
-      throw new Error("Diploma not found")
+      throw new ActionError("Diploma not found")
     }
 
     return freshDiploma
@@ -122,29 +124,29 @@ export async function updateDiploma(
       const status = error.response?.status
 
       if (status === 401) {
-        throw new Error("Unauthorized")
+        throw new ActionError("Unauthorized")
       }
 
       if (status === 403) {
-        throw new Error("Admin access required")
+        throw new ActionError("Admin access required")
       }
 
       if (status === 404) {
-        throw new Error("Diploma not found")
+        throw new ActionError("Diploma not found")
       }
 
-      throw new Error("Failed to update diploma")
+      throw new ActionError("Failed to update diploma")
     }
 
     if (error instanceof Error) {
       throw error
     }
 
-    throw new Error("Failed to update diploma")
+    throw new ActionError("Failed to update diploma")
   }
 }
 
-export async function deleteDiploma(id: string): Promise<string> {
+async function deleteDiplomaOrThrow(id: string): Promise<string> {
   try {
     const token = await getAccessToken()
     const response = await axiosInstance.delete<DeleteDiplomaResponse>(
@@ -164,24 +166,39 @@ export async function deleteDiploma(id: string): Promise<string> {
       const status = error.response?.status
 
       if (status === 401) {
-        throw new Error("Unauthorized")
+        throw new ActionError("Unauthorized")
       }
 
       if (status === 403) {
-        throw new Error("Admin access required")
+        throw new ActionError("Admin access required")
       }
 
       if (status === 404) {
-        throw new Error("Diploma not found")
+        throw new ActionError("Diploma not found")
       }
 
-      throw new Error("Failed to delete diploma")
+      throw new ActionError("Failed to delete diploma")
     }
 
     if (error instanceof Error) {
       throw error
     }
 
-    throw new Error("Failed to delete diploma")
+    throw new ActionError("Failed to delete diploma")
   }
+}
+
+// Actions
+// Exported actions return an ActionResult instead of throwing (see
+// shared/lib/action-result.ts).
+export async function createDiploma(data: CreateDiplomaRequest) {
+  return runAction(() => createDiplomaOrThrow(data))
+}
+
+export async function updateDiploma(id: string, data: UpdateDiplomaRequest) {
+  return runAction(() => updateDiplomaOrThrow(id, data))
+}
+
+export async function deleteDiploma(id: string) {
+  return runAction(() => deleteDiplomaOrThrow(id))
 }

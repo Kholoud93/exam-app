@@ -15,6 +15,7 @@ import {
 } from "@/features/auth/schemas/login.schema"
 import { login } from "@/features/auth/actions/auth.actions"
 import { isAdminRole } from "@/shared/lib/auth/is-admin-role"
+import { unwrap } from "@/shared/lib/action-result"
 
 // Component
 export function LoginForm() {
@@ -36,7 +37,7 @@ export function LoginForm() {
     form.clearErrors("root.serverError")
 
     try {
-      const { user } = await login(values)
+      const { user } = unwrap(await login(values))
       const destination = isAdminRole(user.role) ? "/diplomas" : "/dashboard"
 
       router.replace(destination)

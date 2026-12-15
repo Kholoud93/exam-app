@@ -21,6 +21,7 @@ import {
 } from "@/features/diplomas/actions/diplomas.actions"
 import type { Diploma } from "@/features/diplomas/types/diploma.types"
 import { uploadImage } from "@/features/diplomas/actions/upload.actions"
+import { unwrap } from "@/shared/lib/action-result"
 
 // Props
 type DiplomaFormProps = {
@@ -70,7 +71,7 @@ export function DiplomaForm({ mode, diploma }: DiplomaFormProps) {
     if (selectedFile) {
       const uploadFormData = new FormData()
       uploadFormData.append("image", selectedFile)
-      image = await uploadImage(uploadFormData)
+      image = unwrap(await uploadImage(uploadFormData))
     }
 
     const payload = {
@@ -84,9 +85,9 @@ export function DiplomaForm({ mode, diploma }: DiplomaFormProps) {
         throw new Error("Diploma not found")
       }
 
-      await updateDiploma(diploma.id, payload)
+      unwrap(await updateDiploma(diploma.id, payload))
     } else {
-      await createDiploma(payload)
+      unwrap(await createDiploma(payload))
     }
 
     router.push("/diplomas")

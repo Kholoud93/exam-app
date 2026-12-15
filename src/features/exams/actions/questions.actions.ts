@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache"
 import { isAxiosError } from "axios"
 
 import { axiosInstance } from "@/shared/services/axios"
+import { ActionError } from "@/shared/lib/action-result"
+import { runAction } from "@/shared/lib/run-action"
 import { getAccessToken } from "@/shared/lib/auth/get-access-token"
 
 import type {
@@ -49,7 +51,7 @@ function getQuestionFromMutationResponse(data: QuestionMutationApiResponse) {
 }
 
 // API
-export async function createQuestion(
+async function createQuestionOrThrow(
   data: CreateQuestionRequest
 ): Promise<QuestionApi> {
   try {
@@ -73,41 +75,41 @@ export async function createQuestion(
       return question
     }
 
-    throw new Error("Failed to create question")
+    throw new ActionError("Failed to create question")
   } catch (error) {
     if (isAxiosError(error)) {
       const status = error.response?.status
 
       if (status === 401) {
-        throw new Error("Unauthorized")
+        throw new ActionError("Unauthorized")
       }
 
       if (status === 403) {
-        throw new Error("Admin access required")
+        throw new ActionError("Admin access required")
       }
 
       if (status === 400) {
-        throw new Error(
+        throw new ActionError(
           "Invalid question data (need at least 2 answers and exactly one correct)"
         )
       }
 
       if (status === 404) {
-        throw new Error("Exam not found")
+        throw new ActionError("Exam not found")
       }
 
-      throw new Error("Failed to create question")
+      throw new ActionError("Failed to create question")
     }
 
     if (error instanceof Error) {
       throw error
     }
 
-    throw new Error("Failed to create question")
+    throw new ActionError("Failed to create question")
   }
 }
 
-export async function createQuestionsBulk(
+async function createQuestionsBulkOrThrow(
   examId: string,
   data: BulkCreateQuestionsRequest
 ): Promise<QuestionApi[]> {
@@ -132,41 +134,41 @@ export async function createQuestionsBulk(
       return questions
     }
 
-    throw new Error("Failed to create questions")
+    throw new ActionError("Failed to create questions")
   } catch (error) {
     if (isAxiosError(error)) {
       const status = error.response?.status
 
       if (status === 401) {
-        throw new Error("Unauthorized")
+        throw new ActionError("Unauthorized")
       }
 
       if (status === 403) {
-        throw new Error("Admin access required or exam is locked")
+        throw new ActionError("Admin access required or exam is locked")
       }
 
       if (status === 400) {
-        throw new Error(
+        throw new ActionError(
           "Invalid question data (each needs 2+ answers and exactly one correct)"
         )
       }
 
       if (status === 404) {
-        throw new Error("Exam not found")
+        throw new ActionError("Exam not found")
       }
 
-      throw new Error("Failed to create questions")
+      throw new ActionError("Failed to create questions")
     }
 
     if (error instanceof Error) {
       throw error
     }
 
-    throw new Error("Failed to create questions")
+    throw new ActionError("Failed to create questions")
   }
 }
 
-export async function updateQuestion(
+async function updateQuestionOrThrow(
   id: string,
   data: UpdateQuestionRequest
 ): Promise<QuestionApi> {
@@ -193,7 +195,7 @@ export async function updateQuestion(
     const freshQuestion = await getQuestionById(id)
 
     if (!freshQuestion) {
-      throw new Error("Question not found")
+      throw new ActionError("Question not found")
     }
 
     return freshQuestion
@@ -202,33 +204,33 @@ export async function updateQuestion(
       const status = error.response?.status
 
       if (status === 401) {
-        throw new Error("Unauthorized")
+        throw new ActionError("Unauthorized")
       }
 
       if (status === 403) {
-        throw new Error("Admin access required")
+        throw new ActionError("Admin access required")
       }
 
       if (status === 400) {
-        throw new Error("Invalid question data")
+        throw new ActionError("Invalid question data")
       }
 
       if (status === 404) {
-        throw new Error("Question not found")
+        throw new ActionError("Question not found")
       }
 
-      throw new Error("Failed to update question")
+      throw new ActionError("Failed to update question")
     }
 
     if (error instanceof Error) {
       throw error
     }
 
-    throw new Error("Failed to update question")
+    throw new ActionError("Failed to update question")
   }
 }
 
-export async function deleteQuestion(id: string): Promise<string> {
+async function deleteQuestionOrThrow(id: string): Promise<string> {
   try {
     const token = await getAccessToken()
     const response = await axiosInstance.delete<DeleteQuestionResponse>(
@@ -248,24 +250,46 @@ export async function deleteQuestion(id: string): Promise<string> {
       const status = error.response?.status
 
       if (status === 401) {
-        throw new Error("Unauthorized")
+        throw new ActionError("Unauthorized")
       }
 
       if (status === 403) {
-        throw new Error("Admin access required")
+        throw new ActionError("Admin access required")
       }
 
       if (status === 404) {
-        throw new Error("Question not found")
+        throw new ActionError("Question not found")
       }
 
-      throw new Error("Failed to delete question")
+      throw new ActionError("Failed to delete question")
     }
 
     if (error instanceof Error) {
       throw error
     }
 
-    throw new Error("Failed to delete question")
+    throw new ActionError("Failed to delete question")
   }
+}
+
+// Actions
+// Exported actions return an ActionResult instead of throwing (see
+// shared/lib/action-result.ts).
+export async function createQuestion(data: CreateQuestionRequest) {
+  return runAction(() => createQuestionOrThrow(data))
+}
+
+export async function createQuestionsBulk(
+  examId: string,
+  data: BulkCreateQuestionsRequest
+) {
+  return runAction(() => createQuestionsBulkOrThrow(examId, data))
+}
+
+export async function updateQuestion(id: string, data: UpdateQuestionRequest) {
+  return runAction(() => updateQuestionOrThrow(id, data))
+}
+
+export async function deleteQuestion(id: string) {
+  return runAction(() => deleteQuestionOrThrow(id))
 }

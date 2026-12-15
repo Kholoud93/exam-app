@@ -12,6 +12,7 @@ import {
   changeEmailSchema,
   type ChangeEmailFormValues,
 } from "@/features/account/schemas/account.schema"
+import { unwrap } from "@/shared/lib/action-result"
 
 // Props
 type ChangeEmailModalProps = {
@@ -33,9 +34,11 @@ export function ChangeEmailModal({ onClose, onNext }: ChangeEmailModalProps) {
     form.clearErrors("root.serverError")
 
     try {
-      await requestEmailChange({
-        newEmail: values.email,
-      })
+      unwrap(
+        await requestEmailChange({
+          newEmail: values.email,
+        })
+      )
       onNext(values.email)
     } catch (error: unknown) {
       form.setError("root.serverError", {

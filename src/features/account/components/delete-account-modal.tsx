@@ -5,6 +5,7 @@ import { TriangleAlert, X } from "lucide-react"
 
 import { Button } from "@/shared/components/ui/button"
 import { deleteAccount } from "@/features/account/actions/account.actions"
+import { unwrap } from "@/shared/lib/action-result"
 
 // Props
 type DeleteAccountModalProps = {
@@ -27,7 +28,7 @@ export function DeleteAccountModal({
     setIsDeleting(true)
 
     try {
-      await deleteAccount()
+      unwrap(await deleteAccount())
       onConfirm()
     } catch (deleteError: unknown) {
       setError(

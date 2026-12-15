@@ -15,6 +15,7 @@ import {
   type ResetPasswordFormValues,
 } from "@/features/auth/schemas/reset-password.schema"
 import { resetPassword } from "@/features/auth/actions/auth.actions"
+import { unwrap } from "@/shared/lib/action-result"
 
 // Props
 type ResetPasswordFormProps = {
@@ -43,11 +44,13 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
     form.clearErrors("root.serverError")
 
     try {
-      await resetPassword({
-        token,
-        newPassword: values.newPassword,
-        confirmPassword: values.confirmPassword,
-      })
+      unwrap(
+        await resetPassword({
+          token,
+          newPassword: values.newPassword,
+          confirmPassword: values.confirmPassword,
+        })
+      )
       router.push("/login")
     } catch (error: unknown) {
       form.setError("root.serverError", {

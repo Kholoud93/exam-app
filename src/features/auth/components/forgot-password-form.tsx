@@ -13,6 +13,7 @@ import {
   type ForgotPasswordFormValues,
 } from "@/features/auth/schemas/forgot-password.schema"
 import { forgotPassword } from "@/features/auth/actions/auth.actions"
+import { unwrap } from "@/shared/lib/action-result"
 
 // Types
 type ForgotPasswordStep = "email" | "sent"
@@ -46,10 +47,12 @@ export function ForgotPasswordForm() {
     }
 
     try {
-      await forgotPassword({
-        email: values.email,
-        redirectUrl: `${appUrl}/reset-password`,
-      })
+      unwrap(
+        await forgotPassword({
+          email: values.email,
+          redirectUrl: `${appUrl}/reset-password`,
+        })
+      )
       setSubmittedEmail(values.email)
       setStep("sent")
     } catch (error: unknown) {

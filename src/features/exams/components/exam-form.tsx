@@ -23,6 +23,7 @@ import {
   updateExam,
 } from "@/features/exams/actions/exams.actions"
 import type { ManagedExam } from "@/features/exams/types/managed-exam.types"
+import { unwrap } from "@/shared/lib/action-result"
 
 // Props
 type ExamFormProps = {
@@ -92,7 +93,7 @@ export function ExamForm({ mode, exam, diplomas }: ExamFormProps) {
       if (selectedFile) {
         const uploadFormData = new FormData()
         uploadFormData.append("image", selectedFile)
-        image = await uploadImage(uploadFormData)
+        image = unwrap(await uploadImage(uploadFormData))
       }
 
       const payload = {
@@ -108,10 +109,10 @@ export function ExamForm({ mode, exam, diplomas }: ExamFormProps) {
           throw new Error("Exam not found")
         }
 
-        await updateExam(exam.id, payload)
+        unwrap(await updateExam(exam.id, payload))
         router.push(`/exams/${exam.id}`)
       } else {
-        const created = await createExam(payload)
+        const created = unwrap(await createExam(payload))
         router.push(`/exams/${created.id}`)
       }
 

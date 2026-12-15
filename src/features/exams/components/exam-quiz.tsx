@@ -15,6 +15,7 @@ import type {
   ExamAnswers,
   ExamQuestion,
 } from "@/features/exams/types/exam-session.types"
+import { unwrap } from "@/shared/lib/action-result"
 // Props
 type ExamQuizProps = {
   exam: ExamData
@@ -68,11 +69,13 @@ export function ExamQuiz({
         })
       )
 
-      const result = await submitExam({
-        examId: exam.id,
-        answers: answersPayload,
-        startedAt: startedAtRef.current,
-      })
+      const result = unwrap(
+        await submitExam({
+          examId: exam.id,
+          answers: answersPayload,
+          startedAt: startedAtRef.current,
+        })
+      )
 
       router.push(
         `/exams/${exam.id}/results?diplomaId=${diplomaId}&submissionId=${result.submission.id}`

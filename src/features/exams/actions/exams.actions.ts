@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache"
 import { isAxiosError } from "axios"
 
 import { axiosInstance } from "@/shared/services/axios"
+import { ActionError } from "@/shared/lib/action-result"
+import { runAction } from "@/shared/lib/run-action"
 import { getAccessToken } from "@/shared/lib/auth/get-access-token"
 
 import type {
@@ -41,7 +43,7 @@ function getExamFromMutationResponse(data: ExamMutationApiResponse) {
 }
 
 // API
-export async function createExam(data: CreateExamRequest): Promise<ExamApi> {
+async function createExamOrThrow(data: CreateExamRequest): Promise<ExamApi> {
   try {
     const token = await getAccessToken()
     const response = await axiosInstance.post<ExamMutationApiResponse>(
@@ -59,7 +61,7 @@ export async function createExam(data: CreateExamRequest): Promise<ExamApi> {
     const exam = getExamFromMutationResponse(response.data)
 
     if (!exam) {
-      throw new Error("Failed to create exam")
+      throw new ActionError("Failed to create exam")
     }
 
     return exam
@@ -68,29 +70,29 @@ export async function createExam(data: CreateExamRequest): Promise<ExamApi> {
       const status = error.response?.status
 
       if (status === 401) {
-        throw new Error("Unauthorized")
+        throw new ActionError("Unauthorized")
       }
 
       if (status === 403) {
-        throw new Error("Admin access required")
+        throw new ActionError("Admin access required")
       }
 
       if (status === 400) {
-        throw new Error("Invalid exam data")
+        throw new ActionError("Invalid exam data")
       }
 
-      throw new Error("Failed to create exam")
+      throw new ActionError("Failed to create exam")
     }
 
     if (error instanceof Error) {
       throw error
     }
 
-    throw new Error("Failed to create exam")
+    throw new ActionError("Failed to create exam")
   }
 }
 
-export async function updateExam(
+async function updateExamOrThrow(
   id: string,
   data: UpdateExamRequest
 ): Promise<ExamApi> {
@@ -117,7 +119,7 @@ export async function updateExam(
     const freshExam = await getExamById(id)
 
     if (!freshExam) {
-      throw new Error("Exam not found")
+      throw new ActionError("Exam not found")
     }
 
     return freshExam
@@ -126,29 +128,29 @@ export async function updateExam(
       const status = error.response?.status
 
       if (status === 401) {
-        throw new Error("Unauthorized")
+        throw new ActionError("Unauthorized")
       }
 
       if (status === 403) {
-        throw new Error("Admin access required")
+        throw new ActionError("Admin access required")
       }
 
       if (status === 404) {
-        throw new Error("Exam not found")
+        throw new ActionError("Exam not found")
       }
 
-      throw new Error("Failed to update exam")
+      throw new ActionError("Failed to update exam")
     }
 
     if (error instanceof Error) {
       throw error
     }
 
-    throw new Error("Failed to update exam")
+    throw new ActionError("Failed to update exam")
   }
 }
 
-export async function deleteExam(id: string): Promise<string> {
+async function deleteExamOrThrow(id: string): Promise<string> {
   try {
     const token = await getAccessToken()
     const response = await axiosInstance.delete<DeleteExamResponse>(
@@ -168,24 +170,39 @@ export async function deleteExam(id: string): Promise<string> {
       const status = error.response?.status
 
       if (status === 401) {
-        throw new Error("Unauthorized")
+        throw new ActionError("Unauthorized")
       }
 
       if (status === 403) {
-        throw new Error("Admin access required")
+        throw new ActionError("Admin access required")
       }
 
       if (status === 404) {
-        throw new Error("Exam not found")
+        throw new ActionError("Exam not found")
       }
 
-      throw new Error("Failed to delete exam")
+      throw new ActionError("Failed to delete exam")
     }
 
     if (error instanceof Error) {
       throw error
     }
 
-    throw new Error("Failed to delete exam")
+    throw new ActionError("Failed to delete exam")
   }
+}
+
+// Actions
+// Exported actions return an ActionResult instead of throwing (see
+// shared/lib/action-result.ts).
+export async function createExam(data: CreateExamRequest) {
+  return runAction(() => createExamOrThrow(data))
+}
+
+export async function updateExam(id: string, data: UpdateExamRequest) {
+  return runAction(() => updateExamOrThrow(id, data))
+}
+
+export async function deleteExam(id: string) {
+  return runAction(() => deleteExamOrThrow(id))
 }

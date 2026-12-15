@@ -28,6 +28,7 @@ import type {
   ManagedQuestionAnswer,
 } from "@/features/exams/types/managed-exam.types"
 import { cn } from "@/lib/utils"
+import { unwrap } from "@/shared/lib/action-result"
 
 // Types
 type DraftQuestion = {
@@ -204,10 +205,12 @@ export function QuestionForm({
           throw new Error("Question not found")
         }
 
-        await updateQuestion(question.id, {
-          text: current.title.trim(),
-          answers: toApiAnswers(current.answers),
-        })
+        unwrap(
+          await updateQuestion(question.id, {
+            text: current.title.trim(),
+            answers: toApiAnswers(current.answers),
+          })
+        )
       } else if (bulkMode) {
         const draftsToCreate = questions.filter(isDraftReady)
 
@@ -215,18 +218,22 @@ export function QuestionForm({
           throw new Error("Add at least one valid question")
         }
 
-        await createQuestionsBulk(selectedExamId, {
-          questions: draftsToCreate.map((draft) => ({
-            text: draft.title.trim(),
-            answers: toApiAnswers(draft.answers),
-          })),
-        })
+        unwrap(
+          await createQuestionsBulk(selectedExamId, {
+            questions: draftsToCreate.map((draft) => ({
+              text: draft.title.trim(),
+              answers: toApiAnswers(draft.answers),
+            })),
+          })
+        )
       } else {
-        await createQuestion({
-          text: current.title.trim(),
-          examId: selectedExamId,
-          answers: toApiAnswers(current.answers),
-        })
+        unwrap(
+          await createQuestion({
+            text: current.title.trim(),
+            examId: selectedExamId,
+            answers: toApiAnswers(current.answers),
+          })
+        )
       }
 
       router.push(`/exams/${selectedExamId}`)

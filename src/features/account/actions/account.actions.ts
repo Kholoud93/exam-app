@@ -5,6 +5,8 @@ import { isAxiosError } from "axios"
 
 import { clearAuthCookie } from "@/features/auth/utils/auth-session"
 import { axiosInstance } from "@/shared/services/axios"
+import { ActionError } from "@/shared/lib/action-result"
+import { runAction } from "@/shared/lib/run-action"
 import { getAccessToken } from "@/shared/lib/auth/get-access-token"
 import type { AuthUser } from "@/features/auth/types/auth.types"
 import type {
@@ -100,7 +102,7 @@ function getAxiosErrorMessage(error: unknown, fallback: string) {
 }
 
 // API
-export async function updateProfile(data: UpdateProfileRequest) {
+async function updateProfileOrThrow(data: UpdateProfileRequest) {
   try {
     const token = await getAccessToken()
     const response = await axiosInstance.patch<ProfileApiResponse>(
@@ -118,7 +120,7 @@ export async function updateProfile(data: UpdateProfileRequest) {
     const user = getUserFromProfileResponse(response.data)
 
     if (!user) {
-      throw new Error("Something went wrong")
+      throw new ActionError("Something went wrong")
     }
 
     return user
@@ -127,11 +129,11 @@ export async function updateProfile(data: UpdateProfileRequest) {
       const status = error.response?.status
 
       if (status === 400) {
-        throw new Error("Validation error")
+        throw new ActionError("Validation error")
       }
 
       if (status === 401) {
-        throw new Error("Unauthorized")
+        throw new ActionError("Unauthorized")
       }
     }
 
@@ -139,11 +141,11 @@ export async function updateProfile(data: UpdateProfileRequest) {
       throw error
     }
 
-    throw new Error("Something went wrong")
+    throw new ActionError("Something went wrong")
   }
 }
 
-export async function changePassword(data: ChangePasswordRequest) {
+async function changePasswordOrThrow(data: ChangePasswordRequest) {
   try {
     const token = await getAccessToken()
     const response = await axiosInstance.post<ChangePasswordResponse>(
@@ -157,7 +159,7 @@ export async function changePassword(data: ChangePasswordRequest) {
     )
 
     if (!response.data.message) {
-      throw new Error("Something went wrong")
+      throw new ActionError("Something went wrong")
     }
 
     return response.data
@@ -166,11 +168,11 @@ export async function changePassword(data: ChangePasswordRequest) {
       const status = error.response?.status
 
       if (status === 400) {
-        throw new Error("Validation error")
+        throw new ActionError("Validation error")
       }
 
       if (status === 401) {
-        throw new Error("Unauthorized")
+        throw new ActionError("Unauthorized")
       }
     }
 
@@ -178,11 +180,11 @@ export async function changePassword(data: ChangePasswordRequest) {
       throw error
     }
 
-    throw new Error("Something went wrong")
+    throw new ActionError("Something went wrong")
   }
 }
 
-export async function requestEmailChange(data: RequestEmailChangeRequest) {
+async function requestEmailChangeOrThrow(data: RequestEmailChangeRequest) {
   try {
     const token = await getAccessToken()
     const response = await axiosInstance.post<RequestEmailChangeApiResponse>(
@@ -198,7 +200,7 @@ export async function requestEmailChange(data: RequestEmailChangeRequest) {
     const payload = response.data.payload ?? response.data
 
     if (!payload.message) {
-      throw new Error("Something went wrong")
+      throw new ActionError("Something went wrong")
     }
 
     return payload
@@ -207,15 +209,15 @@ export async function requestEmailChange(data: RequestEmailChangeRequest) {
       const status = error.response?.status
 
       if (status === 400) {
-        throw new Error("Invalid email address")
+        throw new ActionError("Invalid email address")
       }
 
       if (status === 401) {
-        throw new Error("Unauthorized")
+        throw new ActionError("Unauthorized")
       }
 
       if (status === 409) {
-        throw new Error("Email already registered")
+        throw new ActionError("Email already registered")
       }
     }
 
@@ -223,11 +225,11 @@ export async function requestEmailChange(data: RequestEmailChangeRequest) {
       throw error
     }
 
-    throw new Error("Something went wrong")
+    throw new ActionError("Something went wrong")
   }
 }
 
-export async function confirmEmailChange(data: ConfirmEmailChangeRequest) {
+async function confirmEmailChangeOrThrow(data: ConfirmEmailChangeRequest) {
   try {
     const token = await getAccessToken()
     const response = await axiosInstance.post<ConfirmEmailChangeApiResponse>(
@@ -245,7 +247,7 @@ export async function confirmEmailChange(data: ConfirmEmailChangeRequest) {
     const { user, message } = getConfirmEmailResult(response.data)
 
     if (!user) {
-      throw new Error("Something went wrong")
+      throw new ActionError("Something went wrong")
     }
 
     return {
@@ -257,13 +259,13 @@ export async function confirmEmailChange(data: ConfirmEmailChangeRequest) {
       const status = error.response?.status
 
       if (status === 400) {
-        throw new Error(
+        throw new ActionError(
           getAxiosErrorMessage(error, "Invalid verification code")
         )
       }
 
       if (status === 401) {
-        throw new Error("Unauthorized")
+        throw new ActionError("Unauthorized")
       }
     }
 
@@ -271,11 +273,11 @@ export async function confirmEmailChange(data: ConfirmEmailChangeRequest) {
       throw error
     }
 
-    throw new Error("Something went wrong")
+    throw new ActionError("Something went wrong")
   }
 }
 
-export async function deleteAccount() {
+async function deleteAccountOrThrow() {
   try {
     const token = await getAccessToken()
     const response = await axiosInstance.delete<DeleteAccountApiResponse>(
@@ -290,7 +292,7 @@ export async function deleteAccount() {
     const payload = response.data.payload ?? response.data
 
     if (!payload.message) {
-      throw new Error("Something went wrong")
+      throw new ActionError("Something went wrong")
     }
 
     await clearAuthCookie()
@@ -301,11 +303,11 @@ export async function deleteAccount() {
       const status = error.response?.status
 
       if (status === 401) {
-        throw new Error("Unauthorized")
+        throw new ActionError("Unauthorized")
       }
 
       if (status === 403) {
-        throw new Error("This account cannot be deleted")
+        throw new ActionError("This account cannot be deleted")
       }
     }
 
@@ -313,6 +315,29 @@ export async function deleteAccount() {
       throw error
     }
 
-    throw new Error("Something went wrong")
+    throw new ActionError("Something went wrong")
   }
+}
+
+// Actions
+// Exported actions return an ActionResult instead of throwing (see
+// shared/lib/action-result.ts).
+export async function updateProfile(data: UpdateProfileRequest) {
+  return runAction(() => updateProfileOrThrow(data))
+}
+
+export async function changePassword(data: ChangePasswordRequest) {
+  return runAction(() => changePasswordOrThrow(data))
+}
+
+export async function requestEmailChange(data: RequestEmailChangeRequest) {
+  return runAction(() => requestEmailChangeOrThrow(data))
+}
+
+export async function confirmEmailChange(data: ConfirmEmailChangeRequest) {
+  return runAction(() => confirmEmailChangeOrThrow(data))
+}
+
+export async function deleteAccount() {
+  return runAction(() => deleteAccountOrThrow())
 }

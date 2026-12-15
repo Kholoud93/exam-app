@@ -12,6 +12,7 @@ import {
   changePasswordSchema,
   type ChangePasswordFormValues,
 } from "@/features/account/schemas/account.schema"
+import { unwrap } from "@/shared/lib/action-result"
 
 // Component
 export function AccountPasswordForm() {
@@ -35,11 +36,13 @@ export function AccountPasswordForm() {
     setServerError(null)
 
     try {
-      await changePassword({
-        currentPassword: values.currentPassword,
-        newPassword: values.newPassword,
-        confirmPassword: values.confirmNewPassword,
-      })
+      unwrap(
+        await changePassword({
+          currentPassword: values.currentPassword,
+          newPassword: values.newPassword,
+          confirmPassword: values.confirmNewPassword,
+        })
+      )
 
       form.reset()
     } catch (error: unknown) {

@@ -5,6 +5,7 @@ import { TriangleAlert, X } from "lucide-react"
 
 import { Button } from "@/shared/components/ui/button"
 import { deleteDiploma } from "@/features/diplomas/actions/diplomas.actions"
+import { unwrap } from "@/shared/lib/action-result"
 
 // Props
 type DeleteDiplomaModalProps = {
@@ -31,7 +32,7 @@ export function DeleteDiplomaModal({
     setIsDeleting(true)
 
     try {
-      await deleteDiploma(id)
+      unwrap(await deleteDiploma(id))
       onConfirm()
     } catch (deleteError: unknown) {
       setError(

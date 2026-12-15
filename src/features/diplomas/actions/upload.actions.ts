@@ -1,5 +1,7 @@
 "use server"
 
+import { ActionError } from "@/shared/lib/action-result"
+import { runAction } from "@/shared/lib/run-action"
 import { getAccessToken } from "@/shared/lib/auth/get-access-token"
 
 // Types
@@ -11,18 +13,18 @@ type UploadImageResponse = {
 }
 
 // API
-export async function uploadImage(formData: FormData): Promise<string> {
+async function uploadImageOrThrow(formData: FormData): Promise<string> {
   const file = formData.get("image")
 
   if (!(file instanceof File) || file.size === 0) {
-    throw new Error("Invalid image file")
+    throw new ActionError("Invalid image file")
   }
 
   const token = await getAccessToken()
   const baseUrl = process.env.API_URL
 
   if (!baseUrl) {
-    throw new Error("Failed to upload image")
+    throw new ActionError("Failed to upload image")
   }
 
   const uploadFormData = new FormData()
@@ -37,23 +39,30 @@ export async function uploadImage(formData: FormData): Promise<string> {
   })
 
   if (response.status === 401) {
-    throw new Error("Unauthorized")
+    throw new ActionError("Unauthorized")
   }
 
   if (response.status === 400) {
-    throw new Error("Invalid image file")
+    throw new ActionError("Invalid image file")
   }
 
   if (!response.ok) {
-    throw new Error("Failed to upload image")
+    throw new ActionError("Failed to upload image")
   }
 
   const data = (await response.json()) as UploadImageResponse
   const url = data.url ?? data.payload?.url
 
   if (!url) {
-    throw new Error("Failed to upload image")
+    throw new ActionError("Failed to upload image")
   }
 
   return url
+}
+
+// Actions
+// Exported actions return an ActionResult instead of throwing (see
+// shared/lib/action-result.ts).
+export async function uploadImage(formData: FormData) {
+  return runAction(() => uploadImageOrThrow(formData))
 }
