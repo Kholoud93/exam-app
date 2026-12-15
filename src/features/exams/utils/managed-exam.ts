@@ -12,7 +12,6 @@ export function toManagedExamQuestion(
   return {
     id: question.id,
     title: question.text,
-    active: true,
     answers: (question.answers ?? []).map((answer) => ({
       id: answer.id,
       body: answer.text,
