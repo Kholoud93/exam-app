@@ -7,6 +7,13 @@ const nextConfig: NextConfig = {
   // API layer uses axios.
   partialPrefetching: false,
   experimental: {
+    // Client router cache: reuse a visited dynamic page for 30s instead of
+    // refetching it on every navigation (the default is 0). Safe because our
+    // Server Actions call updateTag/revalidatePath or set cookies, and each of
+    // those clears this cache, so a user never sees their own stale change.
+    staleTimes: {
+      dynamic: 30,
+    },
     serverActions: {
       bodySizeLimit: "6mb",
     },
