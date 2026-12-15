@@ -3,6 +3,7 @@ import { notFound } from "next/navigation"
 import { ExamForm } from "@/features/exams/components/exam-form"
 import { getDiplomas } from "@/features/diplomas/api/diplomas.queries"
 import { getExamById } from "@/features/exams/api/exams.queries"
+import { toManagedExam } from "@/features/exams/utils/managed-exam"
 
 // Types
 type EditExamPageProps = {
@@ -22,20 +23,7 @@ export default async function EditExamPage({ params }: EditExamPageProps) {
     notFound()
   }
 
-  const exam = {
-    id: examApi.id,
-    title: examApi.title,
-    description: examApi.description ?? "",
-    diplomaId: examApi.diplomaId,
-    diplomaTitle: examApi.diploma?.title ?? "",
-    questionCount: examApi.questionsCount,
-    durationMinutes: examApi.duration,
-    imageSrc: examApi.image ?? "",
-    status: "published" as const,
-    availability: "available" as const,
-    createdAt: examApi.createdAt,
-    questions: [],
-  }
+  const exam = toManagedExam(examApi)
 
   const diplomas = diplomasResult.data.map((diploma) => ({
     id: diploma.id,

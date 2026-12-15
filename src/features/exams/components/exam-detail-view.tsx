@@ -5,7 +5,6 @@ import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
-  Ban,
   ExternalLink,
   Eye,
   MoreVertical,
@@ -31,7 +30,6 @@ export function ExamDetailView({ exam }: ExamDetailViewProps) {
   const router = useRouter()
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [openQuestionId, setOpenQuestionId] = useState<string | null>(null)
-  const [isPublished, setIsPublished] = useState(exam.status === "published")
 
   // Render
   return (
@@ -40,15 +38,6 @@ export function ExamDetailView({ exam }: ExamDetailViewProps) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <ExamBreadcrumb current={exam.title} />
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            variant="secondary"
-            className="h-9 gap-1.5 px-3"
-            onClick={() => setIsPublished((value) => !value)}
-          >
-            <Ban className="size-4" aria-hidden="true" />
-            {isPublished ? "Unpublish" : "Publish"}
-          </Button>
           <Button
             nativeButton={false}
             render={<Link href={`/exams/${exam.id}/edit`} />}

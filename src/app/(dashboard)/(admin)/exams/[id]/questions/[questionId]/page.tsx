@@ -3,6 +3,10 @@ import { notFound } from "next/navigation"
 import { QuestionDetailView } from "@/features/exams/components/question-detail-view"
 import { getExamById } from "@/features/exams/api/exams.queries"
 import { getQuestionById } from "@/features/exams/api/questions.queries"
+import {
+  toManagedExam,
+  toManagedExamQuestion,
+} from "@/features/exams/utils/managed-exam"
 
 // Types
 type QuestionDetailsPageProps = {
@@ -24,31 +28,9 @@ export default async function QuestionDetailsPage({
     notFound()
   }
 
-  const exam = {
-    id: examApi.id,
-    title: examApi.title,
-    description: examApi.description ?? "",
-    diplomaId: examApi.diplomaId,
-    diplomaTitle: examApi.diploma?.title ?? "",
-    questionCount: examApi.questionsCount,
-    durationMinutes: examApi.duration,
-    imageSrc: examApi.image ?? "",
-    status: "published" as const,
-    availability: "available" as const,
-    createdAt: examApi.createdAt,
-    questions: [],
-  }
+  const exam = toManagedExam(examApi)
 
-  const question = {
-    id: questionApi.id,
-    title: questionApi.text,
-    active: true,
-    answers: (questionApi.answers ?? []).map((answer) => ({
-      id: answer.id,
-      body: answer.text,
-      isCorrect: answer.isCorrect ?? false,
-    })),
-  }
+  const question = toManagedExamQuestion(questionApi)
 
   return <QuestionDetailView exam={exam} question={question} />
 }

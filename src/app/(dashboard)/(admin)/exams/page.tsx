@@ -8,6 +8,7 @@ import {
   toExamsApiParams,
   toExamsSearch,
 } from "@/features/exams/utils/exams-query"
+import { toManagedExam } from "@/features/exams/utils/managed-exam"
 
 // Types
 type ExamsPageProps = {
@@ -33,20 +34,7 @@ export default async function ExamsPage({ searchParams }: ExamsPageProps) {
     redirect(`/exams${toExamsSearch({ ...query, page: lastPage })}`)
   }
 
-  const exams = result.data.map((exam) => ({
-    id: exam.id,
-    title: exam.title,
-    description: exam.description ?? "",
-    diplomaId: exam.diplomaId,
-    diplomaTitle: exam.diploma?.title ?? "",
-    questionCount: exam.questionsCount,
-    durationMinutes: exam.duration,
-    imageSrc: exam.image ?? "",
-    status: "published" as const,
-    availability: "available" as const,
-    createdAt: exam.createdAt,
-    questions: [],
-  }))
+  const exams = result.data.map((exam) => toManagedExam(exam))
 
   return (
     <ExamsManagement
