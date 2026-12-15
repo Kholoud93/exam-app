@@ -20,7 +20,10 @@ const inter = Inter({
 
 // Metadata
 export const metadata: Metadata = {
-  title: "Exam App",
+  title: {
+    default: "Exam App",
+    template: "%s | Exam App",
+  },
   description: "Smart exam platform for tailored diplomas and focused assessments",
 };
 

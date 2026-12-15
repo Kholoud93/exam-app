@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { ExamDetailView } from "@/features/exams/components/exam-detail-view"
@@ -7,6 +8,16 @@ import { getQuestionsByExam } from "@/features/exams/api/questions.queries"
 // Types
 type ExamDetailsPageProps = {
   params: Promise<{ id: string }>
+}
+
+// Metadata
+export async function generateMetadata({
+  params,
+}: ExamDetailsPageProps): Promise<Metadata> {
+  const { id } = await params
+  const exam = await getExamById(id).catch(() => null)
+
+  return { title: exam?.title ?? "Exam" }
 }
 
 // Page

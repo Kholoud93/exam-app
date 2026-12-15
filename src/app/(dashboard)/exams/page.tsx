@@ -1,5 +1,12 @@
+import type { Metadata } from "next"
+
 import { ExamsManagement } from "@/features/exams/components/exams-management"
 import { getExams } from "@/features/exams/api/exams.queries"
+
+// Metadata
+export const metadata: Metadata = {
+  title: "Exams",
+}
 
 // Page
 export default async function ExamsPage() {

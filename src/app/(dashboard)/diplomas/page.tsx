@@ -1,5 +1,12 @@
+import type { Metadata } from "next"
+
 import { DiplomasManagement } from "@/features/diplomas/components/diplomas-management"
 import { getDiplomas } from "@/features/diplomas/api/diplomas.queries"
+
+// Metadata
+export const metadata: Metadata = {
+  title: "Diplomas",
+}
 
 // Page
 export default async function DiplomasPage() {

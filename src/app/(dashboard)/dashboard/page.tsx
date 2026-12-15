@@ -1,8 +1,14 @@
+import type { Metadata } from "next"
 import { Suspense } from "react"
 
 import { DiplomaCard } from "@/features/diplomas/components/diploma-card"
 import { DiplomasHeader } from "@/features/diplomas/components/diplomas-header"
 import { getDiplomas } from "@/features/diplomas/api/diplomas.queries"
+
+// Metadata
+export const metadata: Metadata = {
+  title: "Dashboard",
+}
 
 // Fallback
 function DiplomasGridFallback() {
