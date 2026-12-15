@@ -12,7 +12,7 @@ import { Button } from "@/shared/components/ui/button"
 import {
   formatAuditDate,
   formatAuditTime,
-} from "@/features/audit-log/data/audit-logs"
+} from "@/features/audit-log/utils/audit-log-format"
 import type { AuditLogEntry } from "@/features/audit-log/types/audit-log.types"
 
 // Props

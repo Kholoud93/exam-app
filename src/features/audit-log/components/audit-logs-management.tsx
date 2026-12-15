@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useState, useTransition } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
@@ -10,6 +10,7 @@ import {
   Copy,
   Eye,
   MoreVertical,
+  Search,
   Trash2,
 } from "lucide-react"
 
@@ -18,148 +19,90 @@ import { AuditLogActionBadge } from "@/features/audit-log/components/audit-log-a
 import { ClearAuditLogsModal } from "@/features/audit-log/components/clear-audit-logs-modal"
 import { DeleteAuditLogModal } from "@/features/audit-log/components/delete-audit-log-modal"
 import { Button } from "@/shared/components/ui/button"
-import { formatAuditDateTime } from "@/features/audit-log/data/audit-logs"
+import { Input } from "@/shared/components/ui/input"
+import type { PaginationMetadata } from "@/features/diplomas/types/diploma.types"
 import type {
   AuditAction,
   AuditCategory,
   AuditLogEntry,
 } from "@/features/audit-log/types/audit-log.types"
+import {
+  AUDIT_ACTION_LABELS,
+  AUDIT_CATEGORY_LABELS,
+  formatAuditDateTime,
+} from "@/features/audit-log/utils/audit-log-format"
+import {
+  AUDIT_LOG_SORT_LABELS,
+  toAuditLogsSearch,
+  type AuditLogSort,
+  type AuditLogsQuery,
+} from "@/features/audit-log/utils/audit-log-query"
 import { cn } from "@/lib/utils"
 
 // Types
-type SortOption =
-  | "action-asc"
-  | "action-desc"
-  | "user-asc"
-  | "user-desc"
-  | "entity-asc"
-  | "entity-desc"
-  | "newest"
-  | "oldest"
-
-type CategoryFilter = "all" | AuditCategory
-type ActionFilter = "all" | AuditAction
+type CategoryFilter = AuditLogsQuery["category"]
+type ActionFilter = AuditLogsQuery["action"]
 
 // Props
 type AuditLogsManagementProps = {
   logs: AuditLogEntry[]
+  query: AuditLogsQuery
+  pagination: PaginationMetadata
 }
 
 // Constants
-const PAGE_SIZE = 10
-
-const SORT_LABELS: Record<SortOption, string> = {
-  "action-asc": "Action (ascending)",
-  "action-desc": "Action (descending)",
-  "user-asc": "User (ascending)",
-  "user-desc": "User (descending)",
-  "entity-asc": "Entity (ascending)",
-  "entity-desc": "Entity (descending)",
-  newest: "Newest",
-  oldest: "Oldest",
-}
-
-const CATEGORIES: AuditCategory[] = [
-  "Diplomas",
-  "Exams",
-  "Questions",
-  "Users",
-]
-
-const ACTIONS: AuditAction[] = ["CREATE", "UPDATE", "DELETE"]
+const CATEGORIES = Object.keys(AUDIT_CATEGORY_LABELS) as AuditCategory[]
+const ACTIONS = Object.keys(AUDIT_ACTION_LABELS) as AuditAction[]
 
 // Component
-export function AuditLogsManagement({ logs }: AuditLogsManagementProps) {
-  const router = useRouter()
-
+// The server already searched, filtered, sorted and paged the logs; this
+// component only changes the URL, which makes the page fetch again.
+export function AuditLogsManagement({
+  logs,
+  query,
+  pagination,
+}: AuditLogsManagementProps) {
   // State
-  const [entries, setEntries] = useState(logs)
-  const [categoryInput, setCategoryInput] = useState<CategoryFilter>("all")
-  const [appliedCategory, setAppliedCategory] =
-    useState<CategoryFilter>("all")
-  const [actionInput, setActionInput] = useState<ActionFilter>("all")
-  const [appliedAction, setAppliedAction] = useState<ActionFilter>("all")
-  const [userInput, setUserInput] = useState("all")
-  const [appliedUser, setAppliedUser] = useState("all")
+  const router = useRouter()
+  const [isPending, startTransition] = useTransition()
+  const [searchInput, setSearchInput] = useState(query.search)
+  const [categoryInput, setCategoryInput] = useState<CategoryFilter>(
+    query.category
+  )
+  const [actionInput, setActionInput] = useState<ActionFilter>(query.action)
   const [filtersOpen, setFiltersOpen] = useState(true)
-  const [sortOption, setSortOption] = useState<SortOption>("newest")
   const [sortOpen, setSortOpen] = useState(false)
   const [openRowId, setOpenRowId] = useState<string | null>(null)
-  const [page, setPage] = useState(1)
   const [clearOpen, setClearOpen] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<AuditLogEntry | null>(null)
   const [copiedId, setCopiedId] = useState<string | null>(null)
 
-  const users = useMemo(() => {
-    const names = new Set(logs.map((entry) => entry.user.name))
-    return Array.from(names).sort((a, b) => a.localeCompare(b))
-  }, [logs])
-
-  const filteredLogs = useMemo(() => {
-    const next = entries.filter((entry) => {
-      const matchesCategory =
-        appliedCategory === "all" || entry.category === appliedCategory
-      const matchesAction =
-        appliedAction === "all" || entry.action === appliedAction
-      const matchesUser =
-        appliedUser === "all" || entry.user.name === appliedUser
-      return matchesCategory && matchesAction && matchesUser
-    })
-
-    next.sort((a, b) => {
-      if (sortOption === "action-asc") {
-        return a.action.localeCompare(b.action)
-      }
-      if (sortOption === "action-desc") {
-        return b.action.localeCompare(a.action)
-      }
-      if (sortOption === "user-asc") {
-        return a.user.name.localeCompare(b.user.name)
-      }
-      if (sortOption === "user-desc") {
-        return b.user.name.localeCompare(a.user.name)
-      }
-      if (sortOption === "entity-asc") {
-        return a.entityType.localeCompare(b.entityType)
-      }
-      if (sortOption === "entity-desc") {
-        return b.entityType.localeCompare(a.entityType)
-      }
-      if (sortOption === "oldest") {
-        return (
-          new Date(a.occurredAt).getTime() - new Date(b.occurredAt).getTime()
-        )
-      }
-      return (
-        new Date(b.occurredAt).getTime() - new Date(a.occurredAt).getTime()
-      )
-    })
-
-    return next
-  }, [appliedAction, appliedCategory, appliedUser, entries, sortOption])
-
-  const totalPages = Math.max(1, Math.ceil(filteredLogs.length / PAGE_SIZE))
-  const currentPage = Math.min(page, totalPages)
-  const startIndex = (currentPage - 1) * PAGE_SIZE
-  const endIndex = Math.min(startIndex + PAGE_SIZE, filteredLogs.length)
-  const pageItems = filteredLogs.slice(startIndex, endIndex)
+  // Helpers
+  const currentPage = pagination.page
+  const totalPages = Math.max(1, pagination.totalPages)
+  const startIndex = (currentPage - 1) * pagination.limit
+  const endIndex = startIndex + logs.length
 
   // Handlers
+  function navigate(next: Partial<AuditLogsQuery>) {
+    const search = toAuditLogsSearch({ ...query, ...next })
+
+    startTransition(() => {
+      router.push(`/audit-log${search}`)
+    })
+  }
+
   function applyFilters() {
-    setAppliedCategory(categoryInput)
-    setAppliedAction(actionInput)
-    setAppliedUser(userInput)
-    setPage(1)
+    navigate({
+      search: searchInput.trim(),
+      category: categoryInput,
+      action: actionInput,
+      page: 1,
+    })
   }
 
   function clearFilters() {
-    setCategoryInput("all")
-    setAppliedCategory("all")
-    setActionInput("all")
-    setAppliedAction("all")
-    setUserInput("all")
-    setAppliedUser("all")
-    setPage(1)
+    navigate({ search: "", category: "all", action: "all", page: 1 })
   }
 
   async function copyEntityId(entityId: string) {
@@ -185,26 +128,27 @@ export function AuditLogsManagement({ logs }: AuditLogsManagementProps) {
               className="rounded-md p-1 hover:bg-muted disabled:opacity-40"
               aria-label="Previous page"
               disabled={currentPage <= 1}
-              onClick={() => setPage((value) => Math.max(1, value - 1))}
+              onClick={() => navigate({ page: currentPage - 1 })}
             >
               <ChevronLeft className="size-4" aria-hidden="true" />
             </button>
             <span>
-              {filteredLogs.length === 0
-                ? "0 - 0 of 0"
-                : `${startIndex + 1} - ${endIndex} of ${filteredLogs.length}`}
+              {logs.length === 0
+                ? `0 - 0 of ${pagination.total}`
+                : `${startIndex + 1} - ${endIndex} of ${pagination.total}`}
             </span>
             <button
               type="button"
               className="rounded-md p-1 hover:bg-muted disabled:opacity-40"
               aria-label="Next page"
               disabled={currentPage >= totalPages}
-              onClick={() =>
-                setPage((value) => Math.min(totalPages, value + 1))
-              }
+              onClick={() => navigate({ page: currentPage + 1 })}
             >
               <ChevronRight className="size-4" aria-hidden="true" />
             </button>
+            <span className="ms-2">
+              Page {currentPage} of {totalPages}
+            </span>
           </div>
         </div>
 
@@ -213,7 +157,7 @@ export function AuditLogsManagement({ logs }: AuditLogsManagementProps) {
           variant="destructive"
           className="h-9 w-full px-4 sm:w-auto"
           onClick={() => setClearOpen(true)}
-          disabled={entries.length === 0}
+          disabled={pagination.total === 0}
         >
           Clear All Logs
         </Button>
@@ -233,7 +177,21 @@ export function AuditLogsManagement({ logs }: AuditLogsManagementProps) {
 
         {filtersOpen ? (
           <div className="space-y-4 border-b border-border/70 p-4 sm:p-5">
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="relative">
+              <Search
+                className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <Input
+                value={searchInput}
+                onChange={(event) => setSearchInput(event.target.value)}
+                placeholder="Search by user or entity."
+                className="h-10 ps-9"
+                aria-label="Search by user or entity"
+              />
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label htmlFor="audit-category" className="sr-only">
                   Category
@@ -249,7 +207,7 @@ export function AuditLogsManagement({ logs }: AuditLogsManagementProps) {
                   <option value="all">Category</option>
                   {CATEGORIES.map((category) => (
                     <option key={category} value={category}>
-                      {category}
+                      {AUDIT_CATEGORY_LABELS[category]}
                     </option>
                   ))}
                 </select>
@@ -269,25 +227,7 @@ export function AuditLogsManagement({ logs }: AuditLogsManagementProps) {
                   <option value="all">Action</option>
                   {ACTIONS.map((action) => (
                     <option key={action} value={action}>
-                      {action}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label htmlFor="audit-user" className="sr-only">
-                  User
-                </label>
-                <select
-                  id="audit-user"
-                  value={userInput}
-                  onChange={(event) => setUserInput(event.target.value)}
-                  className="h-10 w-full rounded-lg border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-                >
-                  <option value="all">User</option>
-                  {users.map((user) => (
-                    <option key={user} value={user}>
-                      {user}
+                      {AUDIT_ACTION_LABELS[action]}
                     </option>
                   ))}
                 </select>
@@ -311,7 +251,13 @@ export function AuditLogsManagement({ logs }: AuditLogsManagementProps) {
         ) : null}
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[920px] border-collapse text-start">
+          <table
+            aria-busy={isPending}
+            className={cn(
+              "w-full min-w-[920px] border-collapse text-start transition-opacity",
+              isPending && "opacity-60"
+            )}
+          >
             <thead>
               <tr className="border-b border-border/70 text-xs uppercase tracking-wide text-muted-foreground">
                 <th className="px-5 py-3 font-medium">Action</th>
@@ -336,23 +282,22 @@ export function AuditLogsManagement({ logs }: AuditLogsManagementProps) {
                   </button>
                   {sortOpen ? (
                     <div className="absolute end-5 top-full z-20 mt-1 w-56 rounded-lg border border-border bg-background p-1 shadow-lg">
-                      {(Object.keys(SORT_LABELS) as SortOption[]).map(
+                      {(Object.keys(AUDIT_LOG_SORT_LABELS) as AuditLogSort[]).map(
                         (option) => (
                           <button
                             key={option}
                             type="button"
                             className={cn(
                               "flex w-full rounded-md px-3 py-2 text-start text-xs font-medium normal-case tracking-normal transition-colors hover:bg-muted",
-                              sortOption === option &&
+                              query.sort === option &&
                                 "bg-primary/10 text-primary"
                             )}
                             onClick={() => {
-                              setSortOption(option)
                               setSortOpen(false)
-                              setPage(1)
+                              navigate({ sort: option, page: 1 })
                             }}
                           >
-                            {SORT_LABELS[option]}
+                            {AUDIT_LOG_SORT_LABELS[option]}
                           </button>
                         )
                       )}
@@ -362,7 +307,7 @@ export function AuditLogsManagement({ logs }: AuditLogsManagementProps) {
               </tr>
             </thead>
             <tbody>
-              {pageItems.map((entry) => (
+              {logs.map((entry) => (
                 <tr
                   key={entry.id}
                   className="border-b border-border/60 last:border-b-0"
@@ -460,7 +405,7 @@ export function AuditLogsManagement({ logs }: AuditLogsManagementProps) {
                 </tr>
               ))}
 
-              {pageItems.length === 0 ? (
+              {logs.length === 0 ? (
                 <tr>
                   <td
                     colSpan={5}
@@ -478,11 +423,7 @@ export function AuditLogsManagement({ logs }: AuditLogsManagementProps) {
       {clearOpen ? (
         <ClearAuditLogsModal
           onClose={() => setClearOpen(false)}
-          onConfirm={() => {
-            setEntries([])
-            setClearOpen(false)
-            setPage(1)
-          }}
+          onConfirm={() => setClearOpen(false)}
         />
       ) : null}
 
@@ -490,13 +431,7 @@ export function AuditLogsManagement({ logs }: AuditLogsManagementProps) {
         <DeleteAuditLogModal
           title={deleteTarget.title}
           onClose={() => setDeleteTarget(null)}
-          onConfirm={() => {
-            setEntries((current) =>
-              current.filter((entry) => entry.id !== deleteTarget.id)
-            )
-            setDeleteTarget(null)
-            router.refresh()
-          }}
+          onConfirm={() => setDeleteTarget(null)}
         />
       ) : null}
     </div>
