@@ -423,12 +423,19 @@ export function AuditLogsManagement({
       {clearOpen ? (
         <ClearAuditLogsModal
           onClose={() => setClearOpen(false)}
-          onConfirm={() => setClearOpen(false)}
+          onConfirm={() => {
+            setClearOpen(false)
+            // Nothing is left to filter or page through.
+            startTransition(() => {
+              router.push("/audit-log")
+            })
+          }}
         />
       ) : null}
 
       {deleteTarget ? (
         <DeleteAuditLogModal
+          id={deleteTarget.id}
           title={deleteTarget.title}
           onClose={() => setDeleteTarget(null)}
           onConfirm={() => setDeleteTarget(null)}

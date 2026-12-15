@@ -45,6 +45,10 @@ export type GetAuditLogByIdResponse = {
   }
 }
 
+export type DeleteAuditLogResponse = {
+  message?: string
+}
+
 export type ClearAuditLogsResponse = {
   payload?: {
     deletedCount?: number
