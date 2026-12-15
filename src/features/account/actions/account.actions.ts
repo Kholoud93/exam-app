@@ -2,7 +2,7 @@
 
 import { isAxiosError } from "axios"
 
-import { clearAuthCookie } from "@/features/auth/actions/auth.actions"
+import { clearAuthCookie } from "@/features/auth/utils/auth-session"
 import { axiosInstance } from "@/shared/services/axios"
 import { getAccessToken } from "@/shared/lib/auth/get-access-token"
 import type { AuthUser } from "@/features/auth/types/auth.types"
