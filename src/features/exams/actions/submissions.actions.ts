@@ -3,6 +3,8 @@
 import { isAxiosError } from "axios"
 
 import { axiosInstance } from "@/shared/services/axios"
+import { ActionError } from "@/shared/lib/action-result"
+import { runAction } from "@/shared/lib/run-action"
 import { getAccessToken } from "@/shared/lib/auth/get-access-token"
 
 import type {
@@ -12,7 +14,7 @@ import type {
 } from "../types/submission.types"
 
 // API
-export async function submitExam(
+async function submitExamOrThrow(
   data: SubmitExamRequest
 ): Promise<SubmitExamPayload> {
   try {
@@ -30,7 +32,7 @@ export async function submitExam(
     const payload = response.data.payload
 
     if (!payload?.submission || !payload.analytics) {
-      throw new Error("Failed to submit exam")
+      throw new ActionError("Failed to submit exam")
     }
 
     return payload
@@ -39,24 +41,31 @@ export async function submitExam(
       const status = error.response?.status
 
       if (status === 401) {
-        throw new Error("Unauthorized")
+        throw new ActionError("Unauthorized")
       }
 
       if (status === 404) {
-        throw new Error("Exam not found")
+        throw new ActionError("Exam not found")
       }
 
       if (status === 400) {
-        throw new Error("Invalid submission data")
+        throw new ActionError("Invalid submission data")
       }
 
-      throw new Error("Failed to submit exam")
+      throw new ActionError("Failed to submit exam")
     }
 
     if (error instanceof Error) {
       throw error
     }
 
-    throw new Error("Failed to submit exam")
+    throw new ActionError("Failed to submit exam")
   }
+}
+
+// Actions
+// Exported actions return an ActionResult instead of throwing (see
+// shared/lib/action-result.ts).
+export async function submitExam(data: SubmitExamRequest) {
+  return runAction(() => submitExamOrThrow(data))
 }

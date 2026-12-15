@@ -12,6 +12,7 @@ import {
   type RegisterEmailFormValues,
 } from "@/features/auth/schemas/register.schema"
 import { sendEmailVerification } from "@/features/auth/actions/auth.actions"
+import { unwrap } from "@/shared/lib/action-result"
 
 // Props
 type RegisterEmailStepProps = {
@@ -33,7 +34,7 @@ export function RegisterEmailStep({ onNext }: RegisterEmailStepProps) {
     form.clearErrors("root.serverError")
 
     try {
-      await sendEmailVerification(values)
+      unwrap(await sendEmailVerification(values))
       onNext(values.email)
     } catch (error: unknown) {
       form.setError("root.serverError", {

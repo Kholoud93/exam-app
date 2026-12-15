@@ -16,6 +16,7 @@ import {
   changeEmailOtpSchema,
   type ChangeEmailOtpFormValues,
 } from "@/features/account/schemas/account.schema"
+import { unwrap } from "@/shared/lib/action-result"
 
 // Constants
 const OTP_LENGTH = 6
@@ -113,9 +114,11 @@ export function ChangeEmailOtpModal({
     form.clearErrors("root.serverError")
 
     try {
-      await confirmEmailChange({
-        code: values.code,
-      })
+      unwrap(
+        await confirmEmailChange({
+          code: values.code,
+        })
+      )
 
       onVerified()
     } catch (error: unknown) {

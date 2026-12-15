@@ -13,6 +13,7 @@ import type {
   UserInfoFormValues,
 } from "@/features/auth/schemas/register.schema"
 import { register } from "@/features/auth/actions/auth.actions"
+import { unwrap } from "@/shared/lib/action-result"
 
 // Types
 type RegisterStep = 1 | 2 | 3 | 4
@@ -35,15 +36,17 @@ export function RegisterForm() {
 
     setPassword(values)
 
-    await register({
-      email,
-      username: userInfo.username,
-      firstName: userInfo.firstName,
-      lastName: userInfo.lastName,
-      phone: userInfo.phone,
-      password: values.password,
-      confirmPassword: values.confirmPassword,
-    })
+    unwrap(
+      await register({
+        email,
+        username: userInfo.username,
+        firstName: userInfo.firstName,
+        lastName: userInfo.lastName,
+        phone: userInfo.phone,
+        password: values.password,
+        confirmPassword: values.confirmPassword,
+      })
+    )
 
     router.push("/login")
   }

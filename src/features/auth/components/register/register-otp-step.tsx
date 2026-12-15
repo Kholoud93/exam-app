@@ -15,6 +15,7 @@ import {
   type OtpFormValues,
 } from "@/features/auth/schemas/register.schema"
 import { confirmEmailVerification } from "@/features/auth/actions/auth.actions"
+import { unwrap } from "@/shared/lib/action-result"
 
 // Constants
 const OTP_LENGTH = 6
@@ -113,7 +114,7 @@ export function RegisterOtpStep({
     form.clearErrors("root.serverError")
 
     try {
-      await confirmEmailVerification({ email, code: values.code })
+      unwrap(await confirmEmailVerification({ email, code: values.code }))
       onVerify()
     } catch (error: unknown) {
       form.setError("root.serverError", {

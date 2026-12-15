@@ -12,6 +12,7 @@ import {
   type AccountProfileFormValues,
 } from "@/features/account/schemas/account.schema"
 import type { AuthUser } from "@/features/auth/types/auth.types"
+import { unwrap } from "@/shared/lib/action-result"
 
 // Helpers
 function toLocalEgyptianPhone(phone: string) {
@@ -63,11 +64,13 @@ export function AccountProfileForm({
 
     try {
       const phone = toLocalEgyptianPhone(values.phone)
-      const updatedUser = await updateProfile({
-        firstName: values.firstName,
-        lastName: values.lastName,
-        phone,
-      })
+      const updatedUser = unwrap(
+        await updateProfile({
+          firstName: values.firstName,
+          lastName: values.lastName,
+          phone,
+        })
+      )
 
       form.reset(toProfileFormValues(updatedUser))
     } catch (error: unknown) {

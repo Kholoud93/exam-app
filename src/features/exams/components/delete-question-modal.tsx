@@ -5,6 +5,7 @@ import { TriangleAlert, X } from "lucide-react"
 
 import { Button } from "@/shared/components/ui/button"
 import { deleteQuestion } from "@/features/exams/actions/questions.actions"
+import { unwrap } from "@/shared/lib/action-result"
 
 // Props
 type DeleteQuestionModalProps = {
@@ -31,7 +32,7 @@ export function DeleteQuestionModal({
     setIsDeleting(true)
 
     try {
-      await deleteQuestion(id)
+      unwrap(await deleteQuestion(id))
       onConfirm()
     } catch (deleteError: unknown) {
       setError(

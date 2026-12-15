@@ -4,18 +4,14 @@ import { revalidatePath } from "next/cache"
 import { isAxiosError } from "axios"
 
 import { axiosInstance } from "@/shared/services/axios"
+import { ActionError } from "@/shared/lib/action-result"
+import { runAction } from "@/shared/lib/run-action"
 import { getAccessToken } from "@/shared/lib/auth/get-access-token"
 
 import type {
   ClearAuditLogsResponse,
   DeleteAuditLogResponse,
 } from "../types/audit-log.types"
-
-// Types
-// Errors thrown from a Server Action lose their message in production (the
-// client only gets a generic React error), so these actions return the
-// message instead of throwing it.
-export type AuditLogActionResult = { ok: true } | { ok: false; error: string }
 
 // Helpers
 // The audit log pages are not cached with "use cache", so there is no tag to
@@ -25,35 +21,30 @@ function refreshAuditLogPages() {
   revalidatePath("/audit-log", "layout")
 }
 
-function toErrorResult(error: unknown, fallback: string): AuditLogActionResult {
+function toAuditLogError(error: unknown, fallback: string): Error {
   if (isAxiosError(error)) {
     const status = error.response?.status
 
     if (status === 401) {
-      return { ok: false, error: "Unauthorized" }
+      return new ActionError("Unauthorized")
     }
 
     if (status === 403) {
-      return { ok: false, error: "Admin access required" }
+      return new ActionError("Admin access required")
     }
 
     if (status === 404) {
-      return { ok: false, error: "Audit log entry not found" }
+      return new ActionError("Audit log entry not found")
     }
 
-    return { ok: false, error: fallback }
+    return new ActionError(fallback)
   }
 
-  return {
-    ok: false,
-    error: error instanceof Error ? error.message : fallback,
-  }
+  return error instanceof Error ? error : new ActionError(fallback)
 }
 
 // API
-export async function deleteAuditLog(
-  id: string
-): Promise<AuditLogActionResult> {
+async function deleteAuditLogOrThrow(id: string): Promise<void> {
   try {
     const token = await getAccessToken()
     await axiosInstance.delete<DeleteAuditLogResponse>(
@@ -66,17 +57,15 @@ export async function deleteAuditLog(
     )
 
     refreshAuditLogPages()
-
-    return { ok: true }
   } catch (error) {
-    return toErrorResult(error, "Failed to delete audit log entry")
+    throw toAuditLogError(error, "Failed to delete audit log entry")
   }
 }
 
-export async function clearAuditLogs(): Promise<AuditLogActionResult> {
+async function clearAuditLogsOrThrow(): Promise<number> {
   try {
     const token = await getAccessToken()
-    await axiosInstance.delete<ClearAuditLogsResponse>(
+    const response = await axiosInstance.delete<ClearAuditLogsResponse>(
       "/api/admin/audit-logs",
       {
         headers: {
@@ -87,8 +76,19 @@ export async function clearAuditLogs(): Promise<AuditLogActionResult> {
 
     refreshAuditLogPages()
 
-    return { ok: true }
+    return response.data.payload?.deletedCount ?? 0
   } catch (error) {
-    return toErrorResult(error, "Failed to clear audit logs")
+    throw toAuditLogError(error, "Failed to clear audit logs")
   }
+}
+
+// Actions
+// Exported actions return an ActionResult instead of throwing (see
+// shared/lib/action-result.ts).
+export async function deleteAuditLog(id: string) {
+  return runAction(() => deleteAuditLogOrThrow(id))
+}
+
+export async function clearAuditLogs() {
+  return runAction(() => clearAuditLogsOrThrow())
 }

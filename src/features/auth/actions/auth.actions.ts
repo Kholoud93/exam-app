@@ -3,6 +3,8 @@
 import { redirect } from "next/navigation"
 import { isAxiosError } from "axios"
 
+import { ActionError } from "@/shared/lib/action-result"
+import { runAction } from "@/shared/lib/run-action"
 import { axiosInstance } from "@/shared/services/axios"
 import {
   clearAuthCookie,
@@ -39,7 +41,9 @@ export async function logout() {
 }
 
 // Login
-export async function login(data: LoginRequest): Promise<{ user: AuthUser }> {
+async function loginOrThrow(
+  data: LoginRequest
+): Promise<{ user: AuthUser }> {
   try {
     const response = await axiosInstance.post<LoginApiResponse>(
       "/api/auth/login",
@@ -48,7 +52,7 @@ export async function login(data: LoginRequest): Promise<{ user: AuthUser }> {
     const payload = response.data.payload
 
     if (!payload?.token || !payload.user) {
-      throw new Error("Something went wrong")
+      throw new ActionError("Something went wrong")
     }
 
     await setAuthCookie(payload.token)
@@ -59,11 +63,11 @@ export async function login(data: LoginRequest): Promise<{ user: AuthUser }> {
       const status = error.response?.status
 
       if (status === 401) {
-        throw new Error("Invalid username or password")
+        throw new ActionError("Invalid username or password")
       }
 
       if (status === 403) {
-        throw new Error("Email not verified")
+        throw new ActionError("Email not verified")
       }
     }
 
@@ -71,12 +75,12 @@ export async function login(data: LoginRequest): Promise<{ user: AuthUser }> {
       throw error
     }
 
-    throw new Error("Something went wrong")
+    throw new ActionError("Something went wrong")
   }
 }
 
 // Send email verification
-export async function sendEmailVerification(
+async function sendEmailVerificationOrThrow(
   data: SendEmailVerificationRequest
 ) {
   try {
@@ -91,16 +95,16 @@ export async function sendEmailVerification(
       const status = error.response?.status
 
       if (status === 400) {
-        throw new Error("Invalid email address")
+        throw new ActionError("Invalid email address")
       }
     }
 
-    throw new Error("Something went wrong")
+    throw new ActionError("Something went wrong")
   }
 }
 
 // Confirm email verification
-export async function confirmEmailVerification(
+async function confirmEmailVerificationOrThrow(
   data: ConfirmEmailVerificationRequest
 ) {
   try {
@@ -114,16 +118,16 @@ export async function confirmEmailVerification(
       const status = error.response?.status
 
       if (status === 400) {
-        throw new Error("Invalid verification code")
+        throw new ActionError("Invalid verification code")
       }
     }
 
-    throw new Error("Something went wrong")
+    throw new ActionError("Something went wrong")
   }
 }
 
 // Register
-export async function register(data: RegisterRequest) {
+async function registerOrThrow(data: RegisterRequest) {
   try {
     const response = await axiosInstance.post<RegisterResponse>(
       "/api/auth/register",
@@ -135,20 +139,20 @@ export async function register(data: RegisterRequest) {
       const status = error.response?.status
 
       if (status === 400) {
-        throw new Error("Validation error or email not verified")
+        throw new ActionError("Validation error or email not verified")
       }
 
       if (status === 409) {
-        throw new Error("Username or email already registered")
+        throw new ActionError("Username or email already registered")
       }
     }
 
-    throw new Error("Something went wrong")
+    throw new ActionError("Something went wrong")
   }
 }
 
 // Forgot password
-export async function forgotPassword(data: ForgotPasswordRequest) {
+async function forgotPasswordOrThrow(data: ForgotPasswordRequest) {
   try {
     const response = await axiosInstance.post<ForgotPasswordResponse>(
       "/api/auth/forgot-password",
@@ -156,12 +160,12 @@ export async function forgotPassword(data: ForgotPasswordRequest) {
     )
     return response.data
   } catch {
-    throw new Error("Something went wrong")
+    throw new ActionError("Something went wrong")
   }
 }
 
 // Reset password
-export async function resetPassword(data: ResetPasswordRequest) {
+async function resetPasswordOrThrow(data: ResetPasswordRequest) {
   try {
     const response = await axiosInstance.post<ResetPasswordResponse>(
       "/api/auth/reset-password",
@@ -169,6 +173,38 @@ export async function resetPassword(data: ResetPasswordRequest) {
     )
     return response.data
   } catch {
-    throw new Error("Something went wrong")
+    throw new ActionError("Something went wrong")
   }
+}
+
+// Actions
+// Exported actions return an ActionResult instead of throwing (see
+// shared/lib/action-result.ts). logout is left as is: it never fails, and
+// redirect() works by throwing.
+export async function login(data: LoginRequest) {
+  return runAction(() => loginOrThrow(data))
+}
+
+export async function sendEmailVerification(
+  data: SendEmailVerificationRequest
+) {
+  return runAction(() => sendEmailVerificationOrThrow(data))
+}
+
+export async function confirmEmailVerification(
+  data: ConfirmEmailVerificationRequest
+) {
+  return runAction(() => confirmEmailVerificationOrThrow(data))
+}
+
+export async function register(data: RegisterRequest) {
+  return runAction(() => registerOrThrow(data))
+}
+
+export async function forgotPassword(data: ForgotPasswordRequest) {
+  return runAction(() => forgotPasswordOrThrow(data))
+}
+
+export async function resetPassword(data: ResetPasswordRequest) {
+  return runAction(() => resetPasswordOrThrow(data))
 }
