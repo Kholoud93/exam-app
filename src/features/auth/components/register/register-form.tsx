@@ -26,15 +26,12 @@ export function RegisterForm() {
   const [step, setStep] = useState<RegisterStep>(1)
   const [email, setEmail] = useState("")
   const [userInfo, setUserInfo] = useState<UserInfoFormValues | null>(null)
-  const [password, setPassword] = useState<PasswordFormValues | null>(null)
 
   // Handlers
   async function handlePasswordSubmit(values: PasswordFormValues) {
     if (!userInfo) {
       throw new Error("User info is required")
     }
-
-    setPassword(values)
 
     unwrap(
       await register({
