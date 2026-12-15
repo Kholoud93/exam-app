@@ -1,11 +1,14 @@
 "use client"
 
+import { useState } from "react"
 import { TriangleAlert, X } from "lucide-react"
 
 import { Button } from "@/shared/components/ui/button"
+import { deleteAuditLog } from "@/features/audit-log/actions/audit-logs.actions"
 
 // Props
 type DeleteAuditLogModalProps = {
+  id: string
   title: string
   onClose: () => void
   onConfirm: () => void
@@ -13,10 +16,32 @@ type DeleteAuditLogModalProps = {
 
 // Component
 export function DeleteAuditLogModal({
+  id,
   title,
   onClose,
   onConfirm,
 }: DeleteAuditLogModalProps) {
+  // State
+  const [isBusy, setIsBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  // Handlers
+  async function handleConfirm() {
+    setError(null)
+    setIsBusy(true)
+
+    const result = await deleteAuditLog(id)
+
+    setIsBusy(false)
+
+    if (!result.ok) {
+      setError(result.error)
+      return
+    }
+
+    onConfirm()
+  }
+
   // Render
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -25,6 +50,7 @@ export function DeleteAuditLogModal({
         className="absolute inset-0 bg-foreground/40"
         aria-label="Close dialog backdrop"
         onClick={onClose}
+        disabled={isBusy}
       />
       <div
         role="dialog"
@@ -37,6 +63,7 @@ export function DeleteAuditLogModal({
           onClick={onClose}
           className="absolute end-4 top-4 rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           aria-label="Close"
+          disabled={isBusy}
         >
           <X className="size-4" aria-hidden="true" />
         </button>
@@ -59,12 +86,30 @@ export function DeleteAuditLogModal({
             </p>
           </div>
 
+          {error ? (
+            <p className="w-full rounded-md border border-destructive bg-destructive/10 p-2 text-sm text-destructive">
+              {error}
+            </p>
+          ) : null}
+
           <div className="grid w-full grid-cols-2 gap-3 pt-2">
-            <Button type="button" variant="secondary" onClick={onClose}>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={onClose}
+              disabled={isBusy}
+            >
               Cancel
             </Button>
-            <Button type="button" variant="destructive" onClick={onConfirm}>
-              Yes, delete
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={() => {
+                void handleConfirm()
+              }}
+              disabled={isBusy}
+            >
+              {isBusy ? "Deleting..." : "Yes, delete"}
             </Button>
           </div>
         </div>

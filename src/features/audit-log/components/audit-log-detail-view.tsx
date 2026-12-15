@@ -142,6 +142,7 @@ export function AuditLogDetailView({ entry }: AuditLogDetailViewProps) {
 
       {deleteOpen ? (
         <DeleteAuditLogModal
+          id={entry.id}
           title={entry.title}
           onClose={() => setDeleteOpen(false)}
           onConfirm={() => {
