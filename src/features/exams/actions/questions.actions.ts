@@ -1,5 +1,6 @@
 "use server"
 
+import { revalidatePath } from "next/cache"
 import { isAxiosError } from "axios"
 
 import { axiosInstance } from "@/shared/services/axios"
@@ -64,6 +65,8 @@ export async function createQuestion(
       }
     )
 
+    revalidatePath("/exams", "layout")
+
     const question = getQuestionFromMutationResponse(response.data)
 
     if (question) {
@@ -119,6 +122,8 @@ export async function createQuestionsBulk(
         },
       }
     )
+
+    revalidatePath("/exams", "layout")
 
     const questions =
       response.data.questions ?? response.data.payload?.questions
@@ -177,6 +182,8 @@ export async function updateQuestion(
       }
     )
 
+    revalidatePath("/exams", "layout")
+
     const question = getQuestionFromMutationResponse(response.data)
 
     if (question) {
@@ -226,6 +233,8 @@ export async function deleteQuestion(id: string): Promise<string> {
         },
       }
     )
+
+    revalidatePath("/exams", "layout")
 
     return response.data.message ?? "Question deleted"
   } catch (error) {

@@ -1,5 +1,6 @@
 "use server"
 
+import { revalidatePath } from "next/cache"
 import { isAxiosError } from "axios"
 
 import { clearAuthCookie } from "@/features/auth/utils/auth-session"
@@ -111,6 +112,8 @@ export async function updateProfile(data: UpdateProfileRequest) {
         },
       }
     )
+
+    revalidatePath("/", "layout")
 
     const user = getUserFromProfileResponse(response.data)
 
@@ -236,6 +239,8 @@ export async function confirmEmailChange(data: ConfirmEmailChangeRequest) {
         },
       }
     )
+
+    revalidatePath("/", "layout")
 
     const { user, message } = getConfirmEmailResult(response.data)
 

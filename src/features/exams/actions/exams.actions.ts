@@ -1,5 +1,6 @@
 "use server"
 
+import { revalidatePath } from "next/cache"
 import { isAxiosError } from "axios"
 
 import { axiosInstance } from "@/shared/services/axios"
@@ -25,6 +26,15 @@ type ExamMutationApiResponse = CreateExamResponse &
     }
   }
 
+// Cache
+// Exams are not stored in a "use cache" entry, so there is no tag to
+// update; revalidatePath re-renders the pages that show exams and clears
+// the client router cache for them.
+function revalidateExamPages() {
+  revalidatePath("/exams", "layout")
+  revalidatePath("/diplomas/[id]/exams", "page")
+}
+
 // Helpers
 function getExamFromMutationResponse(data: ExamMutationApiResponse) {
   return data.exam ?? data.payload?.exam
@@ -43,6 +53,8 @@ export async function createExam(data: CreateExamRequest): Promise<ExamApi> {
         },
       }
     )
+
+    revalidateExamPages()
 
     const exam = getExamFromMutationResponse(response.data)
 
@@ -94,6 +106,8 @@ export async function updateExam(
       }
     )
 
+    revalidateExamPages()
+
     const exam = getExamFromMutationResponse(response.data)
 
     if (exam) {
@@ -139,6 +153,8 @@ export async function deleteExam(id: string): Promise<string> {
         },
       }
     )
+
+    revalidateExamPages()
 
     return response.data.message ?? "Exam deleted"
   } catch (error) {
