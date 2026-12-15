@@ -4,9 +4,9 @@ import { useState } from "react"
 import Link from "next/link"
 import { ArrowRight, CircleHelp, Clock } from "lucide-react"
 
-import { ExamIcon } from "@/features/exams/components/exam-icon"
+import { ExamImage } from "@/features/exams/components/exam-image"
 import { Button } from "@/shared/components/ui/button"
-import type { ExamData } from "@/features/exams/data/frontend-exams"
+import type { ExamData } from "@/features/exams/types/exam-session.types"
 import { cn } from "@/lib/utils"
 
 // Props
@@ -37,7 +37,7 @@ export function ExamCard({ exam, diplomaId }: ExamCardProps) {
       }}
     >
       <div className="flex gap-4">
-        <ExamIcon name={exam.icon} title={exam.title} />
+        <ExamImage src={exam.imageSrc} title={exam.title} />
 
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex flex-wrap items-start justify-between gap-2">

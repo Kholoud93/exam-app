@@ -6,6 +6,7 @@ import { ExamQuiz } from "@/features/exams/components/exam-quiz"
 import { getDiplomaById } from "@/features/diplomas/api/diplomas.queries"
 import { getExamById } from "@/features/exams/api/exams.queries"
 import { getQuestionsByExam } from "@/features/exams/api/questions.queries"
+import { toExamData } from "@/features/exams/utils/exam-data"
 
 // Types
 type ExamTakePageProps = {
@@ -50,15 +51,7 @@ export default async function ExamTakePage({
 
   const questionsApi = await getQuestionsByExam(id)
 
-  const exam = {
-    id: examApi.id,
-    title: examApi.title,
-    description: examApi.description ?? "",
-    questionCount: examApi.questionsCount,
-    durationMinutes: examApi.duration,
-    icon: "html" as const,
-    truncateDescription: true,
-  }
+  const exam = toExamData(examApi)
 
   const questions = questionsApi.map((question) => {
     const options = (question.answers ?? []).map((answer) => ({
