@@ -14,11 +14,15 @@ import type {
 } from "../types/exam.types"
 
 // Types
+// Query params of GET /api/exams (see the backend's Swagger docs).
 type GetExamsParams = {
   page?: number
   limit?: number
   search?: string
   diplomaId?: string
+  immutable?: boolean
+  sortBy?: "title" | "createdAt" | "questions"
+  sortOrder?: "asc" | "desc"
 }
 
 // API

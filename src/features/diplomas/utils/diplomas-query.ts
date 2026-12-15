@@ -1,11 +1,22 @@
 // The diplomas list keeps its search, filter, sort and page in the URL, so the
 // server fetches exactly one page and the state survives refresh, Back and
 // shared links. Used by the page (server) and the management table (client).
+import {
+  parseImmutability,
+  parseOption,
+  parsePage,
+  parseSearch,
+  splitSort,
+  toImmutableParam,
+  type ImmutabilityFilter,
+  type SearchParams,
+  type SortOrder,
+} from "@/shared/lib/list-search-params"
+
+export type { ImmutabilityFilter }
 
 // Types
 export type DiplomaSort = "newest-desc" | "newest-asc" | "title-asc" | "title-desc"
-
-export type ImmutabilityFilter = "all" | "immutable" | "mutable"
 
 export type DiplomasQuery = {
   search: string
@@ -20,10 +31,8 @@ export type DiplomasApiParams = {
   search?: string
   immutable?: boolean
   sortBy: "title" | "createdAt"
-  sortOrder: "asc" | "desc"
+  sortOrder: SortOrder
 }
-
-type SearchParams = Record<string, string | string[] | undefined>
 
 // Constants
 export const DIPLOMAS_PAGE_SIZE = 20
@@ -35,51 +44,27 @@ export const DIPLOMA_SORT_LABELS: Record<DiplomaSort, string> = {
   "newest-asc": "Newest (ascending)",
 }
 
-const DEFAULT_QUERY: DiplomasQuery = {
-  search: "",
-  immutability: "all",
-  sort: "newest-desc",
-  page: 1,
-}
-
-// Helpers
-function first(value: string | string[] | undefined) {
-  return Array.isArray(value) ? value[0] : value
-}
+const DEFAULT_SORT: DiplomaSort = "newest-desc"
 
 // URL -> query. Unknown or invalid values fall back to the defaults.
 export function parseDiplomasQuery(searchParams: SearchParams): DiplomasQuery {
-  const search = first(searchParams.search)?.trim().slice(0, 200) ?? ""
-  const immutability = first(searchParams.immutability)
-  const sort = first(searchParams.sort)
-  const page = Number(first(searchParams.page))
-
   return {
-    search,
-    immutability:
-      immutability === "immutable" || immutability === "mutable"
-        ? immutability
-        : DEFAULT_QUERY.immutability,
-    sort:
-      sort && Object.hasOwn(DIPLOMA_SORT_LABELS, sort)
-        ? (sort as DiplomaSort)
-        : DEFAULT_QUERY.sort,
-    page: Number.isInteger(page) && page > 0 ? page : DEFAULT_QUERY.page,
+    search: parseSearch(searchParams.search),
+    immutability: parseImmutability(searchParams.immutability),
+    sort: parseOption(searchParams.sort, DIPLOMA_SORT_LABELS, DEFAULT_SORT),
+    page: parsePage(searchParams.page),
   }
 }
 
 // Query -> params the backend's GET /api/diplomas understands.
 export function toDiplomasApiParams(query: DiplomasQuery): DiplomasApiParams {
-  const [field, order] = query.sort.split("-") as ["newest" | "title", "asc" | "desc"]
+  const [field, order] = splitSort<"newest" | "title">(query.sort)
 
   return {
     page: query.page,
     limit: DIPLOMAS_PAGE_SIZE,
     search: query.search || undefined,
-    immutable:
-      query.immutability === "all"
-        ? undefined
-        : query.immutability === "immutable",
+    immutable: toImmutableParam(query.immutability),
     sortBy: field === "title" ? "title" : "createdAt",
     sortOrder: order,
   }
@@ -90,11 +75,11 @@ export function toDiplomasSearch(query: DiplomasQuery): string {
   const params = new URLSearchParams()
 
   if (query.search) params.set("search", query.search)
-  if (query.immutability !== DEFAULT_QUERY.immutability) {
+  if (query.immutability !== "all") {
     params.set("immutability", query.immutability)
   }
-  if (query.sort !== DEFAULT_QUERY.sort) params.set("sort", query.sort)
-  if (query.page !== DEFAULT_QUERY.page) params.set("page", String(query.page))
+  if (query.sort !== DEFAULT_SORT) params.set("sort", query.sort)
+  if (query.page !== 1) params.set("page", String(query.page))
 
   const value = params.toString()
 
