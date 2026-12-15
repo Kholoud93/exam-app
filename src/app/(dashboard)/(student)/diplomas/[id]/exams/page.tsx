@@ -8,6 +8,7 @@ import { ExamsHeader } from "@/features/exams/components/exams-header"
 import { getDiplomaById } from "@/features/diplomas/api/diplomas.queries"
 import { getExams } from "@/features/exams/api/exams.queries"
 import { Skeleton } from "@/shared/components/ui/skeleton"
+import { toExamData } from "@/features/exams/utils/exam-data"
 
 // Types
 type DiplomaExamsPageProps = {
@@ -47,15 +48,7 @@ async function DiplomaExamList({
 }: DiplomaExamListProps) {
   const result = await getExams({ diplomaId, page: 1, limit: 100 })
 
-  const exams = result.data.map((exam) => ({
-    id: exam.id,
-    title: exam.title,
-    description: exam.description ?? "",
-    questionCount: exam.questionsCount,
-    durationMinutes: exam.duration,
-    icon: "html" as const,
-    truncateDescription: true,
-  }))
+  const exams = result.data.map(toExamData)
 
   if (exams.length === 0) {
     return (

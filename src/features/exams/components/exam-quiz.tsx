@@ -10,9 +10,9 @@ import { ExamQuizBreadcrumb } from "@/features/exams/components/exam-quiz-breadc
 import { ExamQuizHeader } from "@/features/exams/components/exam-quiz-header"
 import { ExamTimer } from "@/features/exams/components/exam-timer"
 import { Button } from "@/shared/components/ui/button"
-import type { ExamData } from "@/features/exams/data/frontend-exams"
 import type {
   ExamAnswers,
+  ExamData,
   ExamQuestion,
 } from "@/features/exams/types/exam-session.types"
 import { unwrap } from "@/shared/lib/action-result"

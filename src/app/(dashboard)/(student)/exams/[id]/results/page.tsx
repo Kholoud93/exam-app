@@ -5,6 +5,7 @@ import { ExamResults } from "@/features/exams/components/exam-results"
 import { getDiplomaById } from "@/features/diplomas/api/diplomas.queries"
 import { getExamById } from "@/features/exams/api/exams.queries"
 import { getSubmissionById } from "@/features/exams/api/submissions.queries"
+import { toExamData } from "@/features/exams/utils/exam-data"
 
 // Types
 type ExamResultsPageProps = {
@@ -60,15 +61,7 @@ export default async function ExamResultsPage({
 
   const { submission, analytics } = submissionResult
 
-  const exam = {
-    id: examApi.id,
-    title: examApi.title,
-    description: examApi.description ?? "",
-    questionCount: examApi.questionsCount,
-    durationMinutes: examApi.duration,
-    icon: "html" as const,
-    truncateDescription: true,
-  }
+  const exam = toExamData(examApi)
 
   return (
     <ExamResults
