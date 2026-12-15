@@ -114,7 +114,13 @@ export async function updateExam(
       return exam
     }
 
-    return getExamById(id)
+    const freshExam = await getExamById(id)
+
+    if (!freshExam) {
+      throw new Error("Exam not found")
+    }
+
+    return freshExam
   } catch (error) {
     if (isAxiosError(error)) {
       const status = error.response?.status

@@ -58,7 +58,9 @@ export async function getExams(
   }
 }
 
-export const getExamById = cache(async (id: string): Promise<ExamApi> => {
+// Returns null when the exam does not exist, so pages can call notFound()
+// without comparing error messages.
+export const getExamById = cache(async (id: string): Promise<ExamApi | null> => {
   try {
     const token = await getAccessToken()
     const response = await axiosInstance.get<GetExamByIdResponse>(
@@ -72,11 +74,7 @@ export const getExamById = cache(async (id: string): Promise<ExamApi> => {
 
     const exam = response.data.exam ?? response.data.payload?.exam
 
-    if (!exam) {
-      throw new Error("Exam not found")
-    }
-
-    return exam
+    return exam ?? null
   } catch (error) {
     if (isAxiosError(error)) {
       const status = error.response?.status
@@ -86,7 +84,7 @@ export const getExamById = cache(async (id: string): Promise<ExamApi> => {
       }
 
       if (status === 404) {
-        throw new Error("Exam not found")
+        return null
       }
 
       throw new Error("Failed to get exam")

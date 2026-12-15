@@ -35,53 +35,48 @@ export default async function ExamResultsPage({
     redirect(`/exams/${id}/take${takeQuery}`)
   }
 
-  try {
-    const examApi = await getExamById(id)
-    const resolvedDiplomaId = diplomaId ?? examApi.diplomaId
+  const examApi = await getExamById(id)
 
-    let diplomaIdResolved = resolvedDiplomaId
-    let diplomaTitle = examApi.diploma?.title ?? "Diploma"
-
-    try {
-      const diplomaApi = await getDiplomaById(resolvedDiplomaId)
-      diplomaIdResolved = diplomaApi.id
-      diplomaTitle = diplomaApi.title
-    } catch {
-      if (!resolvedDiplomaId) {
-        notFound()
-      }
-    }
-
-    const { submission, analytics } = await getSubmissionById(submissionId)
-
-    const exam = {
-      id: examApi.id,
-      title: examApi.title,
-      description: examApi.description ?? "",
-      questionCount: examApi.questionsCount,
-      durationMinutes: examApi.duration,
-      icon: "html" as const,
-      truncateDescription: true,
-    }
-
-    return (
-      <ExamResults
-        exam={exam}
-        diplomaId={diplomaIdResolved}
-        diplomaTitle={diplomaTitle}
-        submission={submission}
-        analytics={analytics}
-      />
-    )
-  } catch (error) {
-    if (
-      error instanceof Error &&
-      (error.message === "Exam not found" ||
-        error.message === "Submission not found")
-    ) {
-      notFound()
-    }
-
-    throw error
+  if (!examApi) {
+    notFound()
   }
+
+  const resolvedDiplomaId = diplomaId ?? examApi.diplomaId
+
+  if (!resolvedDiplomaId) {
+    notFound()
+  }
+
+  // The diploma only names the breadcrumb, so fall back to the exam's copy.
+  const diplomaApi = await getDiplomaById(resolvedDiplomaId).catch(() => null)
+  const diplomaIdResolved = diplomaApi?.id ?? resolvedDiplomaId
+  const diplomaTitle = diplomaApi?.title ?? examApi.diploma?.title ?? "Diploma"
+
+  const submissionResult = await getSubmissionById(submissionId)
+
+  if (!submissionResult) {
+    notFound()
+  }
+
+  const { submission, analytics } = submissionResult
+
+  const exam = {
+    id: examApi.id,
+    title: examApi.title,
+    description: examApi.description ?? "",
+    questionCount: examApi.questionsCount,
+    durationMinutes: examApi.duration,
+    icon: "html" as const,
+    truncateDescription: true,
+  }
+
+  return (
+    <ExamResults
+      exam={exam}
+      diplomaId={diplomaIdResolved}
+      diplomaTitle={diplomaTitle}
+      submission={submission}
+      analytics={analytics}
+    />
+  )
 }

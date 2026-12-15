@@ -43,49 +43,37 @@ export default async function EditQuestionPage({
 }: EditQuestionPageProps) {
   const { id, questionId } = await params
 
-  try {
-    const [examApi, questionApi, examsResult] = await Promise.all([
-      getExamById(id),
-      getQuestionById(questionId),
-      getExams({ page: 1, limit: 100 }),
-    ])
+  const [examApi, questionApi, examsResult] = await Promise.all([
+    getExamById(id),
+    getQuestionById(questionId),
+    getExams({ page: 1, limit: 100 }),
+  ])
 
-    if (questionApi.examId !== id) {
-      notFound()
-    }
-
-    const exam = mapExam(examApi)
-    const exams = examsResult.data.map(mapExam)
-
-    const question = {
-      id: questionApi.id,
-      title: questionApi.text,
-      active: true,
-      answers: (questionApi.answers ?? []).map((answer) => ({
-        id: answer.id,
-        body: answer.text,
-        isCorrect: answer.isCorrect ?? false,
-      })),
-    }
-
-    return (
-      <QuestionForm
-        key={question.id}
-        mode="edit"
-        exam={exam}
-        exams={exams}
-        question={question}
-      />
-    )
-  } catch (error) {
-    if (
-      error instanceof Error &&
-      (error.message === "Exam not found" ||
-        error.message === "Question not found")
-    ) {
-      notFound()
-    }
-
-    throw error
+  if (!examApi || !questionApi || questionApi.examId !== id) {
+    notFound()
   }
+
+  const exam = mapExam(examApi)
+  const exams = examsResult.data.map(mapExam)
+
+  const question = {
+    id: questionApi.id,
+    title: questionApi.text,
+    active: true,
+    answers: (questionApi.answers ?? []).map((answer) => ({
+      id: answer.id,
+      body: answer.text,
+      isCorrect: answer.isCorrect ?? false,
+    })),
+  }
+
+  return (
+    <QuestionForm
+      key={question.id}
+      mode="edit"
+      exam={exam}
+      exams={exams}
+      question={question}
+    />
+  )
 }

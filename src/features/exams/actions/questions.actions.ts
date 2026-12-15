@@ -190,7 +190,13 @@ export async function updateQuestion(
       return question
     }
 
-    return getQuestionById(id)
+    const freshQuestion = await getQuestionById(id)
+
+    if (!freshQuestion) {
+      throw new Error("Question not found")
+    }
+
+    return freshQuestion
   } catch (error) {
     if (isAxiosError(error)) {
       const status = error.response?.status

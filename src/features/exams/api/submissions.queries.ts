@@ -61,9 +61,11 @@ export async function getSubmissions(
   }
 }
 
+// Returns null when the submission does not exist, so pages can call
+// notFound() without comparing error messages.
 export const getSubmissionById = cache(async (
   id: string
-): Promise<GetSubmissionByIdPayload> => {
+): Promise<GetSubmissionByIdPayload | null> => {
   try {
     const token = await getAccessToken()
     const response = await axiosInstance.get<GetSubmissionByIdResponse>(
@@ -78,7 +80,7 @@ export const getSubmissionById = cache(async (
     const payload = response.data.payload
 
     if (!payload?.submission || !payload.analytics) {
-      throw new Error("Submission not found")
+      return null
     }
 
     return payload
@@ -91,7 +93,7 @@ export const getSubmissionById = cache(async (
       }
 
       if (status === 404) {
-        throw new Error("Submission not found")
+        return null
       }
 
       throw new Error("Failed to get submission")

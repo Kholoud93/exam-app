@@ -29,20 +29,6 @@ export async function generateMetadata({
   return { title: diploma ? `${diploma.title} Exams` : "Exams" }
 }
 
-// Data
-// Only the fetch sits in try/catch; the JSX is built outside it.
-async function getDiplomaOrNotFound(id: string) {
-  try {
-    return await getDiplomaById(id)
-  } catch (error) {
-    if (error instanceof Error && error.message === "Diploma not found") {
-      notFound()
-    }
-
-    throw error
-  }
-}
-
 // Fallback
 function DiplomaExamListFallback() {
   return (
@@ -97,7 +83,11 @@ export default async function DiplomaExamsPage({
   params,
 }: DiplomaExamsPageProps) {
   const { id } = await params
-  const diploma = await getDiplomaOrNotFound(id)
+  const diploma = await getDiplomaById(id)
+
+  if (!diploma) {
+    notFound()
+  }
 
   return (
     <div className="rounded-2xl bg-background p-5 shadow-sm sm:p-6">
