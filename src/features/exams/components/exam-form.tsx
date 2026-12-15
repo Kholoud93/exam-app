@@ -115,7 +115,6 @@ export function ExamForm({ mode, exam, diplomas }: ExamFormProps) {
         router.push(`/exams/${created.id}`)
       }
 
-      router.refresh()
     } catch (error: unknown) {
       setError("root.serverError", {
         type: "server",

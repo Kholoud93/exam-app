@@ -86,7 +86,6 @@ export function AccountSettings({ user }: AccountSettingsProps) {
           onVerified={() => {
             setEmailModalStep("closed")
             setProfileFormKey((current) => current + 1)
-            router.refresh()
           }}
         />
       ) : null}

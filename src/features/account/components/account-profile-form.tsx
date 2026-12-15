@@ -1,6 +1,5 @@
 "use client"
 
-import { useRouter } from "next/navigation"
 import { ChevronDown, BadgeCheck } from "lucide-react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
@@ -52,7 +51,6 @@ export function AccountProfileForm({
   onChangeEmail,
   onDeleteAccount,
 }: AccountProfileFormProps) {
-  const router = useRouter()
 
   const form = useForm<AccountProfileFormValues>({
     resolver: zodResolver(accountProfileSchema),
@@ -72,7 +70,6 @@ export function AccountProfileForm({
       })
 
       form.reset(toProfileFormValues(updatedUser))
-      router.refresh()
     } catch (error: unknown) {
       form.setError("root.serverError", {
         type: "server",

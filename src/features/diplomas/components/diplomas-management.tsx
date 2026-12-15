@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
 import {
   ArrowDownWideNarrow,
   ChevronLeft,
@@ -50,7 +49,6 @@ const SORT_LABELS: Record<SortOption, string> = {
 // Component
 export function DiplomasManagement({ diplomas }: DiplomasManagementProps) {
   // State
-  const router = useRouter()
   const [searchInput, setSearchInput] = useState("")
   const [appliedSearch, setAppliedSearch] = useState("")
   const [immutabilityInput, setImmutabilityInput] =
@@ -392,7 +390,6 @@ export function DiplomasManagement({ diplomas }: DiplomasManagementProps) {
           onClose={() => setDeleteTarget(null)}
           onConfirm={() => {
             setDeleteTarget(null)
-            router.refresh()
           }}
         />
       ) : null}

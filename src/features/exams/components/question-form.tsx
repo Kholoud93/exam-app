@@ -230,7 +230,6 @@ export function QuestionForm({
       }
 
       router.push(`/exams/${selectedExamId}`)
-      router.refresh()
     } catch (error: unknown) {
       setServerError(
         error instanceof Error ? error.message : "Something went wrong"
