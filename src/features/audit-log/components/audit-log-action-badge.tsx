@@ -6,6 +6,8 @@ const ACTION_CLASS: Record<AuditAction, string> = {
   CREATE: "text-emerald-600",
   UPDATE: "text-amber-500",
   DELETE: "text-destructive",
+  SET_IMMUTABLE: "text-sky-600",
+  SEED_DATA: "text-muted-foreground",
 }
 
 // Props
@@ -28,7 +30,7 @@ export function AuditLogActionBadge({
         className
       )}
     >
-      {action}
+      {action.replace("_", " ")}
     </span>
   )
 }
