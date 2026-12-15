@@ -1,5 +1,6 @@
 import "server-only"
 
+import { cache } from "react"
 import { isAxiosError } from "axios"
 
 import { axiosInstance } from "@/shared/services/axios"
@@ -68,7 +69,7 @@ export async function getQuestionsByExam(
   }
 }
 
-export async function getQuestionById(id: string): Promise<QuestionApi> {
+export const getQuestionById = cache(async (id: string): Promise<QuestionApi> => {
   try {
     const token = await getAccessToken()
     const response = await axiosInstance.get<GetQuestionByIdResponse>(
@@ -108,4 +109,4 @@ export async function getQuestionById(id: string): Promise<QuestionApi> {
 
     throw new Error("Failed to get question")
   }
-}
+})

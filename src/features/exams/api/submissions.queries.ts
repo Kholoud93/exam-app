@@ -1,5 +1,6 @@
 import "server-only"
 
+import { cache } from "react"
 import { isAxiosError } from "axios"
 
 import { axiosInstance } from "@/shared/services/axios"
@@ -60,9 +61,9 @@ export async function getSubmissions(
   }
 }
 
-export async function getSubmissionById(
+export const getSubmissionById = cache(async (
   id: string
-): Promise<GetSubmissionByIdPayload> {
+): Promise<GetSubmissionByIdPayload> => {
   try {
     const token = await getAccessToken()
     const response = await axiosInstance.get<GetSubmissionByIdResponse>(
@@ -102,4 +103,4 @@ export async function getSubmissionById(
 
     throw new Error("Failed to get submission")
   }
-}
+})

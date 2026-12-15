@@ -1,5 +1,6 @@
 import "server-only"
 
+import { cache } from "react"
 import { isAxiosError } from "axios"
 
 import { axiosInstance } from "@/shared/services/axios"
@@ -61,7 +62,7 @@ export async function getDiplomas(
   }
 }
 
-export async function getDiplomaById(id: string): Promise<DiplomaApi> {
+export const getDiplomaById = cache(async (id: string): Promise<DiplomaApi> => {
   try {
     const token = await getAccessToken()
     const response = await axiosInstance.get<GetDiplomaByIdResponse>(
@@ -101,4 +102,4 @@ export async function getDiplomaById(id: string): Promise<DiplomaApi> {
 
     throw new Error("Failed to get diploma")
   }
-}
+})
