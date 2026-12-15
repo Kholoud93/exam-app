@@ -1,5 +1,6 @@
 "use server"
 
+import { updateTag } from "next/cache"
 import { isAxiosError } from "axios"
 
 import { axiosInstance } from "@/shared/services/axios"
@@ -13,7 +14,10 @@ import type {
   UpdateDiplomaRequest,
   UpdateDiplomaResponse,
 } from "../types/diploma.types"
-import { getDiplomaById } from "../api/diplomas.queries"
+import {
+  DIPLOMAS_CACHE_TAG,
+  getDiplomaById,
+} from "../api/diplomas.queries"
 
 // Types
 type DiplomaMutationApiResponse = CreateDiplomaResponse &
@@ -45,6 +49,8 @@ export async function createDiploma(
         },
       }
     )
+
+    updateTag(DIPLOMAS_CACHE_TAG)
 
     const diploma = getDiplomaFromMutationResponse(response.data)
 
@@ -96,6 +102,8 @@ export async function updateDiploma(
       }
     )
 
+    updateTag(DIPLOMAS_CACHE_TAG)
+
     const diploma = getDiplomaFromMutationResponse(response.data)
 
     if (diploma) {
@@ -141,6 +149,8 @@ export async function deleteDiploma(id: string): Promise<string> {
         },
       }
     )
+
+    updateTag(DIPLOMAS_CACHE_TAG)
 
     return response.data.message ?? "Diploma deleted"
   } catch (error) {

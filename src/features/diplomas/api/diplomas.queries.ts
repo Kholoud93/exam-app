@@ -1,6 +1,7 @@
 import "server-only"
 
 import { cache } from "react"
+import { cacheLife, cacheTag } from "next/cache"
 import { isAxiosError } from "axios"
 
 import { axiosInstance } from "@/shared/services/axios"
@@ -13,6 +14,9 @@ import type {
   GetDiplomasResponse,
 } from "../types/diploma.types"
 
+// Cache tags
+export const DIPLOMAS_CACHE_TAG = "diplomas"
+
 // Types
 type GetDiplomasParams = {
   page?: number
@@ -20,12 +24,18 @@ type GetDiplomasParams = {
   search?: string
 }
 
-// API
-export async function getDiplomas(
-  params: GetDiplomasParams = {}
+// Cached fetchers
+// The token is an argument, so it is part of the cache key: each user
+// gets their own cache entry. cookies() cannot be read inside "use cache".
+async function fetchDiplomas(
+  token: string,
+  params: GetDiplomasParams
 ): Promise<GetDiplomasPayload> {
+  "use cache"
+  cacheTag(DIPLOMAS_CACHE_TAG)
+  cacheLife("minutes")
+
   try {
-    const token = await getAccessToken()
     const response = await axiosInstance.get<GetDiplomasResponse>(
       "/api/diplomas",
       {
@@ -62,9 +72,15 @@ export async function getDiplomas(
   }
 }
 
-export const getDiplomaById = cache(async (id: string): Promise<DiplomaApi> => {
+async function fetchDiplomaById(
+  token: string,
+  id: string
+): Promise<DiplomaApi> {
+  "use cache"
+  cacheTag(DIPLOMAS_CACHE_TAG)
+  cacheLife("minutes")
+
   try {
-    const token = await getAccessToken()
     const response = await axiosInstance.get<GetDiplomaByIdResponse>(
       `/api/diplomas/${id}`,
       {
@@ -102,4 +118,19 @@ export const getDiplomaById = cache(async (id: string): Promise<DiplomaApi> => {
 
     throw new Error("Failed to get diploma")
   }
+}
+
+// API
+export async function getDiplomas(
+  params: GetDiplomasParams = {}
+): Promise<GetDiplomasPayload> {
+  const token = await getAccessToken()
+
+  return fetchDiplomas(token, params)
+}
+
+export const getDiplomaById = cache(async (id: string): Promise<DiplomaApi> => {
+  const token = await getAccessToken()
+
+  return fetchDiplomaById(token, id)
 })
