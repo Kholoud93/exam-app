@@ -1,5 +1,6 @@
 "use client"
 
+import { useRouter } from "next/navigation"
 import { ChevronDown, BadgeCheck } from "lucide-react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
@@ -12,7 +13,6 @@ import {
   type AccountProfileFormValues,
 } from "@/features/account/schemas/account.schema"
 import type { AuthUser } from "@/features/auth/types/auth.types"
-import { setAuthUser } from "@/features/auth/utils/token-storage"
 
 // Helpers
 function toLocalEgyptianPhone(phone: string) {
@@ -52,6 +52,8 @@ export function AccountProfileForm({
   onChangeEmail,
   onDeleteAccount,
 }: AccountProfileFormProps) {
+  const router = useRouter()
+
   const form = useForm<AccountProfileFormValues>({
     resolver: zodResolver(accountProfileSchema),
     defaultValues: toProfileFormValues(user),
@@ -69,14 +71,8 @@ export function AccountProfileForm({
         phone,
       })
 
-      setAuthUser({
-        ...updatedUser,
-        email: updatedUser.email ?? "",
-        phone: updatedUser.phone ?? "",
-        profilePhoto: updatedUser.profilePhoto ?? "",
-      })
-
       form.reset(toProfileFormValues(updatedUser))
+      router.refresh()
     } catch (error: unknown) {
       form.setError("root.serverError", {
         type: "server",
