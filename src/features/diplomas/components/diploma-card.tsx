@@ -6,10 +6,16 @@ import type { Diploma } from "@/features/diplomas/types/diploma.types"
 // Props
 type DiplomaCardProps = {
   diploma: Diploma
+  eager?: boolean
+  highPriority?: boolean
 }
 
 // Component
-export function DiplomaCard({ diploma }: DiplomaCardProps) {
+export function DiplomaCard({
+  diploma,
+  eager = false,
+  highPriority = false,
+}: DiplomaCardProps) {
   // Render
   return (
     <Link
@@ -22,6 +28,8 @@ export function DiplomaCard({ diploma }: DiplomaCardProps) {
           alt={diploma.title}
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 336px"
+          loading={eager ? "eager" : "lazy"}
+          fetchPriority={highPriority ? "high" : "auto"}
           className="object-cover"
         />
       </div>

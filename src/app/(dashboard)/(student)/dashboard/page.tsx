@@ -44,10 +44,12 @@ async function DiplomasGrid() {
       aria-label="Diplomas"
       className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
     >
-      {result.data.map((diploma) => (
+      {result.data.map((diploma, index) => (
         <DiplomaCard
           key={diploma.id}
           diploma={{ ...diploma, imageSrc: diploma.image }}
+          eager={index < 3}
+          highPriority={index === 0}
         />
       ))}
     </section>
