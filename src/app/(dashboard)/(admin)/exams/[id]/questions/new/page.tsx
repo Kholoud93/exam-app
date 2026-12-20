@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { QuestionForm } from "@/features/exams/components/question-form"
@@ -7,6 +8,16 @@ import { toManagedExam } from "@/features/exams/utils/managed-exam"
 // Types
 type NewQuestionPageProps = {
   params: Promise<{ id: string }>
+}
+
+// Metadata
+export async function generateMetadata({
+  params,
+}: NewQuestionPageProps): Promise<Metadata> {
+  const { id } = await params
+  const exam = await getExamById(id).catch(() => null)
+
+  return { title: exam ? `New Question in ${exam.title}` : "New Question" }
 }
 
 // Page

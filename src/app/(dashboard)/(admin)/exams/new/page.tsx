@@ -1,5 +1,12 @@
+import type { Metadata } from "next"
+
 import { ExamForm } from "@/features/exams/components/exam-form"
 import { getDiplomas } from "@/features/diplomas/api/diplomas.queries"
+
+// Metadata
+export const metadata: Metadata = {
+  title: "New Exam",
+}
 
 // Page
 export default async function NewExamPage() {

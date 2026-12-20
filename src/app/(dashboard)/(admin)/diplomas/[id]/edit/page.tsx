@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { DiplomaForm } from "@/features/diplomas/components/diploma-form"
@@ -6,6 +7,16 @@ import { getDiplomaById } from "@/features/diplomas/api/diplomas.queries"
 // Types
 type EditDiplomaPageProps = {
   params: Promise<{ id: string }>
+}
+
+// Metadata
+export async function generateMetadata({
+  params,
+}: EditDiplomaPageProps): Promise<Metadata> {
+  const { id } = await params
+  const diploma = await getDiplomaById(id).catch(() => null)
+
+  return { title: diploma ? `Edit ${diploma.title}` : "Edit Diploma" }
 }
 
 // Page

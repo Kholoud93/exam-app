@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { QuestionForm } from "@/features/exams/components/question-form"
@@ -11,6 +12,16 @@ import {
 // Types
 type EditQuestionPageProps = {
   params: Promise<{ id: string; questionId: string }>
+}
+
+// Metadata
+export async function generateMetadata({
+  params,
+}: EditQuestionPageProps): Promise<Metadata> {
+  const { id } = await params
+  const exam = await getExamById(id).catch(() => null)
+
+  return { title: exam ? `Edit ${exam.title} Question` : "Edit Question" }
 }
 
 // Page

@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { QuestionDetailView } from "@/features/exams/components/question-detail-view"
@@ -11,6 +12,17 @@ import {
 // Types
 type QuestionDetailsPageProps = {
   params: Promise<{ id: string; questionId: string }>
+}
+
+// Metadata
+// Named after the exam: question text can run long for a tab title.
+export async function generateMetadata({
+  params,
+}: QuestionDetailsPageProps): Promise<Metadata> {
+  const { id } = await params
+  const exam = await getExamById(id).catch(() => null)
+
+  return { title: exam ? `${exam.title} Question` : "Question" }
 }
 
 // Page
