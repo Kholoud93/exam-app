@@ -15,7 +15,6 @@ type QuestionDetailsPageProps = {
 }
 
 // Metadata
-// Named after the exam: question text can run long for a tab title.
 export async function generateMetadata({
   params,
 }: QuestionDetailsPageProps): Promise<Metadata> {
