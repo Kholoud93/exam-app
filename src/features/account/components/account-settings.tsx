@@ -1,16 +1,32 @@
 "use client"
 
 import { useState } from "react"
+import dynamic from "next/dynamic"
 import { useRouter } from "next/navigation"
 
 import { AccountPasswordForm } from "@/features/account/components/account-password-form"
 import { AccountProfileForm } from "@/features/account/components/account-profile-form"
 import { AccountSettingsHeader } from "@/features/account/components/account-settings-header"
 import { AccountSideNav } from "@/features/account/components/account-side-nav"
-import { ChangeEmailModal } from "@/features/account/components/change-email-modal"
-import { ChangeEmailOtpModal } from "@/features/account/components/change-email-otp-modal"
-import { DeleteAccountModal } from "@/features/account/components/delete-account-modal"
 import type { AuthUser } from "@/features/auth/types/auth.types"
+
+// Modals
+const ChangeEmailModal = dynamic(() =>
+  import("@/features/account/components/change-email-modal").then(
+    (mod) => mod.ChangeEmailModal
+  )
+)
+const ChangeEmailOtpModal = dynamic(() =>
+  import("@/features/account/components/change-email-otp-modal").then(
+    (mod) => mod.ChangeEmailOtpModal
+  )
+)
+const DeleteAccountModal = dynamic(() =>
+  import("@/features/account/components/delete-account-modal").then(
+    (mod) => mod.DeleteAccountModal
+  )
+)
+
 // Types
 type AccountTab = "profile" | "password"
 type EmailModalStep = "closed" | "email" | "otp"

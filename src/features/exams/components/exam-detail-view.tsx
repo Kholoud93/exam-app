@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import dynamic from "next/dynamic"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -14,10 +15,16 @@ import {
 } from "lucide-react"
 
 import { AdminPageHeader } from "@/shared/components/common/admin-page-header"
-import { DeleteExamModal } from "@/features/exams/components/delete-exam-modal"
 import { ExamBreadcrumb } from "@/features/exams/components/exam-breadcrumb"
 import { Button } from "@/shared/components/ui/button"
 import type { ManagedExam } from "@/features/exams/types/managed-exam.types"
+
+// Modals
+const DeleteExamModal = dynamic(() =>
+  import("@/features/exams/components/delete-exam-modal").then(
+    (mod) => mod.DeleteExamModal
+  )
+)
 
 // Props
 type ExamDetailViewProps = {

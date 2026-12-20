@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useTransition } from "react"
+import dynamic from "next/dynamic"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -17,7 +18,6 @@ import {
 } from "lucide-react"
 
 import { AdminPageHeader } from "@/shared/components/common/admin-page-header"
-import { DeleteDiplomaModal } from "@/features/diplomas/components/delete-diploma-modal"
 import { Button } from "@/shared/components/ui/button"
 import { Input } from "@/shared/components/ui/input"
 import type {
@@ -32,6 +32,13 @@ import {
   type ImmutabilityFilter,
 } from "@/features/diplomas/utils/diplomas-query"
 import { cn } from "@/lib/utils"
+
+// Modals
+const DeleteDiplomaModal = dynamic(() =>
+  import("@/features/diplomas/components/delete-diploma-modal").then(
+    (mod) => mod.DeleteDiplomaModal
+  )
+)
 
 // Props
 type DiplomasManagementProps = {

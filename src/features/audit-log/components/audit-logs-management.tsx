@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useTransition } from "react"
+import dynamic from "next/dynamic"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
@@ -16,8 +17,6 @@ import {
 
 import { AdminPageHeader } from "@/shared/components/common/admin-page-header"
 import { AuditLogActionBadge } from "@/features/audit-log/components/audit-log-action-badge"
-import { ClearAuditLogsModal } from "@/features/audit-log/components/clear-audit-logs-modal"
-import { DeleteAuditLogModal } from "@/features/audit-log/components/delete-audit-log-modal"
 import { Button } from "@/shared/components/ui/button"
 import { Input } from "@/shared/components/ui/input"
 import type { PaginationMetadata } from "@/features/diplomas/types/diploma.types"
@@ -38,6 +37,18 @@ import {
   type AuditLogsQuery,
 } from "@/features/audit-log/utils/audit-log-query"
 import { cn } from "@/lib/utils"
+
+// Modals
+const ClearAuditLogsModal = dynamic(() =>
+  import("@/features/audit-log/components/clear-audit-logs-modal").then(
+    (mod) => mod.ClearAuditLogsModal
+  )
+)
+const DeleteAuditLogModal = dynamic(() =>
+  import("@/features/audit-log/components/delete-audit-log-modal").then(
+    (mod) => mod.DeleteAuditLogModal
+  )
+)
 
 // Types
 type CategoryFilter = AuditLogsQuery["category"]

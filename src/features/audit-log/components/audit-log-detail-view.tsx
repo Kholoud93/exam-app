@@ -1,19 +1,26 @@
 "use client"
 
 import { useState } from "react"
+import dynamic from "next/dynamic"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Copy, Trash2 } from "lucide-react"
 
 import { AdminPageHeader } from "@/shared/components/common/admin-page-header"
 import { AuditLogActionBadge } from "@/features/audit-log/components/audit-log-action-badge"
-import { DeleteAuditLogModal } from "@/features/audit-log/components/delete-audit-log-modal"
 import { Button } from "@/shared/components/ui/button"
 import {
   formatAuditDate,
   formatAuditTime,
 } from "@/features/audit-log/utils/audit-log-format"
 import type { AuditLogEntry } from "@/features/audit-log/types/audit-log.types"
+
+// Modals
+const DeleteAuditLogModal = dynamic(() =>
+  import("@/features/audit-log/components/delete-audit-log-modal").then(
+    (mod) => mod.DeleteAuditLogModal
+  )
+)
 
 // Props
 type AuditLogDetailViewProps = {

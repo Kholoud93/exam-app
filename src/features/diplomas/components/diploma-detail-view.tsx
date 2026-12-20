@@ -1,16 +1,23 @@
 "use client"
 
 import { useState } from "react"
+import dynamic from "next/dynamic"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Ban, Pencil, Trash2 } from "lucide-react"
 
 import { AdminPageHeader } from "@/shared/components/common/admin-page-header"
-import { DeleteDiplomaModal } from "@/features/diplomas/components/delete-diploma-modal"
 import { DiplomaBreadcrumb } from "@/features/diplomas/components/diploma-breadcrumb"
 import { Button } from "@/shared/components/ui/button"
 import type { Diploma } from "@/features/diplomas/types/diploma.types"
+
+// Modals
+const DeleteDiplomaModal = dynamic(() =>
+  import("@/features/diplomas/components/delete-diploma-modal").then(
+    (mod) => mod.DeleteDiplomaModal
+  )
+)
 
 // Props
 type DiplomaDetailViewProps = {
