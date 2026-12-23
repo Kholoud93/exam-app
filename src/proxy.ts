@@ -5,7 +5,13 @@ import { AUTH_COOKIE_NAME } from "@/features/auth/utils/auth-cookie"
 import { isAdminRole } from "@/shared/lib/auth/is-admin-role"
 
 // Helpers
-function getRoleFromToken(token: string) {
+type TokenPayload = {
+  role?: unknown
+  exp?: unknown
+}
+
+// Read the JWT payload (decode only, no signature check)
+function decodeTokenPayload(token: string): TokenPayload | null {
   try {
     const payloadPart = token.split(".")[1]
     if (!payloadPart) {
@@ -17,12 +23,28 @@ function getRoleFromToken(token: string) {
       normalized.length + ((4 - (normalized.length % 4)) % 4),
       "="
     )
-    const payload = JSON.parse(atob(padded)) as { role?: unknown }
 
-    return typeof payload.role === "string" ? payload.role : null
+    return JSON.parse(atob(padded)) as TokenPayload
   } catch {
     return null
   }
+}
+
+function getRoleFromToken(token: string) {
+  const payload = decodeTokenPayload(token)
+
+  return typeof payload?.role === "string" ? payload.role : null
+}
+
+// exp is in seconds; a token without exp is left to the backend to judge
+function isTokenExpired(token: string) {
+  const payload = decodeTokenPayload(token)
+
+  if (typeof payload?.exp !== "number") {
+    return false
+  }
+
+  return payload.exp * 1000 <= Date.now()
 }
 
 function getHomePathForToken(token: string) {
@@ -64,6 +86,17 @@ export function proxy(request: NextRequest) {
     pathname === "/register" ||
     pathname === "/forgot-password" ||
     pathname === "/reset-password"
+
+  // Expired token: drop the cookie and treat the user as logged out
+  if (token && isTokenExpired(token)) {
+    const response = isAuthRoute
+      ? NextResponse.next()
+      : NextResponse.redirect(new URL("/login", request.url))
+
+    response.cookies.delete(AUTH_COOKIE_NAME)
+
+    return response
+  }
 
   if (!token && !isAuthRoute) {
     return NextResponse.redirect(new URL("/login", request.url))
