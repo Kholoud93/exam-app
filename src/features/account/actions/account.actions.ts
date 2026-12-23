@@ -167,8 +167,15 @@ async function changePasswordOrThrow(data: ChangePasswordRequest) {
     if (isAxiosError(error)) {
       const status = error.response?.status
 
+      // The Swagger docs list no error body for this endpoint, so show the
+      // backend's message when it sends one and a clear fallback otherwise
       if (status === 400) {
-        throw new ActionError("Validation error")
+        throw new ActionError(
+          getAxiosErrorMessage(
+            error,
+            "Could not change the password. Check your current password."
+          )
+        )
       }
 
       if (status === 401) {
