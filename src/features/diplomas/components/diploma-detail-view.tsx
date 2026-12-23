@@ -5,8 +5,9 @@ import dynamic from "next/dynamic"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Ban, Pencil, Trash2 } from "lucide-react"
+import { Ban, GraduationCap, Pencil, Trash2 } from "lucide-react"
 
+import { ImagePlaceholder } from "@/shared/components/common/image-placeholder"
 import { AdminPageHeader } from "@/shared/components/common/admin-page-header"
 import { DiplomaBreadcrumb } from "@/features/diplomas/components/diploma-breadcrumb"
 import { Button } from "@/shared/components/ui/button"
@@ -86,13 +87,23 @@ export function DiplomaDetailView({ diploma }: DiplomaDetailViewProps) {
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
             Image
           </p>
-          <Image
-            src={diploma.imageSrc}
-            alt={diploma.title}
-            width={320}
-            height={220}
-            className="max-h-56 w-auto rounded-lg object-contain"
-          />
+          {diploma.imageSrc ? (
+            <Image
+              src={diploma.imageSrc}
+              alt={diploma.title}
+              width={320}
+              height={220}
+              className="max-h-56 w-auto rounded-lg object-contain"
+            />
+          ) : (
+            <ImagePlaceholder
+              icon={GraduationCap}
+              className="h-32 w-48 rounded-lg"
+              iconClassName="size-8"
+            >
+              <span className="text-xs text-muted-foreground">No image</span>
+            </ImagePlaceholder>
+          )}
         </div>
 
         <div className="space-y-2">

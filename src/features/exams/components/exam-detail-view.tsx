@@ -8,12 +8,14 @@ import { useRouter } from "next/navigation"
 import {
   ExternalLink,
   Eye,
+  FileText,
   MoreVertical,
   Pencil,
   Plus,
   Trash2,
 } from "lucide-react"
 
+import { ImagePlaceholder } from "@/shared/components/common/image-placeholder"
 import { AdminPageHeader } from "@/shared/components/common/admin-page-header"
 import { ExamBreadcrumb } from "@/features/exams/components/exam-breadcrumb"
 import { Button } from "@/shared/components/ui/button"
@@ -79,13 +81,23 @@ export function ExamDetailView({ exam }: ExamDetailViewProps) {
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
             Image
           </p>
-          <Image
-            src={exam.imageSrc}
-            alt={exam.title}
-            width={280}
-            height={180}
-            className="max-h-44 w-auto rounded-lg object-contain"
-          />
+          {exam.imageSrc ? (
+            <Image
+              src={exam.imageSrc}
+              alt={exam.title}
+              width={280}
+              height={180}
+              className="max-h-44 w-auto rounded-lg object-contain"
+            />
+          ) : (
+            <ImagePlaceholder
+              icon={FileText}
+              className="h-32 w-48 rounded-lg"
+              iconClassName="size-8"
+            >
+              <span className="text-xs text-muted-foreground">No image</span>
+            </ImagePlaceholder>
+          )}
         </div>
 
         <DetailRow label="Title" value={exam.title} />

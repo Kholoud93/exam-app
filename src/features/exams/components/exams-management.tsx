@@ -10,6 +10,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
+  FileText,
   MoreVertical,
   Pencil,
   Plus,
@@ -17,6 +18,7 @@ import {
   Trash2,
 } from "lucide-react"
 
+import { ImagePlaceholder } from "@/shared/components/common/image-placeholder"
 import { AdminPageHeader } from "@/shared/components/common/admin-page-header"
 import { Button } from "@/shared/components/ui/button"
 import { Input } from "@/shared/components/ui/input"
@@ -256,13 +258,21 @@ export function ExamsManagement({
                   className="border-b border-border/60 last:border-b-0"
                 >
                   <td className="px-5 py-4 align-middle">
-                    <Image
-                      src={exam.imageSrc}
-                      alt={exam.title}
-                      width={48}
-                      height={48}
-                      className="size-12 rounded-full object-cover"
-                    />
+                    {exam.imageSrc ? (
+                      <Image
+                        src={exam.imageSrc}
+                        alt={exam.title}
+                        width={48}
+                        height={48}
+                        className="size-12 rounded-full object-cover"
+                      />
+                    ) : (
+                      <ImagePlaceholder
+                        icon={FileText}
+                        className="size-12 rounded-full"
+                        iconClassName="size-5"
+                      />
+                    )}
                   </td>
                   <td className="px-5 py-4 align-middle">
                     <p className="font-heading text-sm font-semibold text-foreground">
