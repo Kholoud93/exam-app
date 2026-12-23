@@ -2,6 +2,7 @@ import "server-only"
 
 import { cache } from "react"
 import { isAxiosError } from "axios"
+import { redirect } from "next/navigation"
 
 import { axiosInstance } from "@/shared/services/axios"
 import { getAccessToken } from "@/shared/lib/auth/get-access-token"
@@ -47,8 +48,9 @@ export const getProfile = cache(async () => {
     if (isAxiosError(error)) {
       const status = error.response?.status
 
+      // The backend rejected the token: clear the cookie and go to login
       if (status === 401) {
-        throw new Error("Unauthorized")
+        redirect("/session-expired")
       }
     }
 
