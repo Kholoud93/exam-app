@@ -18,7 +18,6 @@ type ExamCardProps = {
 // Component
 export function ExamCard({ exam, diplomaId }: ExamCardProps) {
   // State
-  const [isActive, setIsActive] = useState(false)
   const [isExpanded, setIsExpanded] = useState(false)
   const [isClamped, setIsClamped] = useState(false)
   const descriptionRef = useRef<HTMLParagraphElement>(null)
@@ -51,20 +50,7 @@ export function ExamCard({ exam, diplomaId }: ExamCardProps) {
 
   // Render
   return (
-    <article
-      className={cn(
-        "relative rounded-lg border bg-[rgba(235,240,255,0.55)] p-4 transition-colors",
-        isActive ? "border-primary" : "border-primary/15"
-      )}
-      onMouseEnter={() => setIsActive(true)}
-      onMouseLeave={() => setIsActive(false)}
-      onFocus={() => setIsActive(true)}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) {
-          setIsActive(false)
-        }
-      }}
-    >
+    <article className="group relative rounded-lg border border-primary/15 bg-[rgba(235,240,255,0.55)] p-4 transition-colors focus-within:border-primary hover:border-primary">
       <div className="flex gap-4">
         <ExamImage src={exam.imageSrc} title={exam.title} />
 
@@ -113,23 +99,22 @@ export function ExamCard({ exam, diplomaId }: ExamCardProps) {
             ) : null}
           </div>
 
-          {isActive ? (
-            <div className="flex justify-end pt-1">
-              <Button
-                nativeButton={false}
-                render={
-                  <Link
-                    href={`/exams/${exam.id}/take?diplomaId=${diplomaId}`}
-                  />
-                }
-                size="sm"
-                className="h-8 gap-1.5 px-4 text-xs font-semibold uppercase"
-              >
-                Start
-                <ArrowRight className="size-3.5" aria-hidden="true" />
-              </Button>
-            </div>
-          ) : null}
+          {/* Start is always on the page, so touch screens and keyboards can
+              reach it. Only with a mouse (pointer-fine) is it hidden until the
+              card is hovered or something inside it has focus. */}
+          <div className="flex justify-end pt-1 transition-opacity pointer-fine:opacity-0 pointer-fine:group-focus-within:opacity-100 pointer-fine:group-hover:opacity-100">
+            <Button
+              nativeButton={false}
+              render={
+                <Link href={`/exams/${exam.id}/take?diplomaId=${diplomaId}`} />
+              }
+              size="sm"
+              className="h-8 gap-1.5 px-4 text-xs font-semibold uppercase"
+            >
+              Start
+              <ArrowRight className="size-3.5" aria-hidden="true" />
+            </Button>
+          </div>
         </div>
       </div>
     </article>
