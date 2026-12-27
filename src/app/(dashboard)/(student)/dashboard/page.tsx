@@ -47,7 +47,7 @@ async function DiplomasGrid() {
       {result.data.map((diploma, index) => (
         <DiplomaCard
           key={diploma.id}
-          diploma={{ ...diploma, imageSrc: diploma.image }}
+          diploma={{ ...diploma, imageSrc: diploma.image ?? "" }}
           eager={index < 3}
           highPriority={index === 0}
         />

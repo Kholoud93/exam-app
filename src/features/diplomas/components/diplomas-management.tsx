@@ -10,6 +10,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
+  GraduationCap,
   MoreVertical,
   Pencil,
   Plus,
@@ -17,6 +18,7 @@ import {
   Trash2,
 } from "lucide-react"
 
+import { ImagePlaceholder } from "@/shared/components/common/image-placeholder"
 import { AdminPageHeader } from "@/shared/components/common/admin-page-header"
 import { Button } from "@/shared/components/ui/button"
 import { Input } from "@/shared/components/ui/input"
@@ -264,13 +266,20 @@ export function DiplomasManagement({
                   className="border-b border-border/60 last:border-b-0"
                 >
                   <td className="px-5 py-4 align-middle">
-                    <Image
-                      src={diploma.imageSrc}
-                      alt={diploma.title}
-                      width={56}
-                      height={56}
-                      className="size-14 rounded-md object-cover"
-                    />
+                    {diploma.imageSrc ? (
+                      <Image
+                        src={diploma.imageSrc}
+                        alt={diploma.title}
+                        width={56}
+                        height={56}
+                        className="size-14 rounded-md object-cover"
+                      />
+                    ) : (
+                      <ImagePlaceholder
+                        icon={GraduationCap}
+                        className="size-14 rounded-md"
+                      />
+                    )}
                   </td>
                   <td className="px-5 py-4 align-middle">
                     <p className="font-heading text-sm font-semibold text-foreground">
