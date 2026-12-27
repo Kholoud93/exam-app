@@ -17,12 +17,20 @@ import {
 import { AdminPageHeader } from "@/shared/components/common/admin-page-header"
 import { ExamBreadcrumb } from "@/features/exams/components/exam-breadcrumb"
 import { Button } from "@/shared/components/ui/button"
-import type { ManagedExam } from "@/features/exams/types/managed-exam.types"
+import type {
+  ManagedExam,
+  ManagedExamQuestion,
+} from "@/features/exams/types/managed-exam.types"
 
 // Modals
 const DeleteExamModal = dynamic(() =>
   import("@/features/exams/components/delete-exam-modal").then(
     (mod) => mod.DeleteExamModal
+  )
+)
+const DeleteQuestionModal = dynamic(() =>
+  import("@/features/exams/components/delete-question-modal").then(
+    (mod) => mod.DeleteQuestionModal
   )
 )
 
@@ -37,6 +45,8 @@ export function ExamDetailView({ exam }: ExamDetailViewProps) {
   const router = useRouter()
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [openQuestionId, setOpenQuestionId] = useState<string | null>(null)
+  const [questionToDelete, setQuestionToDelete] =
+    useState<ManagedExamQuestion | null>(null)
 
   // Render
   return (
@@ -178,7 +188,10 @@ export function ExamDetailView({ exam }: ExamDetailViewProps) {
                         <button
                           type="button"
                           className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-destructive hover:bg-destructive/10"
-                          onClick={() => setOpenQuestionId(null)}
+                          onClick={() => {
+                            setOpenQuestionId(null)
+                            setQuestionToDelete(question)
+                          }}
                         >
                           <Trash2 className="size-4" aria-hidden="true" />
                           Delete
@@ -202,6 +215,15 @@ export function ExamDetailView({ exam }: ExamDetailViewProps) {
             setDeleteOpen(false)
             router.push("/exams")
           }}
+        />
+      ) : null}
+
+      {questionToDelete ? (
+        <DeleteQuestionModal
+          id={questionToDelete.id}
+          title={questionToDelete.title}
+          onClose={() => setQuestionToDelete(null)}
+          onConfirm={() => setQuestionToDelete(null)}
         />
       ) : null}
     </div>
